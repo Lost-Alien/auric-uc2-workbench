@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-obsidian: #180B29;
+  --color-plum: #3B185F;
+  --color-plum-soft: #F3EFFA;
+  --color-ivory: #F6F2EB;
+  --color-card: #FFFFFF;
+  --color-amber: #E5621B;
+  --color-sage: #0D6E4F;
+  --color-crimson: #9E1F3A;
+  --color-indigo: #3A3EA3;
+  --color-ink: #1D1528;
+  --color-border-warm: #E3DACB;
+
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono), Consolas, ui-monospace, monospace;
+}
+
+:root {
+  --auric-obsidian: #180B29;
+  --auric-plum: #3B185F;
+  --auric-ivory: #F6F2EB;
+  --auric-card: #FFFFFF;
+  --auric-amber: #E5621B;
+  --auric-sage: #0D6E4F;
+  --auric-crimson: #9E1F3A;
+  --auric-indigo: #3A3EA3;
+  --scrollbar-thumb: #6D5B82;
+  --scrollbar-track: #EDE6DA;
+  --scrollbar-dark-thumb: #7B5BA3;
+  --scrollbar-dark-track: #25133B;
+}
+
+/* Institutional tabular numerals for every financial figure */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+/* Accessible focus outlines across all controls */
+:where(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid #E5621B;
+  outline-offset: 2px;
+}
+
+/* Form validation: highlight only after user interaction (never raw :invalid) */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: #9E1F3A;
+  background-color: #FFF7F8;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
+dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(96vw, 720px);
+  max-height: 92vh;
+  margin: auto;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(24, 11, 41, 0.64);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.auric-lightbox {
+  max-width: min(96vw, 1280px);
+  max-height: 94vh;
+}
+
+/* Accessible Tablist indicator using pseudo-element border (WCAG 1.4.1 / Forced Colors safe) */
+.auric-tablist {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: none;
+}
+
+.auric-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.auric-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.auric-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  border-block-end: 3px solid #3B185F;
+}
+
+/* Responsive institutional data tables with sticky headers */
+.auric-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.auric-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.auric-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+}
+
+/* Custom scrollbars with >= 3:1 contrast & WebKit fallback (modern-web-guidance) */
+.auric-scroll {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+.auric-scroll-dark {
+  scrollbar-color: var(--scrollbar-dark-thumb) var(--scrollbar-dark-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  .auric-scroll,
+  .auric-scroll-dark {
+    scrollbar-width: auto;
+  }
+
+  .auric-scroll::-webkit-scrollbar,
+  .auric-scroll-dark::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .auric-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+
+  .auric-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .auric-scroll-dark::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-dark-thumb);
+    border-radius: 4px;
+  }
+
+  .auric-scroll-dark::-webkit-scrollbar-track {
+    background: var(--scrollbar-dark-track);
+  }
+}
+
+/* Institutional range slider accent for Obsidian Bid Simulator */
+input[type="range"].auric-slider {
+  accent-color: #E5621B;
+}

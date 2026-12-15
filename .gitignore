@@ -1,0 +1,68 @@
+# =============================================================================
+# AURIC (AUreka 2026 · Track UC2) — Strict Privacy & Confidentiality .gitignore
+# Copyright (c) Dev Kumar Sharma (Team The Orchestrators)
+# =============================================================================
+
+# --- STRICT: Never commit AU Bank official/confidential input packs ---
+Resources_by_AUbank/
+data/official_pack/
+data/private/
+data/uploads/
+config/local_baselines.yaml
+eval/tonbo_gold.local.json
+eval/sample_outputs/
+*.pdf
+!submission/AURIC_AUreka_UC2_The_Orchestrators_FINAL.pdf
+
+# --- STRICT: Never commit private transcripts, chat exports, or scratch ---
+context/
+tmp/
+CHAT_HISTORY.md
+CHAT_HISTORY.json
+AI_HANDOFF.md
+chat.md
+chat.txt
+*whatsapp*
+*WhatsApp*
+
+# --- Secrets & environment files ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# --- Python / uv / pytest / SQLite runtime ---
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+backend/storage_data/
+
+# --- Node / Next.js ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.vercel/
+npm-debug.log*
+
+# --- Build / OS noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+submission/slides_png*/
+submission/slides_jpg*/
+submission/AURIC_AUreka_UC2_Mobile_Fast.pdf
+submission/AURIC_AUreka_UC2_The_Orchestrators_FINAL.pptx
+submission/AURIC_AUreka_UC2_Prototype_Deck.pptx
+submission/canva_*.json

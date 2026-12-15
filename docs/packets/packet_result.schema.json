@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodexPacketResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packet_id",
+    "branch",
+    "status",
+    "files_changed",
+    "commands_run",
+    "summary",
+    "blockers",
+    "schema_change_requests"
+  ],
+  "properties": {
+    "packet_id": { "type": "string" },
+    "branch": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["done", "blocked", "needs_review"]
+    },
+    "files_changed": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "commands_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cmd", "exit_code"],
+        "properties": {
+          "cmd": { "type": "string" },
+          "exit_code": { "type": "integer" }
+        }
+      }
+    },
+    "summary": { "type": "string" },
+    "blockers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "schema_change_requests": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

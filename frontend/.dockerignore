@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!next.config.ts
+!next-env.d.ts
+!postcss.config.mjs
+!tsconfig.json
+!public/auric-icon.png
+!public/favicon.ico
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css

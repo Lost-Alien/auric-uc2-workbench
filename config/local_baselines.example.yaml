@@ -1,0 +1,18 @@
+# =============================================================================
+# Example Local Bank Capital Baselines Template (Safe Public Defaults)
+# Copy to config/local_baselines.yaml (gitignored) to inject confidential
+# bank capital, CME, and IPO pipeline baselines at runtime without
+# storing internal figures in version control.
+# Copyright (c) Dev Kumar Sharma (Team The Orchestrators · AUreka 2026 UC2)
+# =============================================================================
+
+bank_capital_defaults:
+  paid_up_capital_and_reserves_cr: "20000.00"
+  net_worth_cr: "19500.00"
+  capital_funds_tier1_tier2_cr: "22000.00"
+  existing_cme_total_cr: "900.00"
+  existing_cme_pct_net_worth: "4.50"
+  existing_cme_as_on: "2026-09-30"
+  existing_direct_equity_cme_cr: "15.00"
+  existing_mainboard_pipeline_cr: "2300.00"
+  existing_sme_pipeline_cr: "0"

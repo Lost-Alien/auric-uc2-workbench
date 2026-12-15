@@ -1,0 +1,6 @@
+# The backend build context starts at the repository root.
+**
+!backend/Dockerfile
+!backend/pyproject.toml
+!backend/app/**/*.py
+!config/policy_rules.au_v1.yaml

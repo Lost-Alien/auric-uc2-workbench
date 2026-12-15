@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  engine-purity-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check deterministic engine imports
+        run: |
+          python - <<'PY'
+          import ast
+          from importlib.util import resolve_name
+          from pathlib import Path
+
+          blocked = (
+              'openai', 'anthropic', 'google', 'boto3', 'botocore', 'ollama',
+              'httpx', 'requests', 'urllib', 'aiohttp', 'socket', 'app.llm',
+          )
+          app_dir = Path('backend/app')
+          engine_files = sorted((app_dir / 'engine').rglob('*.py'))
+          if not engine_files:
+              raise SystemExit('No Python engine files found')
+
+          violations = []
+          for path in engine_files:
+              package = '.'.join(('app', *path.relative_to(app_dir).parent.parts))
+              for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'), filename=str(path))):
+                  if isinstance(node, ast.Import):
+                      names = [alias.name for alias in node.names]
+                  elif isinstance(node, ast.ImportFrom):
+                      module = node.module or ''
+                      if node.level:
+                          module = resolve_name('.' * node.level + module, package)
+                      names = [f'{module}.{alias.name}' for alias in node.names]
+                  else:
+                      continue
+                  for name in names:
+                      if any(name == banned or name.startswith(f'{banned}.') for banned in blocked):
+                          violations.append(f'{path}:{node.lineno}: forbidden import {name}')
+          if violations:
+              raise SystemExit('\n'.join(violations))
+          PY
+
+  license-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check dependency manifests
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          # Keep the forbidden package names out of the workflow text.
+          blocked = ('py' + 'mupdf', 'fi' + 'tz', 'surya-ocr')
+          manifests = [
+              Path('backend/pyproject.toml'),
+              *Path('.').glob('requirements*.txt'),
+              *Path('backend').glob('requirements*.txt'),
+              *Path('frontend').glob('package*.json'),
+          ]
+          violations = []
+          for path in sorted(manifests):
+              contents = path.read_text(encoding='utf-8').casefold()
+              for package in blocked:
+                  if package in contents:
+                      violations.append(f'{path}: forbidden dependency {package}')
+          if violations:
+              raise SystemExit('\n'.join(violations))
+          PY
+
+  privacy-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked paths and contents
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+          from hashlib import sha256
+          from pathlib import PurePosixPath
+
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8', 'surrogateescape')
+          violations = set()
+          for filename in tracked.rstrip('\0').split('\0'):
+              path = PurePosixPath(filename)
+              if (
+                  'Resources_by_AUbank' in path.parts
+                  or path.parts[:2] == ('data', 'official_pack')
+                  or filename in {'config/local_baselines.yaml', 'eval/tonbo_gold.local.json'}
+                  or path.name in {'chat.md', 'chat.txt', '.env'}
+                  or path.name.endswith('.db')
+              ):
+                  violations.add(f'Forbidden tracked path: {filename!r}')
+
+          source_paths = [
+              'backend', 'config', 'eval', 'frontend', 'submission', 'README.md', 'scripts', 'src', 'test', 'tests',
+              *(f':(top,glob)*.{ext}' for ext in ('py', 'ps1', 'sh', 'ts', 'tsx', 'js', 'yaml', 'yml', 'toml', 'json')),
+          ]
+
+          def scan(pattern, *options):
+              result = subprocess.run(
+                  ['git', 'grep', '--cached', '-z', '-I', '-E', *options, '-e', pattern, '--', *source_paths],
+                  stdout=subprocess.PIPE,
+              )
+              if result.returncode not in (0, 1):
+                  result.check_returncode()
+              return result.stdout
+
+          for filename in scan(r'D:\\+' + 'Lost_' + 'Projects', '-i', '-l').split(b'\0'):
+              if filename:
+                  violations.add(f'Forbidden personal path in {filename.decode(errors="surrogateescape")!r}')
+
+          # Compare hashes so the baseline values never appear in the workflow or logs.
+          baselines = {
+              '42d53ca279f921d20bb431b3fc2ed2493971684ed0791d44f7277efca6c44f87',
+              '0a7bde6e155171ee2e8f04c94c2cedba00e75d13c0d903554f11f5942d95a374',
+              '617e623fd4c5563f690064c04f9ab2f161be2262da6caba0afc2a86e3c9c9417',
+              '4816bd8dacb72ac44be8c7163bbf9ddb33002f3b0a9b50b48fc4b6929d774151',
+              'a4bdfb862d34b79c9920d3c21c55bf3d58189457ba6bd3d5c36efb2b781de800',
+              'ca5f8c2fa485a39e96941b74f6f646da4a33df4b1170f23c41f076eb326d47cb',
+          }
+          decimal = r'[0-9]{2,5}\.[0-9]{2}'
+          candidates = re.compile(rb'(?=(' + decimal.encode() + rb'))')
+          for filename, line in re.findall(rb'([^\0]+)\0([^\n]*)\n', scan(decimal)):
+              if any(sha256(match[1]).hexdigest() in baselines for match in candidates.finditer(line)):
+                  violations.add(f'Forbidden baseline literal in {filename.decode(errors="surrogateescape")!r}')
+          if violations:
+              raise SystemExit('\n'.join(sorted(violations)))
+          PY
+
+  backend-lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e "backend[dev]"
+      - run: ruff check backend eval
+      - run: pytest backend/tests/ -q
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run typecheck
+      - run: npm --prefix frontend run build

@@ -1,0 +1,461 @@
+{
+  "benchmark_name": "AURIC UC2 Gold Evaluation: Tonbo Imaging India Limited (Official Pack)",
+  "rubric_scorecard": {
+    "extraction_accuracy": {
+      "weight_pct": 20,
+      "target": ">= 95%",
+      "measured_pct": 100.0,
+      "hits": "35/35",
+      "pass": true
+    },
+    "numerical_accuracy": {
+      "weight_pct": 20,
+      "target": "100%",
+      "measured_pct": 100.0,
+      "hits": "13/13",
+      "libreoffice_verified": true,
+      "excel_formulas": 560,
+      "excel_errors": 0,
+      "pass": true
+    },
+    "source_traceability": {
+      "weight_pct": 15,
+      "target": "100%",
+      "measured_pct": 100.0,
+      "hits": "112/112",
+      "pass": true
+    },
+    "policy_compliance": {
+      "weight_pct": 15,
+      "target": "100%",
+      "measured_pct": 100.0,
+      "hits": "12/12",
+      "pass": true
+    },
+    "output_completeness": {
+      "weight_pct": 10,
+      "target": ">= 90%",
+      "measured_pct": 100.0,
+      "sections_populated": "10/10",
+      "sme_libreoffice_verified": true,
+      "sme_excel_formulas": 288,
+      "pass": true
+    },
+    "productivity": {
+      "weight_pct": 10,
+      "target": ">= 60% reduction",
+      "manual_baseline_min": 240.0,
+      "cold_ingest_sec": 78.828,
+      "cached_rerun_sec": 8.101,
+      "export_sec": 3.745,
+      "est_human_review_min": 25.0,
+      "total_auric_min": 25.2,
+      "time_reduction_pct": 89.5,
+      "pass": true
+    },
+    "usability_auditability": {
+      "weight_pct": 10,
+      "target": "Full E2E",
+      "cascade_recompute_ms": 8.9,
+      "v1_immutable_on_v2": true,
+      "flipped_rules": 1,
+      "preserved_approved_sections": 2,
+      "pytest_summary": "54 passed, 1 warning in 140.78s (0:02:20)",
+      "pass": true
+    }
+  },
+  "details": {
+    "extraction": [
+      {
+        "field": "offer_structure",
+        "expected": "OFS_ONLY",
+        "actual": "OFS_ONLY",
+        "pass": true
+      },
+      {
+        "field": "total_offer_shares",
+        "expected": "12174046",
+        "actual": "12174046",
+        "pass": true
+      },
+      {
+        "field": "fresh_issue_shares",
+        "expected": "0",
+        "actual": "0",
+        "pass": true
+      },
+      {
+        "field": "employee_reservation_shares",
+        "expected": "14000",
+        "actual": "14000",
+        "pass": true
+      },
+      {
+        "field": "face_value",
+        "expected": "2",
+        "actual": "2",
+        "pass": true
+      },
+      {
+        "field": "offer_price_lower",
+        "expected": "665",
+        "actual": "665",
+        "pass": true
+      },
+      {
+        "field": "offer_price_upper",
+        "expected": "700",
+        "actual": "700",
+        "pass": true
+      },
+      {
+        "field": "min_bid_lot_shares",
+        "expected": "21",
+        "actual": "21",
+        "pass": true
+      },
+      {
+        "field": "employee_discount_inr",
+        "expected": "65",
+        "actual": "65",
+        "pass": true
+      },
+      {
+        "field": "pre_issue_shares",
+        "expected": "57282100",
+        "actual": "57282100",
+        "pass": true
+      },
+      {
+        "field": "post_issue_shares",
+        "expected": "57282100",
+        "actual": "57282100",
+        "pass": true
+      },
+      {
+        "field": "promoter_shares_pre",
+        "expected": "10642300",
+        "actual": "10642300",
+        "pass": true
+      },
+      {
+        "field": "promoter_shares_post",
+        "expected": "8342600",
+        "actual": "8342600",
+        "pass": true
+      },
+      {
+        "field": "public_shares_pre",
+        "expected": "46639800",
+        "actual": "46639800",
+        "pass": true
+      },
+      {
+        "field": "public_shares_post",
+        "expected": "48939500",
+        "actual": "48939500",
+        "pass": true
+      },
+      {
+        "field": "revenue_fy24",
+        "expected": "428.189",
+        "actual": "428.189",
+        "pass": true
+      },
+      {
+        "field": "revenue_fy25",
+        "expected": "469.08",
+        "actual": "469.08",
+        "pass": true
+      },
+      {
+        "field": "revenue_fy26",
+        "expected": "362.648",
+        "actual": "362.648",
+        "pass": true
+      },
+      {
+        "field": "revenue_stub",
+        "expected": "36.008",
+        "actual": "36.008",
+        "pass": true
+      },
+      {
+        "field": "ebitda_fy26",
+        "expected": "104.618",
+        "actual": "104.618",
+        "pass": true
+      },
+      {
+        "field": "pat_fy24",
+        "expected": "68.543",
+        "actual": "68.543",
+        "pass": true
+      },
+      {
+        "field": "pat_fy25",
+        "expected": "72.757",
+        "actual": "72.757",
+        "pass": true
+      },
+      {
+        "field": "pat_fy26",
+        "expected": "50.88",
+        "actual": "50.88",
+        "pass": true
+      },
+      {
+        "field": "pat_stub",
+        "expected": "-17.737",
+        "actual": "-17.737",
+        "pass": true
+      },
+      {
+        "field": "net_worth_fy26",
+        "expected": "553.159",
+        "actual": "553.159",
+        "pass": true
+      },
+      {
+        "field": "total_debt_fy26",
+        "expected": "116.064",
+        "actual": "116.064",
+        "pass": true
+      },
+      {
+        "field": "cash_equivalents_fy26",
+        "expected": "38.632",
+        "actual": "38.632",
+        "pass": true
+      },
+      {
+        "field": "diluted_eps_fy26",
+        "expected": "8.88",
+        "actual": "8.88",
+        "pass": true
+      },
+      {
+        "field": "nav_per_share_fy26",
+        "expected": "96.57",
+        "actual": "96.57",
+        "pass": true
+      },
+      {
+        "field": "ronw_fy26",
+        "expected": "9.75",
+        "actual": "9.75",
+        "pass": true
+      },
+      {
+        "field": "credit_rating_grade",
+        "expected": "BBB+",
+        "actual": "BBB+",
+        "pass": true
+      },
+      {
+        "field": "credit_rating_outlook",
+        "expected": "Stable",
+        "actual": "Stable",
+        "pass": true
+      },
+      {
+        "field": "anchor_shares",
+        "expected": "3648013",
+        "actual": "3648013",
+        "pass": true
+      },
+      {
+        "field": "anchor_price",
+        "expected": "700",
+        "actual": "700",
+        "pass": true
+      },
+      {
+        "field": "anchor_domestic_mf_pct",
+        "expected": "57.72",
+        "actual": "57.72",
+        "pass": true
+      }
+    ],
+    "numerical": [
+      {
+        "metric": "net_issue_size_upper_cr",
+        "expected": "852.09222",
+        "actual": "852.09222",
+        "pass": true
+      },
+      {
+        "metric": "net_issue_size_lower_cr",
+        "expected": "809.483059",
+        "actual": "809.483059",
+        "pass": true
+      },
+      {
+        "metric": "post_issue_mcap_upper_cr",
+        "expected": "4009.747",
+        "actual": "4009.747",
+        "pass": true
+      },
+      {
+        "metric": "post_issue_mcap_lower_cr",
+        "expected": "3809.25965",
+        "actual": "3809.25965",
+        "pass": true
+      },
+      {
+        "metric": "post_issue_share_capital_cr",
+        "expected": "11.45642",
+        "actual": "11.45642",
+        "pass": true
+      },
+      {
+        "metric": "anchor_total_cr",
+        "expected": "255.36091",
+        "actual": "255.36091",
+        "pass": true
+      },
+      {
+        "metric": "free_float_offer_pct",
+        "expected": "21.25279",
+        "actual": "21.25279275724877404983406684",
+        "pass": true
+      },
+      {
+        "metric": "public_shareholding_post_pct",
+        "expected": "85.43594",
+        "actual": "85.43593897570096068405313353",
+        "pass": true
+      },
+      {
+        "metric": "pe_upper_unrounded",
+        "expected": "78.80792",
+        "actual": "78.80792059748427672955974842",
+        "pass": true
+      },
+      {
+        "metric": "pe_upper_rhp_diluted",
+        "expected": "78.82883",
+        "actual": "78.82882882882882882882882883",
+        "pass": true
+      },
+      {
+        "metric": "ev_upper_cr",
+        "expected": "4087.179",
+        "actual": "4087.179",
+        "pass": true
+      },
+      {
+        "metric": "ev_ebitda_upper",
+        "expected": "39.06765",
+        "actual": "39.06764610296507293200022941",
+        "pass": true
+      },
+      {
+        "metric": "stop_loss_trigger_price",
+        "expected": "665.00",
+        "actual": "665",
+        "pass": true
+      }
+    ],
+    "policy": [
+      {
+        "rule_key": "RULE_CREDIT_RATING",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Rating), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_MIN_MCAP_2000CR",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Post-Issue Market Capitalization), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_PROFITABILITY_3YR",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Other limits, bullet 1), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_FREE_FLOAT_10PCT",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Other limits, bullet 2), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_BANK_HOLDING_LT_1PCT",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Other limits, bullet 3), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_INDUSTRY_GROUP_50CR",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Other limits, bullet 4), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_STOP_LOSS_5PCT",
+        "expected": "CONDITIONAL",
+        "actual": "CONDITIONAL",
+        "clause": "Sec. VI (Stop Loss Limits \u2014 Equity-IPO Mainline/SME), Policy p.46 / Extract p.10",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_INTERNAL_SINGLE_IPO_10PCT_NW",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Internal Limit), Policy p.40 / Extract p.5",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_INTERNAL_TOTAL_MAINBOARD_15PCT_NW",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Internal Limit) & Sec. V Item 6, Policy pp.40, 45 / Extract pp.5, 9",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_REG_DIRECT_EQUITY_CME_20PCT",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. vi (Regulatory Limit, bullet 2), Policy p.39 / Extract p.4",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_REG_TOTAL_CME_40PCT",
+        "expected": "PASS",
+        "actual": "PASS",
+        "clause": "Sec. 8.6 & CME Sep 2026 Summary, Policy p.25 / Extract p.1",
+        "pass": true
+      },
+      {
+        "rule_key": "RULE_TRACK_RECORD_5YR_DEFAULTER",
+        "expected": "MANUAL_REVIEW",
+        "actual": "MANUAL_REVIEW",
+        "clause": "Sec. vi (Other conditions), Policy p.40 / Extract p.5",
+        "pass": true
+      }
+    ],
+    "libreoffice_tonbo": {
+      "verified": true,
+      "libreoffice_available": true,
+      "formula_count": 560,
+      "errors": [],
+      "mismatches": []
+    },
+    "libreoffice_sme": {
+      "verified": true,
+      "libreoffice_available": true,
+      "formula_count": 288,
+      "errors": [],
+      "mismatches": []
+    }
+  }
+}

@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AURIC: IPO Committee Review Workbench | Team The Orchestrators · AUreka 2026 UC2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Core AU Bank Institutional Palette — Identical to v3 */
+    --obsidian: #10081B;
+    --obsidian-2: #1A0E2C;
+    --royal: #24123A;
+    --au-plum: #42265E;
+    --au-plum-mid: #5C3A7E;
+    --au-plum-soft: #78559B;
+    --au-plum-tint: #F1EBF7;
+    --au-plum-rule: #D7C8E6;
+
+    --au-amber: #E5621B;
+    --au-amber-deep: #B5470C;
+    --au-peach: #F7B47E;
+    --au-amber-tint: #FDF2E9;
+    --au-amber-rule: #F2CFAF;
+
+    /* Warm Alabaster Paper Surfaces */
+    --ivory: #F6F2EB;
+    --stone: #EDE7DD;
+    --stone-2: #E4DCCF;
+    --paper: #FFFFFF;
+    --rule: #DDD4C7;
+    --rule-strong: #C9BFAF;
+
+    /* Editorial Ink Hierarchy */
+    --ink: #191224;
+    --ink-2: #342B40;
+    --muted: #5F556C;
+
+    /* Muted Institutional Semantics */
+    --sage: #0E6247;
+    --sage-bg: #E8F3EE;
+    --sage-rule: #B8DCCB;
+    --sage-glow: #6EE7B7;
+
+    --crimson: #9E1F3A;
+    --crimson-bg: #FCECEF;
+    --crimson-rule: #ECC1CA;
+    --crimson-glow: #FDA4AF;
+
+    --bronze: #8A4B0C;
+    --bronze-bg: #FBF1E1;
+    --bronze-rule: #E8CDA3;
+    --bronze-glow: #FCD34D;
+
+    --indigo: #4B387A;
+    --indigo-bg: #EFEBF8;
+    --indigo-rule: #D1C6EA;
+    --indigo-glow: #C4B5FD;
+  }
+
+  @page {
+    size: 13.333333in 7.5in;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    width: 1280px;
+    background: #0A0511;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; font-weight: 400; }
+  .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+  .devanagari { font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; }
+
+  /* ==================== SLIDE SHELL (ZERO SMASK / ZERO RASTER SHADOWS) ==================== */
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+    background: var(--ivory);
+    color: var(--ink);
+  }
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .slide.light {
+    background: #F6F2EB;
+  }
+
+  .slide.obsidian {
+    background: linear-gradient(142deg, #0D0616 0%, #160B26 52%, #24133D 100%);
+    color: #F6F2EB;
+  }
+
+  .slide.royal {
+    background: linear-gradient(138deg, #190B2B 0%, #2C1647 52%, #412163 100%);
+    color: #F6F2EB;
+  }
+
+  /* Lightweight pure-vector drafting grid (NO CSS mask-image = 0 giant bitmaps!) */
+  .bg-grid-svg {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ==================== PROGRESS CHROME ==================== */
+  .prog-track {
+    height: 3px;
+    width: 100%;
+    background: #E4DDD4;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+  .slide.obsidian .prog-track,
+  .slide.royal .prog-track {
+    background: #2B1A42;
+  }
+  .prog-fill {
+    height: 100%;
+    background: #E5621B;
+  }
+  .slide.obsidian .prog-fill,
+  .slide.royal .prog-fill {
+    background: #F07B34;
+  }
+
+  /* ==================== HEADER (COMPACT CHROME, BIGGER READABILITY) ==================== */
+  .hdr {
+    padding: 14px 32px 8px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .hdr-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--au-amber-deep);
+  }
+  .kicker::before {
+    content: "";
+    width: 18px;
+    height: 1.5px;
+    background: var(--au-amber);
+    display: inline-block;
+  }
+  .slide.obsidian .kicker,
+  .slide.royal .kicker {
+    color: var(--au-peach);
+  }
+
+  .hdr-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.3px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--au-plum);
+    padding: 2.5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: #FFFFFF;
+  }
+  .hdr-tag.dark-tag {
+    color: #F7B47E;
+    border-color: #8C4E32;
+    background: #331922;
+  }
+  .hdr-tag.dark-plum {
+    color: #E6DBF4;
+    border-color: #4D386E;
+    background: #221336;
+  }
+
+  .headline {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 33px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+  .headline em {
+    font-style: italic;
+    color: var(--au-plum);
+  }
+  .headline em.amber {
+    color: var(--au-amber);
+  }
+  .slide.obsidian .headline,
+  .slide.royal .headline {
+    color: #FFFFFF;
+  }
+  .slide.obsidian .headline em,
+  .slide.royal .headline em {
+    color: var(--au-peach);
+  }
+
+  .hdr-rule {
+    height: 1px;
+    background: #D5CBBF;
+    margin-top: 3px;
+  }
+  .slide.obsidian .hdr-rule,
+  .slide.royal .hdr-rule {
+    background: #3F2C5C;
+  }
+
+  /* ==================== BODY & FOOTER ==================== */
+  .body {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 32px 7px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ftr {
+    height: 27px;
+    padding: 0 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.2px;
+    color: var(--muted);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .slide.obsidian .ftr,
+  .slide.royal .ftr {
+    border-top-color: #35234F;
+    color: #B6A9C9;
+  }
+  .ftr-l {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: var(--au-plum);
+    letter-spacing: 0.02em;
+  }
+  .slide.obsidian .ftr-l,
+  .slide.royal .ftr-l {
+    color: #E6DFF0;
+  }
+  .ftr-dot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: var(--au-amber);
+    display: inline-block;
+  }
+  .ftr-r {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 9.2px;
+    letter-spacing: 0.06em;
+    color: var(--au-plum);
+  }
+  .slide.obsidian .ftr-r,
+  .slide.royal .ftr-r {
+    color: var(--au-peach);
+  }
+
+  /* ==================== ZERO-BLUR VECTOR ELEVATION SURFACES ==================== */
+  /* Zero blur radius = Chrome emits pure vector paths (0 rasterized bitmaps, 0 SMasks!) */
+  .sheet {
+    background: var(--paper);
+    border: 1px solid #D9CFC2;
+    border-bottom: 2px solid #CCC1B2;
+    border-radius: 8px;
+  }
+  .sheet-stone {
+    background: var(--stone);
+    border: 1px solid #D6CCC0;
+    border-radius: 8px;
+  }
+  .sheet-obsidian {
+    background: linear-gradient(135deg, #160B26 0%, #27143F 65%, #341B52 100%);
+    border: 1px solid #4A2E6A;
+    border-radius: 8px;
+    color: #F6F2EB;
+  }
+  .glass {
+    background: #1C112E;
+    border: 1px solid #3A2954;
+    border-top-color: #4D386E;
+    border-radius: 9px;
+  }
+  .slide.royal .glass {
+    background: #2C1847;
+    border: 1px solid #4B316E;
+    border-top-color: #62428C;
+  }
+  .glass-strong {
+    background: #130A21;
+    border: 1px solid #35244F;
+    border-top-color: #4D376E;
+    border-radius: 9px;
+  }
+  .slide.royal .glass-strong {
+    background: #1B0D2E;
+    border: 1px solid #452B66;
+    border-top-color: #5D3D87;
+  }
+  .glass-amber {
+    background: linear-gradient(160deg, #3A1B2C 0%, #261229 100%);
+    border: 1px solid #A86544;
+    border-top-color: #D4845B;
+    border-radius: 9px;
+  }
+
+  /* Section eyebrow inside cards */
+  .eyebrow {
+    font-size: 9.6px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--au-plum);
+    margin-bottom: 5px;
+  }
+  .eyebrow.amber { color: var(--au-amber-deep); }
+  .slide.obsidian .eyebrow,
+  .slide.royal .eyebrow { color: var(--au-peach); }
+
+  /* Restrained typographic status tags (scaled up for easy reading) */
+  .st {
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.3px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 6.5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .st::before {
+    content: "";
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+  .st.nodot::before { display: none; }
+  .st-sage { color: var(--sage); background: var(--sage-bg); border: 1px solid var(--sage-rule); }
+  .st-crimson { color: var(--crimson); background: var(--crimson-bg); border: 1px solid var(--crimson-rule); }
+  .st-bronze { color: var(--bronze); background: var(--bronze-bg); border: 1px solid var(--bronze-rule); }
+  .st-plum { color: var(--au-plum); background: var(--au-plum-tint); border: 1px solid var(--au-plum-rule); }
+  .st-indigo { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-rule); }
+  .st-amber { color: var(--au-amber-deep); background: var(--au-amber-tint); border: 1px solid var(--au-amber-rule); }
+
+  .st-d-sage { color: #6EE7B7; background: #12322B; border: 1px solid #2A705B; }
+  .st-d-crimson { color: #FDA4AF; background: #3D1426; border: 1px solid #8C2D49; }
+  .st-d-amber { color: #F7B47E; background: #3D1E19; border: 1px solid #9E522B; }
+  .st-d-plum { color: #E2D5F0; background: #2D1C45; border: 1px solid #593E7E; }
+
+  /* ==================== SWISS LEDGER TABLES (LARGER FONTS) ==================== */
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.6px;
+  }
+  table.ledger thead th {
+    text-align: left;
+    font-size: 8.6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    color: var(--muted);
+    border-top: 1.5px solid var(--au-plum);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--stone);
+  }
+  table.ledger thead th.plum-h {
+    color: #FFFFFF;
+    background: var(--au-plum);
+    border-bottom-color: var(--au-plum);
+  }
+  table.ledger thead th.amber-h {
+    color: #FFFFFF;
+    background: var(--au-amber);
+    border-top-color: var(--au-amber);
+    border-bottom-color: var(--au-amber);
+  }
+  table.ledger tbody td {
+    padding: 5.8px 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+    vertical-align: middle;
+    line-height: 1.3;
+  }
+  table.ledger tbody tr:last-child td { border-bottom: none; }
+  table.ledger tbody td.hi-col { background: #F8F5FB; }
+
+  table.ledger-dark {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.4px;
+  }
+  table.ledger-dark thead th {
+    text-align: left;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5.5px 8px;
+    color: var(--au-peach);
+    border-bottom: 1px solid #4A3566;
+    background: #231438;
+  }
+  table.ledger-dark tbody td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid #2C1D42;
+    color: #EDE7F4;
+    vertical-align: middle;
+    line-height: 1.28;
+  }
+  table.ledger-dark tbody tr:last-child td { border-bottom: none; }
+
+  /* Excel grid mockup */
+  table.xl {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.2px;
+  }
+  table.xl th {
+    background: #EFECE6;
+    color: #4D4557;
+    border: 1px solid #D3CBC0;
+    padding: 3.5px 6px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 8.4px;
+  }
+  table.xl td {
+    border: 1px solid #DDD6CC;
+    padding: 4.5px 6px;
+    color: var(--ink);
+    background: #FFFFFF;
+  }
+  table.xl td.rn {
+    background: #F4F1EC;
+    color: #6B6275;
+    text-align: center;
+    width: 28px;
+  }
+  table.xl td.ext { color: var(--indigo); font-weight: 600; text-align: right; }
+  table.xl td.calc { color: var(--sage); font-weight: 700; text-align: right; background: #F1F8F5; }
+  table.xl td.fail { color: var(--crimson); font-weight: 700; text-align: right; background: #FDF2F4; }
+
+  /* Utility layouts */
+  .col { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+  .between { display: flex; align-items: center; justify-content: space-between; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+
+  /* Open typographic pain ledger (Slide 2) */
+  .pain-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    padding: 13.5px 4px;
+    border-bottom: 1px solid var(--rule-strong);
+    align-items: start;
+  }
+  .pain-row:first-child { border-top: 1.5px solid var(--au-plum); }
+  .pain-idx {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 30px;
+    line-height: 0.9;
+    color: var(--au-amber);
+    letter-spacing: -0.02em;
+  }
+  .pain-t {
+    font-size: 12.6px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2.5px;
+    letter-spacing: -0.005em;
+  }
+  .pain-d {
+    font-size: 10.6px;
+    color: var(--ink-2);
+    line-height: 1.38;
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared zero-raster vector drafting grid (single SVG path, 0 patterns, 0 SMasks) -->
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <g id="draftLines" stroke="#221336" stroke-width="0.7" fill="none">
+      <path d="M0 60H1280 M0 120H1280 M0 180H1280 M0 240H1280 M0 300H1280 M0 360H1280 M0 420H1280 M0 480H1280 M0 540H1280 M0 600H1280 M0 660H1280 M80 0V720 M160 0V720 M240 0V720 M320 0V720 M400 0V720 M480 0V720 M560 0V720 M640 0V720 M720 0V720 M800 0V720 M880 0V720 M960 0V720 M1040 0V720 M1120 0V720 M1200 0V720" />
+    </g>
+  </defs>
+</svg>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 01 · COVER — AURIC (OBSIDIAN PLUM EDITORIAL)                        -->
+<!-- ========================================================================= -->
+<section class="slide obsidian">
+  <svg class="bg-grid-svg" viewBox="0 0 1280 720">
+    <use href="#draftLines" />
+    <polygon points="560,0 1280,0 1280,720 820,720" fill="#231238" />
+    <circle cx="1010" cy="340" r="350" fill="none" stroke="#593B47" stroke-width="0.9" />
+    <circle cx="1010" cy="340" r="275" fill="none" stroke="#362252" stroke-width="0.8" stroke-dasharray="4 7" />
+    <circle cx="1010" cy="340" r="425" fill="none" stroke="#2D1B45" stroke-width="0.8" />
+    <line x1="686" y1="48" x2="686" y2="660" stroke="#2E1C47" stroke-width="1" />
+  </svg>
+
+  <div class="prog-track"><div class="prog-fill" style="width:8.33%;"></div></div>
+
+  <!-- Top eyebrow bar -->
+  <div style="padding:22px 44px 0 44px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;">
+    <div style="display:inline-flex;align-items:center;gap:10px;">
+      <span style="width:8px;height:8px;border-radius:2px;background:var(--au-amber);transform:rotate(45deg);display:inline-block;"></span>
+      <span style="font-size:10.6px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#F7B47E;">AU Small Finance Bank &nbsp;·&nbsp; AUreka 2026 &nbsp;·&nbsp; Track UC2</span>
+    </div>
+    <span class="hdr-tag dark-plum">IDEA PHASE SUBMISSION &nbsp;·&nbsp; DEC 2026</span>
+  </div>
+
+  <!-- Main asymmetric split -->
+  <div style="flex:1;display:grid;grid-template-columns:1.15fr 0.95fr;gap:34px;padding:12px 44px 16px 44px;align-items:center;position:relative;z-index:2;">
+    <!-- Left editorial thesis -->
+    <div style="display:flex;flex-direction:column;">
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span class="mono" style="font-size:11.5px;font-weight:800;letter-spacing:0.22em;color:#F7B47E;border:1px solid #A86544;background:#2C1622;padding:3px 10px;border-radius:4px;">AURIC</span>
+        <span style="font-size:10.5px;color:#D8CCE8;letter-spacing:0.03em;"><strong style="color:#F7B47E;">A</strong>uditable <strong style="color:#F7B47E;">U</strong>nified <strong style="color:#F7B47E;">R</strong>HP <strong style="color:#F7B47E;">I</strong>ngestion &amp; <strong style="color:#F7B47E;">C</strong>ompliance</span>
+      </div>
+
+      <h1 class="serif" style="font-size:74px;line-height:0.93;letter-spacing:-0.02em;color:#FFFFFF;margin-bottom:16px;">
+        IPO Committee<br />
+        <em style="color:var(--au-peach);">Review Workbench</em>
+      </h1>
+
+      <p style="font-size:14.8px;line-height:1.52;color:#E6DFF0;max-width:575px;margin-bottom:24px;font-weight:400;">
+        From <strong style="color:#FFFFFF;font-weight:700;">554-page filings</strong> to an auditable Investment Committee pack. One late correction updates live Excel formulas, rechecks bank policy deterministically, and flags only affected note sections for <strong style="color:#F7B47E;font-weight:700;">human re-approval</strong>.
+      </p>
+
+      <!-- Monumental hairline metrics strip -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #3F2C5C;border-bottom:1px solid #2E1F45;padding:14px 0;gap:18px;margin-bottom:24px;">
+        <div style="border-right:1px solid #34234D;padding-right:14px;">
+          <div class="serif" style="font-size:43px;line-height:0.92;color:#F7B47E;">100%</div>
+          <div style="font-size:10.4px;color:#CFC4DF;margin-top:5px;line-height:1.35;">Deterministic <span class="mono" style="color:#FFFFFF;">Decimal</span> formula accuracy target</div>
+        </div>
+        <div style="border-right:1px solid #34234D;padding-right:14px;">
+          <div class="serif" style="font-size:43px;line-height:0.92;color:#FFFFFF;">EN + HI</div>
+          <div style="font-size:10.4px;color:#CFC4DF;margin-top:5px;line-height:1.35;">Bilingual OCR for scanned policy &amp; <em>Jansatta</em> ads</div>
+        </div>
+        <div>
+          <div class="serif" style="font-size:43px;line-height:0.92;color:#6EE7B7;">0 AGPL</div>
+          <div style="font-size:10.4px;color:#CFC4DF;margin-top:5px;line-height:1.35;">Permissive core stack (MIT / Apache-2.0 / BSD)</div>
+        </div>
+      </div>
+
+      <!-- Team credits -->
+      <div style="display:flex;align-items:center;gap:12px;font-size:11.3px;color:#E6DFF0;">
+        <span style="background:var(--au-amber);color:#FFFFFF;font-size:9.3px;font-weight:800;letter-spacing:0.11em;text-transform:uppercase;padding:5px 11px;border-radius:3px;white-space:nowrap;">The Orchestrators</span>
+        <span><strong style="color:#FFFFFF;">Dev Kumar Sharma</strong> <span style="color:#B4A5C9;">(Lead)</span> · Abhay Gupta · Ayushi Sehgal · Saket Jain</span>
+      </div>
+    </div>
+
+    <!-- Right elevated dark-glass Live Appraisal Blueprint (zero blur shadow) -->
+    <div style="background:#1B102C;border:1px solid #4A3569;border-top:2px solid #7251A1;border-radius:12px;padding:18px 19px;display:flex;flex-direction:column;gap:8.5px;">
+      <div class="between" style="border-bottom:1px solid #34234D;padding-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--au-amber);display:inline-block;"></span>
+          <span class="mono" style="font-size:9.6px;font-weight:700;letter-spacing:0.11em;color:#FFFFFF;text-transform:uppercase;">AURIC · Live Appraisal Blueprint</span>
+        </div>
+        <span class="mono" style="font-size:8.6px;color:#F7B47E;font-weight:600;">SHA-256 VERIFIED</span>
+      </div>
+
+      <!-- Multi-source inputs -->
+      <div style="background:#120920;border:1px solid #32214A;border-radius:7px;padding:9px 11px;">
+        <div class="mono" style="font-size:8.4px;letter-spacing:0.08em;color:#B4A5C9;text-transform:uppercase;margin-bottom:6px;">01 · Multi-Source Filing Pack</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5.5px;font-size:9px;">
+          <div style="background:#2A1A42;border:1px solid #4E3773;border-radius:4px;padding:4.5px 5px;color:#F2ECF9;font-weight:600;text-align:center;">554-pg RHP</div>
+          <div style="background:#2A1A42;border:1px solid #4E3773;border-radius:4px;padding:4.5px 5px;color:#F2ECF9;font-weight:600;text-align:center;">Anchor Filing</div>
+          <div style="background:#381D1A;border:1px solid #8A4A2B;border-radius:4px;padding:4.5px 5px;color:#FDE0C6;font-weight:600;text-align:center;">13-pg Policy Scan</div>
+          <div style="background:#381D1A;border:1px solid #8A4A2B;border-radius:4px;padding:4.5px 5px;color:#FDE0C6;font-weight:600;text-align:center;">FE + Jansatta HI</div>
+          <div style="background:#211433;border:1px solid #422F5E;border-radius:4px;padding:4.5px 5px;color:#E6DBF4;font-weight:600;text-align:center;">CME Exposure</div>
+          <div style="background:#211433;border:1px solid #422F5E;border-radius:4px;padding:4.5px 5px;color:#E6DBF4;font-weight:600;text-align:center;">NSE Snapshots</div>
+        </div>
+      </div>
+
+      <svg width="100%" height="13" viewBox="0 0 400 13"><line x1="200" y1="0" x2="200" y2="9" stroke="#F7B47E" stroke-width="1.4"/><polygon points="200,12 195.5,7 204.5,7" fill="#F7B47E"/></svg>
+
+      <!-- 3 Strict Planes -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+        <div style="background:#261A3E;border:1px solid #59448A;border-top:2px solid #C4B5FD;border-radius:6px;padding:8px 6px;text-align:center;">
+          <div class="mono" style="font-size:8.8px;font-weight:700;color:#E4DAFC;">AI PLANE</div>
+          <div style="font-size:9px;color:#D4C8E6;margin-top:2px;">Cited Extract &amp; Prose</div>
+        </div>
+        <div style="background:#132E28;border:1px solid #2A705B;border-top:2px solid #6EE7B7;border-radius:6px;padding:8px 6px;text-align:center;">
+          <div class="mono" style="font-size:8.8px;font-weight:700;color:#6EE7B7;">PYTHON ENGINE</div>
+          <div style="font-size:9px;color:#D4EFE5;margin-top:2px;">Decimal + Policy DAG</div>
+        </div>
+        <div style="background:#381E1A;border:1px solid #9A522C;border-top:2px solid #F7B47E;border-radius:6px;padding:8px 6px;text-align:center;">
+          <div class="mono" style="font-size:8.8px;font-weight:700;color:#F7B47E;">HUMAN DCM</div>
+          <div style="font-size:9px;color:#F4DEC9;margin-top:2px;">Resolve &amp; Approve</div>
+        </div>
+      </div>
+
+      <!-- Micro cascade highlight -->
+      <div style="background:linear-gradient(90deg, #3A1D1E 0%, #3E1529 100%);border:1px solid #A85B45;border-radius:7px;padding:9px 12px;">
+        <div class="between" style="font-size:9px;margin-bottom:4px;">
+          <span class="mono" style="font-weight:700;color:#F7B47E;letter-spacing:0.05em;">SYNTHETIC CASCADE PREVIEW</span>
+          <span class="mono" style="font-weight:700;color:#FFFFFF;">₹102.00 → ₹99.00</span>
+        </div>
+        <div class="between" style="font-size:10.4px;">
+          <span style="color:#F0E8F8;">M-Cap: <strong class="mono" style="color:#FFFFFF;">₹2,040 → ₹1,980 Cr</strong></span>
+          <span style="display:inline-flex;align-items:center;gap:5px;">
+            <span class="st st-d-sage">PASS</span>
+            <span style="color:#F7B47E;font-size:11px;">→</span>
+            <span class="st st-d-crimson">FAIL</span>
+          </span>
+        </div>
+      </div>
+
+      <svg width="100%" height="13" viewBox="0 0 400 13"><line x1="200" y1="0" x2="200" y2="9" stroke="#F7B47E" stroke-width="1.4"/><polygon points="200,12 195.5,7 204.5,7" fill="#F7B47E"/></svg>
+
+      <!-- 4 Committee Outputs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6.5px;">
+        <div style="background:#120920;border:1px solid #32214A;border-radius:6px;padding:7.5px 10px;">
+          <div style="font-size:9.8px;font-weight:700;color:#FFFFFF;"><span class="mono" style="color:#6EE7B7;">01</span> IPO Working (.xlsx)</div>
+          <div style="font-size:8.7px;color:#BDB0D0;margin-top:2px;">Live <span class="mono" style="color:#F7B47E;">=</span> formulas + lineage</div>
+        </div>
+        <div style="background:#120920;border:1px solid #32214A;border-radius:6px;padding:7.5px 10px;">
+          <div style="font-size:9.8px;font-weight:700;color:#FFFFFF;"><span class="mono" style="color:#C4B5FD;">02</span> Draft IC Note (.docx)</div>
+          <div style="font-size:8.7px;color:#BDB0D0;margin-top:2px;">Tagged facts + [Doc · p.X]</div>
+        </div>
+        <div style="background:#120920;border:1px solid #32214A;border-radius:6px;padding:7.5px 10px;">
+          <div style="font-size:9.8px;font-weight:700;color:#FFFFFF;"><span class="mono" style="color:#FDA4AF;">03</span> Exception Report</div>
+          <div style="font-size:8.7px;color:#BDB0D0;margin-top:2px;">6 conflict / breach classes</div>
+        </div>
+        <div style="background:#120920;border:1px solid #32214A;border-radius:6px;padding:7.5px 10px;">
+          <div style="font-size:9.8px;font-weight:700;color:#FFFFFF;"><span class="mono" style="color:#F7B47E;">04</span> Audit Trail (.csv/.json)</div>
+          <div style="font-size:8.7px;color:#BDB0D0;margin-top:2px;">Immutable v1 → v2 event log</div>
+        </div>
+      </div>
+
+      <div class="between" style="border-top:1px dashed #3E2C59;padding-top:7px;font-size:9.1px;color:#C9BDD9;">
+        <span>Reference Case: <strong style="color:#FFFFFF;">Tonbo Imaging India Ltd.</strong></span>
+        <span class="mono" style="color:#F7B47E;font-weight:600;">Mainboard + SME Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cover footer -->
+  <div class="ftr" style="padding:0 44px;height:33px;background:#0A0512;">
+    <span style="font-size:9.4px;color:#DDD4EC;"><strong style="color:#F7B47E;letter-spacing:0.04em;">GOVERNANCE MANDATE:</strong> Decision-support only. Humans review &amp; approve every output. Never makes or executes investment decisions.</span>
+    <span class="ftr-r">SLIDE 01 / 12</span>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 02 · PROBLEM & CONTEXT (WARM IVORY EDITORIAL LEDGER)                -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:16.66%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">01 · Problem &amp; Context</div>
+      <div class="hdr-tag">DCM BUSINESS PROBLEM · TRACK UC2</div>
+    </div>
+    <h2 class="headline">Manual IPO appraisal is slow, and <em class="amber">one late revision</em> silently breaks Excel, Word, and policy checks.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:0.95fr 1.19fr;gap:18px;flex:1;min-height:0;">
+      <!-- Left: Open Editorial Numbered Ledger -->
+      <div class="col" style="justify-content:space-between;">
+        <div>
+          <div class="eyebrow">Today's AU Bank DCM Workflow Friction</div>
+          <div>
+            <div class="pain-row">
+              <div class="pain-idx">01</div>
+              <div>
+                <div class="pain-t">554+ Page Dense, Heterogeneous Filings</div>
+                <div class="pain-d">Analysts extract issuer profile, restated P&amp;L/BS/CF (often mixing ₹ in millions vs crores), objects, litigation &amp; anchor tables under tight 1–2 day bidding windows.</div>
+              </div>
+            </div>
+            <div class="pain-row">
+              <div class="pain-idx">02</div>
+              <div>
+                <div class="pain-t">Scanned &amp; Bilingual Regulatory Sources</div>
+                <div class="pain-d">The <strong>13-page Investment Policy</strong> is scanned; price-band ads span <strong>English (<em>Financial Express</em>)</strong> and <strong>Hindi (<em>Jansatta</em>)</strong> newsprint scans requiring Devanagari OCR.</div>
+              </div>
+            </div>
+            <div class="pain-row">
+              <div class="pain-idx">03</div>
+              <div>
+                <div class="pain-t">Cross-Document Conflicts &amp; Unit Mismatches</div>
+                <div class="pain-d">RHP drafts, NSE updates, anchor intimations, and market snapshots diverge right before open, so standalone vs consolidated or stub periods (6M vs 12M FY) are easily conflated.</div>
+              </div>
+            </div>
+            <div class="pain-row">
+              <div class="pain-idx">04</div>
+              <div>
+                <div class="pain-t">Stale Numbers After Late Assumptions Change</div>
+                <div class="pain-d">Updating a single price band, share count, or bid size manually leaves orphaned figures across spreadsheet tabs, policy tables, and Investment Committee Word notes.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-obsidian" style="padding:12px 17px;display:flex;align-items:center;gap:16px;">
+          <div class="serif" style="font-size:50px;line-height:0.84;color:#F7B47E;flex-shrink:0;">70%</div>
+          <div style="border-left:1px solid #4A3566;padding-left:15px;font-size:10.7px;color:#E6DFF0;line-height:1.4;">
+            <strong style="color:#FFFFFF;">of UC2's rubric grades 4 deterministic pillars:</strong><br />
+            Extraction (20%) + Math (20%) + Traceability (15%) + Policy (15%). A fluent LLM summary alone fails banking scrutiny.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Swiss Editorial Comparison Ledger + Proportional Rubric Bar -->
+      <div class="col" style="justify-content:space-between;">
+        <div class="sheet" style="padding:12px 14px;flex:1;display:flex;flex-direction:column;">
+          <div class="between" style="margin-bottom:5px;">
+            <div class="eyebrow" style="margin:0;">Why Generic "Upload RHP → LLM Summary" Fails IC Governance</div>
+            <span class="mono" style="font-size:8.4px;color:var(--muted);font-weight:600;">7 CRITICAL GAPS</span>
+          </div>
+          <table class="ledger" style="flex:1;font-size:10.5px;">
+            <thead>
+              <tr>
+                <th style="width:22%;">Dimension</th>
+                <th style="width:36%;">Generic RAG Wrapper</th>
+                <th class="plum-h" style="width:42%;">AURIC · IC Review Workbench</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--ink);">Arithmetic &amp; Ratios</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> LLM estimation / floats; rounding drift</td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> Pure-Python unrounded <span class="mono">Decimal</span> + live <span class="mono">=</span> Excel</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Source Conflicts</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> Silently picks one retrieved chunk</td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> 6-tier hierarchy + mandatory human <span class="mono">Exception</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Missing Fields</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> Hallucinates guesses or inserts <span class="mono">0</span></td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> Stored as <span class="mono">null</span>; flagged critical / non-critical</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Scanned Hindi Ads</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> Empty text or garbled Tesseract</td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> <span class="mono">PaddleOCR</span> (EN + HI) + VLM fallback + crop</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Evidence Types</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> Blends facts, math &amp; prose together</td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> Tagged <span class="mono">[EXT]</span> <span class="mono">[CALC]</span> <span class="mono">[AI]</span> + numeric guard</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Late Correction</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> Re-prompts &amp; overwrites everything</td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> Dependency cascade flags only stale cells/sections</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Audit &amp; Licensing</strong></td>
+                <td><span style="color:var(--crimson);font-weight:700;">✕</span> No edit trail; uses AGPL <span class="mono">PyMuPDF</span></td>
+                <td class="hi-col"><span style="color:var(--sage);font-weight:800;">✓</span> Append-only <span class="mono">v1→v2</span> log; zero-AGPL core stack</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Crisp proportional rubric bar -->
+        <div class="sheet-stone" style="padding:10px 14px;">
+          <div class="between" style="font-size:9.3px;font-weight:700;margin-bottom:5px;letter-spacing:0.05em;">
+            <span style="color:var(--au-plum);text-transform:uppercase;">Official UC2 Rubric Weight Breakdown (100%)</span>
+            <span class="mono" style="color:var(--muted);font-size:8.6px;">70% Core Accuracy &amp; Policy &nbsp;|&nbsp; 30% Deliverable &amp; UX</span>
+          </div>
+          <svg width="100%" height="36" viewBox="0 0 600 36">
+            <rect x="0" y="1" width="119" height="24" rx="2.5" fill="#2A1542" />
+            <text x="59.5" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="9.4" font-weight="700" font-family="JetBrains Mono">Extract 20%</text>
+            <rect x="121" y="1" width="119" height="24" rx="2.5" fill="#42265E" />
+            <text x="180.5" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="9.4" font-weight="700" font-family="JetBrains Mono">Math 20%</text>
+            <rect x="242" y="1" width="88" height="24" rx="2.5" fill="#5D3B80" />
+            <text x="286" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="9.1" font-weight="700" font-family="JetBrains Mono">Trace 15%</text>
+            <rect x="332" y="1" width="86" height="24" rx="2.5" fill="#78559B" />
+            <text x="375" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="JetBrains Mono">Policy 15%</text>
+
+            <rect x="424" y="1" width="57" height="24" rx="2.5" fill="#C94E12" />
+            <text x="452.5" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="8.6" font-weight="700" font-family="JetBrains Mono">Comp 10%</text>
+            <rect x="483" y="1" width="57" height="24" rx="2.5" fill="#E5621B" />
+            <text x="511.5" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="8.6" font-weight="700" font-family="JetBrains Mono">Prod 10%</text>
+            <rect x="542" y="1" width="58" height="24" rx="2.5" fill="#F29457" />
+            <text x="571" y="16.5" text-anchor="middle" fill="#191224" font-size="8.6" font-weight="700" font-family="JetBrains Mono">Audit 10%</text>
+
+            <line x1="0" y1="31" x2="418" y2="31" stroke="#42265E" stroke-width="2" />
+            <line x1="424" y1="31" x2="600" y2="31" stroke="#E5621B" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Decision-Support Only · Humans Review &amp; Approve Every Output</div>
+    <div class="ftr-r">02 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 03 · PROPOSED SOLUTION & 3 PLANES (WARM IVORY)                      -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:25%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">02 · Proposed Solution · AURIC Architecture</div>
+      <div class="hdr-tag">END-TO-END 7-STAGE MVP JOURNEY</div>
+    </div>
+    <h2 class="headline">A 7-stage workbench built on <em>three strict boundaries</em>: AI suggests, Python computes, humans decide.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- Architectural 7-Stage Pipeline Ribbon -->
+    <div class="sheet" style="padding:14px 16px 10px 16px;">
+      <div class="between" style="margin-bottom:8px;">
+        <div class="eyebrow" style="margin:0;">End-to-End 7-Stage Appraisal Pipeline</div>
+        <span style="font-size:9.8px;color:var(--muted);">Immutable raw sources &nbsp;·&nbsp; Versioned regeneration (<span class="mono" style="color:var(--au-plum);font-weight:700;">v1 → v2</span>) on every reviewer edit</span>
+      </div>
+      <svg width="100%" height="126" viewBox="0 0 1184 126">
+        <line x1="20" y1="47" x2="1164" y2="47" stroke="#D5CBBF" stroke-width="1.6" />
+
+        <!-- Stage 01 -->
+        <rect x="0" y="4" width="155" height="84" rx="6" fill="#231138" />
+        <text x="13" y="23" fill="#F7B47E" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 01</text>
+        <text x="13" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Ingest</text>
+        <text x="13" y="62" fill="#E2D5F0" font-size="9.8">SHA-256, tier, owner</text>
+        <text x="13" y="76" fill="#E2D5F0" font-size="9.8">&amp; snapshot timestamp</text>
+        <polygon points="165,46 158,41.5 158,50.5" fill="#E5621B" />
+
+        <!-- Stage 02 -->
+        <rect x="171" y="4" width="155" height="84" rx="6" fill="#351C52" />
+        <text x="184" y="23" fill="#F7B47E" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 02</text>
+        <text x="184" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Parse &amp; OCR</text>
+        <text x="184" y="62" fill="#E2D5F0" font-size="9.8">TOC router, Docling,</text>
+        <text x="184" y="76" fill="#E2D5F0" font-size="9.8">EN + Hindi PaddleOCR</text>
+        <polygon points="336,46 329,41.5 329,50.5" fill="#E5621B" />
+
+        <!-- Stage 03 -->
+        <rect x="342" y="4" width="155" height="84" rx="6" fill="#4B387A" />
+        <text x="355" y="23" fill="#DDD0F9" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 03</text>
+        <text x="355" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Extract</text>
+        <text x="355" y="62" fill="#ECE6FA" font-size="9.8">Typed fields, units,</text>
+        <text x="355" y="76" fill="#ECE6FA" font-size="9.8">page + bbox crops</text>
+        <polygon points="507,46 500,41.5 500,50.5" fill="#E5621B" />
+
+        <!-- Stage 04 -->
+        <rect x="513" y="4" width="155" height="84" rx="6" fill="#7D4412" />
+        <text x="526" y="23" fill="#FDE1B8" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 04</text>
+        <text x="526" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Conflict Gate</text>
+        <text x="526" y="62" fill="#FBEBD4" font-size="9.8">6-tier precedence;</text>
+        <text x="526" y="76" fill="#FBEBD4" font-size="9.8">zero silent auto-pick</text>
+        <polygon points="678,46 671,41.5 671,50.5" fill="#E5621B" />
+
+        <!-- Stage 05 -->
+        <rect x="684" y="4" width="155" height="84" rx="6" fill="#0E6247" />
+        <text x="697" y="23" fill="#A7F3D0" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 05</text>
+        <text x="697" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Compute</text>
+        <text x="697" y="62" fill="#DAF5E9" font-size="9.8">Decimal DAG + 7 rules</text>
+        <text x="697" y="76" fill="#DAF5E9" font-size="9.8">&amp; bid headroom</text>
+        <polygon points="849,46 842,41.5 842,50.5" fill="#E5621B" />
+
+        <!-- Stage 06 -->
+        <rect x="855" y="4" width="155" height="84" rx="6" fill="#D95716" />
+        <text x="868" y="23" fill="#FFE6D3" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 06</text>
+        <text x="868" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Review</text>
+        <text x="868" y="62" fill="#FFF2E8" font-size="9.8">Click-to-cite override,</text>
+        <text x="868" y="76" fill="#FFF2E8" font-size="9.8">reason + approval</text>
+        <polygon points="1020,46 1013,41.5 1013,50.5" fill="#191224" />
+
+        <!-- Stage 07 -->
+        <rect x="1026" y="4" width="158" height="84" rx="6" fill="#140A22" />
+        <text x="1039" y="23" fill="#F7B47E" font-size="9.2" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.8">STAGE 07</text>
+        <text x="1039" y="44" fill="#FFFFFF" font-size="15" font-weight="700" font-family="Plus Jakarta Sans">Export Pack</text>
+        <text x="1039" y="62" fill="#DDD4EA" font-size="9.8">Live .xlsx, tagged .docx,</text>
+        <text x="1039" y="76" fill="#DDD4EA" font-size="9.8">exceptions &amp; audit log</text>
+
+        <!-- Curved cascade loop -->
+        <path d="M 932,88 L 932,105 Q 932,112 925,112 L 769,112 Q 762,112 762,105 L 762,94" fill="none" stroke="#E5621B" stroke-width="1.9" stroke-dasharray="4 3" />
+        <polygon points="762,89 757,97 767,97" fill="#E5621B" />
+        <rect x="780" y="101" width="136" height="21" rx="10.5" fill="#FDF2E9" stroke="#E5621B" stroke-width="1.1" />
+        <text x="848" y="114.5" text-anchor="middle" fill="#B5470C" font-size="9.1" font-weight="700" font-family="JetBrains Mono">v1 → v2 Cascade Loop</text>
+      </svg>
+    </div>
+
+    <!-- 3 Sculptural Plane Columns -->
+    <div class="g3" style="flex:1;min-height:0;gap:14px;">
+      <div class="sheet" style="border-top:3px solid var(--indigo);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:8px;">
+            <span class="st st-indigo">Plane 1 · Probabilistic</span>
+            <span class="mono" style="font-size:9.5px;color:var(--muted);">app/extraction/</span>
+          </div>
+          <h3 class="serif" style="font-size:28px;color:var(--ink);line-height:1.02;margin-bottom:10px;">
+            AI Plane: <em style="color:var(--indigo);">Suggests</em>
+          </h3>
+          <ul style="font-size:11.6px;color:var(--ink-2);line-height:1.5;padding-left:16px;display:flex;flex-direction:column;gap:7px;">
+            <li>Extracts structured mandatory fields into strict <strong>Pydantic v2 JSON schemas</strong> with page, section &amp; verbatim excerpt.</li>
+            <li>Optional multimodal VLM fallback strictly on <strong>low-confidence (&lt;0.75) scanned crops</strong>.</li>
+            <li>Drafts narrative sections citing verified <span class="mono" style="color:var(--indigo);font-weight:600;font-size:10.5px;">[[field_id]]</span> tokens only.</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--crimson-rule);background:var(--crimson-bg);border-radius:5px;padding:8px 11px;font-size:10.1px;color:var(--crimson);line-height:1.36;margin-top:8px;">
+          <strong>FORBIDDEN:</strong> Computing ratios, resolving document conflicts, writing policy pass/fail verdicts, or guessing missing values.
+        </div>
+      </div>
+
+      <div class="sheet" style="border-top:3px solid var(--sage);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:8px;">
+            <span class="st st-sage">Plane 2 · Zero-LLM</span>
+            <span class="mono" style="font-size:9.5px;color:var(--muted);">app/engine/</span>
+          </div>
+          <h3 class="serif" style="font-size:28px;color:var(--ink);line-height:1.02;margin-bottom:10px;">
+            Deterministic: <em style="color:var(--sage);">Computes</em>
+          </h3>
+          <ul style="font-size:11.6px;color:var(--ink-2);line-height:1.5;padding-left:16px;display:flex;flex-direction:column;gap:7px;">
+            <li>Pure-Python <span class="mono" style="color:var(--sage);font-weight:600;font-size:10.5px;">decimal.Decimal</span> arithmetic on <strong>unrounded inputs</strong>; rounding applied for display only.</li>
+            <li>Explicit <strong>CI import guard</strong> enforces zero LLM or HTTP library imports inside <span class="mono" style="font-size:10.5px;">engine/</span>.</li>
+            <li>Executes formula DAG, unit normalization (<span class="mono" style="font-size:10.5px;">lakh/M/Cr</span>), conflict checks, and versioned YAML policy rules.</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--sage-rule);background:var(--sage-bg);border-radius:5px;padding:8px 11px;font-size:10.1px;color:var(--sage);line-height:1.36;margin-top:8px;">
+          <strong>GUARANTEE:</strong> Identical inputs produce bit-identical outputs every run (<span class="mono" style="font-weight:700;">&lt;50 ms</span> cascade recompute target).
+        </div>
+      </div>
+
+      <div class="sheet" style="border-top:3px solid var(--au-amber);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:8px;">
+            <span class="st st-amber">Plane 3 · Governance</span>
+            <span class="mono" style="font-size:9.5px;color:var(--muted);">Review UI + Audit</span>
+          </div>
+          <h3 class="serif" style="font-size:28px;color:var(--ink);line-height:1.02;margin-bottom:10px;">
+            Human Plane: <em style="color:var(--au-amber-deep);">Decides</em>
+          </h3>
+          <ul style="font-size:11.6px;color:var(--ink-2);line-height:1.5;padding-left:16px;display:flex;flex-direction:column;gap:7px;">
+            <li>Resolves every cross-document conflict by selecting candidate + writing <strong>mandatory rationale</strong>.</li>
+            <li>Overrides extracted figures without ever overwriting raw extractions (creates <span class="mono" style="font-size:10.5px;">v2</span> + <span class="mono" style="font-size:10.5px;">AuditEvent</span>).</li>
+            <li>Simulates proposed bid size, signs off IC note sections, and fills human recommendation fields.</li>
+          </ul>
+        </div>
+        <div style="border-top:1px solid var(--au-plum-rule);background:var(--au-plum-tint);border-radius:5px;padding:8px 11px;font-size:10.1px;color:var(--au-plum);line-height:1.36;margin-top:8px;">
+          <strong>NON-AUTONOMY:</strong> Blank rationale returns HTTP <span class="mono" style="font-weight:700;">422</span>. System <strong>never</strong> issues a BUY verdict or executes a bid.
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Anti-Hallucination Guard Bar -->
+    <div class="sheet-obsidian" style="padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div style="display:flex;align-items:center;gap:13px;">
+        <span style="background:var(--au-amber);color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:8.8px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:4.5px 9px;border-radius:3px;white-space:nowrap;">Anti-Hallucination Guard</span>
+        <div style="font-size:11px;color:#EDE7F6;line-height:1.36;">
+          <strong style="color:#FFFFFF;">Post-Generation Numeric Prose Verifier:</strong>
+          Every number in <span class="mono" style="color:#F7B47E;">[AI NARRATIVE]</span> is deterministically cross-checked against verified <span class="mono">fact_id</span> / <span class="mono">metric_id</span> records; ungrounded numbers auto-flag <span class="mono" style="color:#FCD34D;">[UNVERIFIED]</span> before export.
+        </div>
+      </div>
+      <span class="st st-d-sage nodot" style="font-size:8.6px;padding:4px 9px;">Regex + Fact Graph ✓</span>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Decision-Support Only · Humans Review &amp; Approve Every Output</div>
+    <div class="ftr-r">03 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 04 · SIGNATURE DIFFERENTIATOR: CASCADE DAG (DARK ROYAL PURPLE!)     -->
+<!-- ========================================================================= -->
+<section class="slide royal">
+  <svg class="bg-grid-svg" viewBox="0 0 1280 720"><use href="#draftLines" /></svg>
+  <div class="prog-track"><div class="prog-fill" style="width:33.33%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">03 · Signature Differentiator · Reactive Dependency Cascade</div>
+      <div class="hdr-tag dark-tag">ILLUSTRATIVE SYNTHETIC WALKTHROUGH</div>
+    </div>
+    <h2 class="headline">One correction cascades across <em>every affected metric, policy verdict, Excel cell &amp; IC section.</em></h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- Synthetic parameter bar -->
+    <div style="background:#150A24;border:1px solid #422B61;border-radius:6px;padding:6px 14px;font-size:10.6px;color:#E6DFF0;" class="between">
+      <span><strong style="color:#F7B47E;">Synthetic Demo:</strong> <em>BharatOptics Ltd.</em> · Shares: <strong class="mono" style="color:#FFFFFF;">20.00 Cr</strong> · v1 Band: <strong class="mono" style="color:#FFFFFF;">₹100–₹102</strong> · AU Holding: <strong class="mono" style="color:#FFFFFF;">0</strong> · Bid: <strong class="mono" style="color:#FFFFFF;">₹15 Cr</strong> <em style="color:#B8A8CC;">(pre-lot)</em></span>
+      <span class="mono" style="font-size:8.8px;color:#F7B47E;letter-spacing:0.05em;">SYNTHETIC DEMO · ACQ. PRICE = OFFER PRICE</span>
+    </div>
+
+    <!-- 3-Stage Luminous Before -> Conflict/Override -> After -->
+    <div style="display:grid;grid-template-columns:1.02fr 0.72fr 1.06fr;gap:13px;align-items:stretch;">
+      <!-- REVISION v1 -->
+      <div class="glass-strong" style="border-top:2.5px solid #6EE7B7;padding:12px 15px;">
+        <div class="between" style="margin-bottom:7px;">
+          <span class="st st-d-sage">Revision v1 · Immutable</span>
+          <span class="mono" style="font-size:9.3px;color:#B8A8CC;">Source: FE_PriceBand_EN p.1</span>
+        </div>
+        <div style="background:#24143B;border:1px solid #442E63;border-radius:6px;padding:6px 12px;margin-bottom:7px;" class="between">
+          <span style="font-size:11.2px;color:#DDD4EC;font-weight:500;">Upper Offer Price</span>
+          <span class="serif" style="font-size:31px;line-height:0.95;color:#FFFFFF;">₹102.00</span>
+        </div>
+        <table class="ledger-dark" style="font-size:10.5px;">
+          <tbody>
+            <tr>
+              <td>Post-Issue M-Cap</td>
+              <td class="mono" style="font-weight:700;text-align:right;color:#FFFFFF;">₹2,040.00 Cr</td>
+            </tr>
+            <tr>
+              <td>Min M-Cap (≥ ₹2,000 Cr)</td>
+              <td style="text-align:right;"><span class="st st-d-sage">PASS (+₹40 Cr)</span></td>
+            </tr>
+            <tr>
+              <td>5% Stop-Loss* <em style="color:#B4A5C9;">(acq. @₹102)</em></td>
+              <td class="mono" style="font-weight:600;text-align:right;color:#FFFFFF;">₹96.90</td>
+            </tr>
+            <tr>
+              <td>Bid Shares (₹15 Cr)</td>
+              <td class="mono" style="text-align:right;color:#EDE7F6;">14,70,588</td>
+            </tr>
+            <tr>
+              <td>Bank Holding (&lt; 1%)</td>
+              <td style="text-align:right;"><span class="mono" style="margin-right:6px;">0.7353%</span><span class="st st-d-sage">PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- CENTER: CONFLICT & REVIEWER ACTION -->
+      <div class="glass-amber" style="padding:12px 13px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;">
+        <span class="st st-d-crimson">Conflict Detected · EX-01</span>
+        <div style="font-size:11px;color:#F6F2EB;line-height:1.42;">
+          <strong>EN Ad (<em>FE</em>):</strong> <span class="mono" style="color:#FFFFFF;">₹102.00</span><br />
+          <strong>HI Ad (<em>Jansatta</em>):</strong> <span class="mono" style="color:#FDA4AF;font-weight:700;">₹99.00</span>
+        </div>
+        <div style="width:100%;height:1px;background:#7A493A;"></div>
+        <div class="mono" style="font-size:8.8px;font-weight:700;color:#F7B47E;letter-spacing:0.10em;text-transform:uppercase;">Reviewer Override</div>
+        <div style="background:#170B26;border:1px solid #7C4B3C;border-radius:6px;padding:7px 10px;font-size:9.8px;color:#E6DFF0;text-align:left;width:100%;line-height:1.38;">
+          <strong style="color:#FFFFFF;">Selected:</strong> <span class="mono" style="color:#F7B47E;">₹99.00</span><br />
+          <strong style="color:#FFFFFF;">Reason:</strong> <em>"Corrigendum notice verified vs NSE filing."</em><br />
+          <strong style="color:#FFFFFF;">Actor:</strong> <span class="mono">DCM_VP · v1 → v2</span>
+        </div>
+        <svg width="116" height="14" viewBox="0 0 116 14">
+          <line x1="6" y1="7" x2="100" y2="7" stroke="#F7B47E" stroke-width="2.2" />
+          <polygon points="109,7 98,2.5 98,11.5" fill="#F7B47E" />
+        </svg>
+        <div class="mono" style="font-size:8.6px;color:#F7B47E;letter-spacing:0.04em;">BFS OVER DAG · ZERO OVERWRITE</div>
+      </div>
+
+      <!-- REVISION v2 -->
+      <div class="glass-strong" style="border-top:2.5px solid #FDA4AF;border-color:#7A2B45;border-top-color:#FDA4AF;padding:12px 15px;">
+        <div class="between" style="margin-bottom:7px;">
+          <span class="st st-d-plum">Revision v2 · Active</span>
+          <span class="mono" style="font-size:9.3px;color:#FDA4AF;font-weight:700;">⚠ 1 Policy Flip Detected</span>
+        </div>
+        <div style="background:#3B1427;border:1px solid #9A3350;border-radius:6px;padding:6px 12px;margin-bottom:7px;" class="between">
+          <span style="font-size:11.2px;color:#FECDD3;font-weight:600;">Upper Offer Price</span>
+          <span class="serif" style="font-size:31px;line-height:0.95;color:#FDA4AF;">₹99.00 <span class="mono" style="font-size:11px;color:#FECDD3;">(−₹3)</span></span>
+        </div>
+        <table class="ledger-dark" style="font-size:10.5px;">
+          <tbody>
+            <tr>
+              <td>Post-Issue M-Cap</td>
+              <td class="mono" style="font-weight:700;text-align:right;color:#FDA4AF;">₹1,980.00 Cr</td>
+            </tr>
+            <tr>
+              <td>Min M-Cap (≥ ₹2,000 Cr)</td>
+              <td style="text-align:right;"><span class="st st-d-crimson">FAIL (−₹20 Cr)</span></td>
+            </tr>
+            <tr>
+              <td>5% Stop-Loss* <em style="color:#B4A5C9;">(acq. @₹99)</em></td>
+              <td class="mono" style="font-weight:600;text-align:right;color:#F7B47E;">₹94.05</td>
+            </tr>
+            <tr>
+              <td>Bid Shares (₹15 Cr)</td>
+              <td class="mono" style="text-align:right;color:#FFFFFF;">15,15,151</td>
+            </tr>
+            <tr>
+              <td>Bank Holding (&lt; 1%)</td>
+              <td style="text-align:right;"><span class="mono" style="margin-right:6px;">0.7576%</span><span class="st st-d-sage">PASS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Dark-Mode SVG Downstream Dependency DAG (enlarged crisp labels!) -->
+    <div class="glass-strong" style="padding:11px 14px;">
+      <div class="between" style="margin-bottom:4px;">
+        <div class="eyebrow" style="margin:0;">Exact Downstream Dependency Graph: Targeted Invalidation (Only Affected Nodes Flagged)</div>
+        <span style="font-size:9.4px;color:#D8CCE8;">Untouched sections retain <span class="st st-d-sage" style="font-size:7.9px;padding:1.5px 6px;">APPROVED</span> status</span>
+      </div>
+      <svg width="100%" height="156" viewBox="0 0 1184 156">
+        <!-- Source Fact Node -->
+        <rect x="4" y="48" width="194" height="58" rx="7" fill="#3B1427" stroke="#FDA4AF" stroke-width="1.6" />
+        <text x="101" y="71" text-anchor="middle" fill="#FDA4AF" font-size="10.4" font-weight="700" font-family="JetBrains Mono">offer_price_upper</text>
+        <text x="101" y="90" text-anchor="middle" fill="#FFFFFF" font-size="11.8" font-weight="700">₹102 → ₹99 (Edited)</text>
+
+        <circle cx="198" cy="65" r="3.2" fill="#FDA4AF" />
+        <circle cx="198" cy="77" r="3.2" fill="#F7B47E" />
+        <circle cx="198" cy="89" r="3.2" fill="#6EE7B7" />
+
+        <!-- Edges Fact -> Metrics -->
+        <path d="M 198,65 C 234,65 232,26 270,26" fill="none" stroke="#FDA4AF" stroke-width="1.9" />
+        <path d="M 198,77 L 270,77" fill="none" stroke="#F7B47E" stroke-width="1.9" />
+        <path d="M 198,89 C 234,89 232,127 270,127" fill="none" stroke="#6EE7B7" stroke-width="1.7" />
+
+        <!-- Metric Nodes -->
+        <rect x="270" y="5" width="224" height="42" rx="6" fill="#231238" stroke="#C9647A" stroke-width="1.2" />
+        <text x="283" y="22.5" fill="#FDA4AF" font-size="10" font-weight="700" font-family="JetBrains Mono">post_issue_mcap_upper</text>
+        <text x="283" y="38.5" fill="#F6F2EB" font-size="9.8" font-family="JetBrains Mono">20 Cr × 99 = ₹1,980.00 Cr</text>
+
+        <rect x="270" y="56" width="224" height="42" rx="6" fill="#231238" stroke="#C98A5B" stroke-width="1.2" />
+        <text x="283" y="73.5" fill="#F7B47E" font-size="10" font-weight="700" font-family="JetBrains Mono">stop_loss_trigger_price</text>
+        <text x="283" y="89.5" fill="#F6F2EB" font-size="9.8" font-family="JetBrains Mono">99 × 0.95 = ₹94.05</text>
+
+        <rect x="270" y="107" width="224" height="42" rx="6" fill="#231238" stroke="#3F9E7F" stroke-width="1.2" />
+        <text x="283" y="124.5" fill="#6EE7B7" font-size="10" font-weight="700" font-family="JetBrains Mono">bank_holding_pct</text>
+        <text x="283" y="140.5" fill="#F6F2EB" font-size="9.8" font-family="JetBrains Mono">15,15,151 / 20 Cr = 0.7576%</text>
+
+        <!-- Edges Metrics -> Policy -->
+        <line x1="494" y1="26" x2="554" y2="26" stroke="#FDA4AF" stroke-width="1.9" />
+        <line x1="494" y1="77" x2="554" y2="77" stroke="#F7B47E" stroke-width="1.9" />
+        <line x1="494" y1="128" x2="554" y2="128" stroke="#6EE7B7" stroke-width="1.7" />
+
+        <!-- Policy Nodes -->
+        <rect x="554" y="5" width="234" height="42" rx="6" fill="#9E1F3A" stroke="#FDA4AF" stroke-width="1.3" />
+        <text x="567" y="22.5" fill="#FFE4E6" font-size="9.5" font-weight="700" font-family="JetBrains Mono">RULE_MIN_MCAP_2000CR</text>
+        <text x="567" y="38.5" fill="#FFFFFF" font-size="10.2" font-weight="800">PASS → FAIL · Max Bid = ₹0 ⚠</text>
+
+        <rect x="554" y="56" width="234" height="42" rx="6" fill="#3C201B" stroke="#F7B47E" stroke-width="1.3" />
+        <text x="567" y="73.5" fill="#FDE0C6" font-size="9.5" font-weight="700" font-family="JetBrains Mono">RULE_STOP_LOSS_5PCT</text>
+        <text x="567" y="89.5" fill="#F7B47E" font-size="10.2" font-weight="700">CONDITIONAL (₹94.05)</text>
+
+        <rect x="554" y="107" width="234" height="42" rx="6" fill="#13342B" stroke="#6EE7B7" stroke-width="1.2" />
+        <text x="567" y="124.5" fill="#D1FAE5" font-size="9.5" font-weight="700" font-family="JetBrains Mono">RULE_BANK_HOLDING_LT_1%</text>
+        <text x="567" y="140.5" fill="#6EE7B7" font-size="10.2" font-weight="700">STILL PASS (&lt; 1.00%)</text>
+
+        <!-- Edges Policy -> Deliverables -->
+        <path d="M 788,26 C 822,26 822,40 852,40" fill="none" stroke="#E5621B" stroke-width="2" />
+        <path d="M 788,77 C 822,77 822,58 852,58" fill="none" stroke="#F7B47E" stroke-width="1.7" />
+        <line x1="788" y1="128" x2="852" y2="128" stroke="#4F9E84" stroke-width="1.5" stroke-dasharray="4 3" />
+
+        <!-- Deliverable Invalidation Box -->
+        <rect x="852" y="3" width="328" height="92" rx="7" fill="#3B1E1A" stroke="#E5621B" stroke-width="1.8" />
+        <text x="866" y="22" fill="#F7B47E" font-size="9.7" font-weight="800" font-family="JetBrains Mono">AUTO-FLAGGED · NEEDS RE-REVIEW</text>
+        <text x="866" y="42" fill="#FFFFFF" font-size="9.8" font-family="JetBrains Mono">XLSX: Summary!D8, Valuation!C14,</text>
+        <text x="866" y="56" fill="#FFFFFF" font-size="9.8" font-family="JetBrains Mono">Policy!E4, Headroom!F9</text>
+        <text x="866" y="74" fill="#FDE0C6" font-size="9.8" font-weight="600">IC Note: §1 Exec Summary · §7 Valuation</text>
+        <text x="866" y="88" fill="#FDE0C6" font-size="9.8" font-weight="600">§9 Policy Compliance</text>
+
+        <!-- Untouched Preserved Box -->
+        <rect x="852" y="105" width="328" height="46" rx="7" fill="#13332A" stroke="#4D9E83" stroke-width="1.2" />
+        <text x="866" y="123" fill="#6EE7B7" font-size="9.5" font-weight="800" font-family="JetBrains Mono">PRESERVED · APPROVED ✓ (UNTOUCHED)</text>
+        <text x="866" y="140" fill="#E6F4EE" font-size="9.8">IC Note §2 Company · §5 Strengths · §6 Risks</text>
+      </svg>
+    </div>
+
+    <!-- Bottom Immutable Audit Terminal Line -->
+    <div style="background:#0F071A;border:1px solid #3F2C5C;border-left:3px solid var(--au-amber);border-radius:6px;padding:6.5px 14px;font-size:9.8px;" class="between">
+      <span class="mono" style="color:#E6DFF0;"><span style="color:#F7B47E;font-weight:700;">AUDIT #0042</span> · FIELD_OVERRIDDEN · offer_price_upper: <span style="color:#FDA4AF;">"102.00" → "99.00"</span> · doc: jansatta_ad_p1.pdf · v1 byte-identical</span>
+      <span class="st st-d-amber nodot">Zero Overwrite</span>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>*Stop-loss applies to actual acquisition price (assumed = offer price here). SYNTHETIC DEMO DATA, not official Tonbo pack.</div>
+    <div class="ftr-r">04 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 05 · SOURCE HIERARCHY & BILINGUAL OCR (WARM IVORY)                  -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:41.66%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">04 · Ingestion, Source Precedence &amp; Bilingual OCR</div>
+      <div class="hdr-tag">TASKS 1, 2 &amp; 3 · TRACEABILITY 15%</div>
+    </div>
+    <h2 class="headline">Source hierarchy guides precedence; <em>it never silently overrides a conflict.</em></h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.0fr 1.14fr;gap:15px;flex:1;min-height:0;">
+      <!-- Left: 6-Tier Precedence Pyramid -->
+      <div class="sheet" style="padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:5px;">
+            <div class="eyebrow" style="margin:0;">6-Tier Authoritative Source Hierarchy (UC2 Task 3)</div>
+            <span class="mono" style="font-size:8.3px;color:var(--muted);">HIGHEST → LOWEST</span>
+          </div>
+          <svg width="100%" height="348" viewBox="0 0 536 348">
+            <rect x="65" y="4" width="406" height="48" rx="5" fill="#1A0D2B" />
+            <rect x="65" y="4" width="4.5" height="48" rx="2" fill="#E5621B" />
+            <text x="83" y="24" fill="#F7B47E" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 01</text>
+            <text x="148" y="24" fill="#FFFFFF" font-size="13.2" font-weight="700">Red Herring Prospectus (RHP)</text>
+            <text x="148" y="41" fill="#E2D5F0" font-size="10.2">Primary issuer disclosure (554 pages)</text>
+
+            <rect x="52" y="60" width="432" height="48" rx="5" fill="#2E1848" />
+            <text x="70" y="80" fill="#F7B47E" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 02</text>
+            <text x="135" y="80" fill="#FFFFFF" font-size="12.8" font-weight="700">Exchange / Issuer / BRLM Filings</text>
+            <text x="135" y="97" fill="#E2D5F0" font-size="10.2">NSE Issue Info, BSE filings, price-band ads (EN / HI)</text>
+
+            <rect x="39" y="116" width="458" height="48" rx="5" fill="#42265E" />
+            <text x="57" y="136" fill="#F7B47E" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 03</text>
+            <text x="122" y="136" fill="#FFFFFF" font-size="12.8" font-weight="700">Anchor Intimation Filing</text>
+            <text x="122" y="153" fill="#EBE2F5" font-size="10.2">Anchor allotment price, shares, investor allocation</text>
+
+            <rect x="26" y="172" width="484" height="48" rx="5" fill="#5D3B80" />
+            <text x="44" y="192" fill="#F7B47E" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 04</text>
+            <text x="109" y="192" fill="#FFFFFF" font-size="12.8" font-weight="700">Redacted Investment Policy</text>
+            <text x="109" y="209" fill="#F1EBF8" font-size="10.2">13-page scanned equity/IPO policy + CME exposure</text>
+
+            <rect x="13" y="228" width="510" height="48" rx="5" fill="#D45716" />
+            <text x="31" y="248" fill="#FFEAD8" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 05</text>
+            <text x="96" y="248" fill="#FFFFFF" font-size="12.7" font-weight="700">Approved Timestamped Public Snapshots</text>
+            <text x="96" y="265" fill="#FFF3E8" font-size="10.2">Chittorgarh / InvestorGain / NSE · Displays retrieved_at</text>
+
+            <rect x="0" y="284" width="536" height="56" rx="5" fill="#EDE7DD" stroke="#9F9280" stroke-width="1.3" stroke-dasharray="5 3" />
+            <text x="18" y="306" fill="#544B5E" font-size="10.2" font-weight="700" font-family="JetBrains Mono">TIER 06</text>
+            <text x="83" y="306" fill="#191224" font-size="12.6" font-weight="700">Previous Notes &amp; Sample Workings</text>
+            <text x="83" y="325" fill="#9E1F3A" font-size="9.7" font-weight="700" font-family="JetBrains Mono">FORMAT &amp; LOGIC REF ONLY: NEVER PRIMARY FACT (even if T1-T5 missing)</text>
+          </svg>
+        </div>
+
+        <div style="background:var(--bronze-bg);border:1px solid var(--bronze-rule);border-left:3px solid var(--au-amber);border-radius:5px;padding:9px 12px;font-size:10.4px;color:var(--ink-2);line-height:1.38;">
+          <strong style="color:var(--bronze);">Conflict Invariant:</strong> Material disagreement between <em>any</em> two sources opens a <span class="mono" style="color:var(--crimson);font-weight:700;font-size:9.6px;">CONFLICTING_VALUE</span> exception with the higher-tier candidate shown as a <em>suggestion only</em>, awaiting human selection &amp; rationale.
+        </div>
+      </div>
+
+      <!-- Right: TOC Router + Bilingual OCR SVG + 6 Exception Classes -->
+      <div class="col" style="justify-content:space-between;">
+        <div class="sheet" style="padding:12px 15px;">
+          <div class="between" style="margin-bottom:7px;">
+            <div class="eyebrow" style="margin:0;">Fast 554-Page RHP Routing (SEBI ICDR Schedule VI)</div>
+            <span class="st st-plum nodot">Design Target: ~45–90s GPU</span>
+          </div>
+          <div class="g3" style="gap:9px;font-size:10.3px;">
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--au-plum);border-radius:5px;padding:8px 9px;">
+              <div class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.4px;margin-bottom:3px;">01 · TOC INDEX (&lt;2s)</div>
+              <div style="color:var(--ink-2);line-height:1.35;">Bookmarks → printed TOC → regex across all <strong>21 Schedule VI chapters</strong>.</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--au-plum-mid);border-radius:5px;padding:8px 9px;">
+              <div class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.4px;margin-bottom:3px;">02 · PRIORITY ~55 PG</div>
+              <div style="color:var(--ink-2);line-height:1.35;">Deep table parse on Cover, Issue, Capital, Objects, Basis, Financials, Risks.</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--au-amber);border-radius:5px;padding:8px 9px;">
+              <div class="mono" style="font-weight:700;color:var(--au-amber-deep);font-size:9.4px;margin-bottom:3px;">03 · FTS5 FALLBACK</div>
+              <div style="color:var(--ink-2);line-height:1.35;">If TOC fails or field missing → full 554-pg FTS5 scan; SHA-256 cached <span class="mono">&lt;1s</span>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" style="padding:12px 15px;border-left:3.5px solid var(--au-amber);">
+          <div class="between" style="margin-bottom:5px;">
+            <div class="eyebrow amber" style="margin:0;">Bilingual Hybrid OCR Router (EN + Hindi / Devanagari)</div>
+            <span class="st st-amber nodot">Apache-2.0 Weights</span>
+          </div>
+          <p style="font-size:10.6px;color:var(--ink-2);line-height:1.36;margin-bottom:7px;">
+            Built for the <strong>13-page scanned Policy Extract</strong>, scanned <strong><em>Financial Express</em> (EN)</strong>, and scanned <strong><em>Jansatta</em> (Hindi: <span class="devanagari">जनसत्ता</span>)</strong> price-band ads dated 12-Oct-2026:
+          </p>
+          <svg width="100%" height="98" viewBox="0 0 584 98">
+            <rect x="0" y="16" width="116" height="64" rx="5" fill="#231138" />
+            <text x="58" y="42" text-anchor="middle" fill="#FFFFFF" font-size="10.4" font-weight="700">300 DPI Render</text>
+            <text x="58" y="59" text-anchor="middle" fill="#F7B47E" font-size="8.8" font-family="JetBrains Mono">pypdfium2+deskew</text>
+            <line x1="116" y1="48" x2="136" y2="48" stroke="#E5621B" stroke-width="1.9" />
+            <polygon points="140,48 133,44 133,52" fill="#E5621B" />
+
+            <rect x="140" y="16" width="136" height="64" rx="5" fill="#FDF2E9" stroke="#E5621B" stroke-width="1.4" />
+            <text x="208" y="38" text-anchor="middle" fill="#191224" font-size="10.6" font-weight="700">PaddleOCR (GPU)</text>
+            <text x="208" y="54" text-anchor="middle" fill="#B5470C" font-size="9.1" font-family="JetBrains Mono">lang='en' &amp; 'hi'</text>
+            <text x="208" y="69" text-anchor="middle" fill="#5F556C" font-size="8.6">Line bbox + conf score</text>
+
+            <path d="M 276,37 C 292,37 292,24 306,24" fill="none" stroke="#0E6247" stroke-width="1.7" />
+            <path d="M 276,59 C 292,59 292,72 306,72" fill="none" stroke="#9E1F3A" stroke-width="1.7" />
+
+            <rect x="306" y="4" width="132" height="41" rx="5" fill="#E8F3EE" stroke="#B8DCCB" stroke-width="1.2" />
+            <text x="372" y="21" text-anchor="middle" fill="#0E6247" font-size="9.5" font-weight="700" font-family="JetBrains Mono">Triage ≥ 0.75</text>
+            <text x="372" y="36" text-anchor="middle" fill="#342B40" font-size="8.6">Checksums + crop verify</text>
+
+            <rect x="306" y="52" width="132" height="41" rx="5" fill="#FCECEF" stroke="#ECC1CA" stroke-width="1.2" />
+            <text x="372" y="69" text-anchor="middle" fill="#9E1F3A" font-size="9.5" font-weight="700" font-family="JetBrains Mono">conf &lt; 0.75 ⚠</text>
+            <text x="372" y="84" text-anchor="middle" fill="#342B40" font-size="8.6">VLM crop + flag review</text>
+
+            <path d="M 438,24 C 450,24 450,44 464,44" fill="none" stroke="#42265E" stroke-width="1.6" />
+            <path d="M 438,72 C 450,72 450,52 464,52" fill="none" stroke="#42265E" stroke-width="1.6" />
+
+            <rect x="464" y="16" width="120" height="64" rx="5" fill="#F1EBF7" stroke="#42265E" stroke-width="1.4" />
+            <text x="524" y="38" text-anchor="middle" fill="#24123A" font-size="10.2" font-weight="700">Cross-Lingual</text>
+            <text x="524" y="53" text-anchor="middle" fill="#24123A" font-size="10.2" font-weight="700">Reconciler</text>
+            <text x="524" y="69" text-anchor="middle" fill="#5F556C" font-size="8.5">HI ad vs EN ad vs RHP</text>
+          </svg>
+          <div style="font-size:9.4px;color:var(--muted);margin-top:4px;line-height:1.34;">
+            Note: OCR confidence is a <strong>triage filter, not proof of accuracy</strong>; values are cross-verified via accounting identities (<span class="mono">fresh+ofs=total</span>) &amp; human crops. Enforces Consolidated/Standalone basis locking.
+          </div>
+        </div>
+
+        <div class="sheet" style="padding:11px 15px;">
+          <div class="eyebrow">All 6 Mandatory Exception Report Classes (Zero Silent Failures)</div>
+          <div class="g3" style="gap:7px;">
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--crimson);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--crimson);">01 · Missing Field</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">Critical vs non-critical; <span class="mono">null</span></div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--crimson);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--crimson);">02 · Conflicting Value</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">Cross-doc / cross-lingual</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--bronze);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--bronze);">03 · Stale Market Data</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">Snapshot age &gt; threshold</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--bronze);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--bronze);">04 · Unsupported Calc</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">Div/0, neg denom, stub</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--indigo);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--indigo);">05 · Low Confidence</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">OCR/table &lt; 0.75 + crop</div>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-left:3px solid var(--au-plum);border-radius:4px;padding:6.5px 9px;">
+              <div style="font-size:10px;font-weight:700;color:var(--au-plum);">06 · Policy Breach</div>
+              <div style="font-size:9.1px;color:var(--ink-2);margin-top:1px;">Fail or uncertain clause</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Decision-Support Only · Humans Review &amp; Approve Every Output</div>
+    <div class="ftr-r">05 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 06 · ENTERPRISE ARCHITECTURE & ZERO-AGPL (DARK OBSIDIAN BLUEPRINT!) -->
+<!-- ========================================================================= -->
+<section class="slide obsidian">
+  <svg class="bg-grid-svg" viewBox="0 0 1280 720"><use href="#draftLines" /></svg>
+  <div class="prog-track"><div class="prog-fill" style="width:50%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">05 · Enterprise Architecture &amp; Commercial Licensing</div>
+      <div class="hdr-tag dark-plum">LOCAL GPU · AWS BEDROCK · OPENAI</div>
+    </div>
+    <h2 class="headline"><em>Zero-AGPL core stack</em> with data-tier routing across Local GPU, OpenAI, and AWS Bedrock.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- Dark-Mode Layered Architecture Blueprint SVG (bigger text, zero SMask!) -->
+    <div class="glass-strong" style="padding:10px 13px;">
+      <svg width="100%" height="314" viewBox="0 0 1190 314">
+        <!-- Row 1: Presentation -->
+        <rect x="4" y="3" width="870" height="60" rx="7" fill="#2A1845" stroke="#6E5299" stroke-width="1.2" />
+        <text x="20" y="21" fill="#F7B47E" font-size="9.5" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">PRESENTATION LAYER · NEXT.JS (APP ROUTER) + TYPESCRIPT + TAILWIND [MIT]</text>
+        <rect x="20" y="30" width="198" height="25" rx="4" fill="#3B245C" stroke="#60448A" />
+        <text x="119" y="46" text-anchor="middle" fill="#FFFFFF" font-size="9.8" font-weight="600">Document Vault + Timestamps</text>
+        <rect x="228" y="30" width="204" height="25" rx="4" fill="#3B245C" stroke="#60448A" />
+        <text x="330" y="46" text-anchor="middle" fill="#FFFFFF" font-size="9.8" font-weight="600">Split-Pane Fact &amp; Conflict Grid</text>
+        <rect x="442" y="30" width="204" height="25" rx="4" fill="#3B245C" stroke="#60448A" />
+        <text x="544" y="46" text-anchor="middle" fill="#FFFFFF" font-size="9.8" font-weight="600">Click-to-Cite PDF BBox Viewer</text>
+        <rect x="656" y="30" width="202" height="25" rx="4" fill="#E5621B" />
+        <text x="757" y="46" text-anchor="middle" fill="#FFFFFF" font-size="9.8" font-weight="700">Live Bid Headroom Slider</text>
+
+        <line x1="439" y1="63" x2="439" y2="81" stroke="#F7B47E" stroke-width="1.7" />
+        <polygon points="439,84 434,76 444,76" fill="#F7B47E" />
+
+        <!-- Row 2: API -->
+        <rect x="4" y="84" width="870" height="48" rx="7" fill="#1F1233" stroke="#574178" stroke-width="1.2" />
+        <text x="20" y="103" fill="#E4DAFC" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">API &amp; GOVERNANCE PLANE · FASTAPI + PYDANTIC V2 [MIT]</text>
+        <text x="20" y="121" fill="#DDD4EC" font-size="9.8">REST /api/v1 · Simulated RBAC (SSO/IAM-ready) · Mandatory Rationale Gate (HTTP 422) · PII Masker · Data-Only Sandbox</text>
+
+        <line x1="108" y1="132" x2="108" y2="151" stroke="#A889C7" stroke-width="1.6" />
+        <line x1="328" y1="132" x2="328" y2="151" stroke="#C4B5FD" stroke-width="1.6" />
+        <line x1="548" y1="132" x2="548" y2="151" stroke="#6EE7B7" stroke-width="1.9" />
+        <line x1="768" y1="132" x2="768" y2="151" stroke="#F7B47E" stroke-width="1.6" />
+
+        <!-- Lane 1 -->
+        <rect x="4" y="151" width="210" height="94" rx="7" fill="#1B102E" stroke="#684B94" stroke-width="1.2" />
+        <rect x="4" y="151" width="210" height="23" rx="5" fill="#42265E" />
+        <text x="109" y="166.5" text-anchor="middle" fill="#FFFFFF" font-size="9.2" font-weight="700" font-family="JetBrains Mono">1. INGESTION &amp; OCR</text>
+        <text x="15" y="191" fill="#F6F2EB" font-size="9.8">• pypdfium2 (Apache-2/BSD)</text>
+        <text x="15" y="207" fill="#F6F2EB" font-size="9.8">• pdfplumber + Docling (MIT)</text>
+        <text x="15" y="223" fill="#F6F2EB" font-size="9.8">• PaddleOCR EN+HI (Ap-2)</text>
+        <text x="15" y="237" fill="#C2B3D6" font-size="8.8">SHA-256 registry + bbox PNGs</text>
+
+        <!-- Lane 2 -->
+        <rect x="224" y="151" width="210" height="94" rx="7" fill="#21163A" stroke="#7E67BA" stroke-width="1.2" />
+        <rect x="224" y="151" width="210" height="23" rx="5" fill="#4B387A" />
+        <text x="329" y="166.5" text-anchor="middle" fill="#FFFFFF" font-size="9.2" font-weight="700" font-family="JetBrains Mono">2. EXTRACTION &amp; PROSE</text>
+        <text x="235" y="191" fill="#F6F2EB" font-size="9.8">• Schema-locked JSON</text>
+        <text x="235" y="207" fill="#F6F2EB" font-size="9.8">• Lakh / M / Cr normalizer</text>
+        <text x="235" y="223" fill="#F6F2EB" font-size="9.8">• [[fact_id]] bound narrator</text>
+        <text x="235" y="237" fill="#D5C8FA" font-size="8.9" font-weight="600">• Numeric prose verifier</text>
+
+        <!-- Lane 3: Zero-LLM Vault -->
+        <rect x="444" y="151" width="210" height="94" rx="7" fill="#123029" stroke="#6EE7B7" stroke-width="1.7" />
+        <rect x="444" y="151" width="210" height="23" rx="5" fill="#0E6247" />
+        <text x="549" y="166.5" text-anchor="middle" fill="#FFFFFF" font-size="8.9" font-weight="700" font-family="JetBrains Mono">3. CALC &amp; POLICY (ZERO-LLM)</text>
+        <text x="455" y="191" fill="#ECFDF5" font-size="9.8" font-weight="600">• Pure Python Decimal DAG</text>
+        <text x="455" y="207" fill="#ECFDF5" font-size="9.8" font-weight="600">• Versioned YAML Policy</text>
+        <text x="455" y="223" fill="#ECFDF5" font-size="9.8" font-weight="600">• 6-Tier Conflict Detector</text>
+        <text x="455" y="237" fill="#6EE7B7" font-size="8.8" font-family="JetBrains Mono">CI-blocked network imports</text>
+
+        <!-- Lane 4 -->
+        <rect x="664" y="151" width="210" height="94" rx="7" fill="#2A171C" stroke="#B86B43" stroke-width="1.2" />
+        <rect x="664" y="151" width="210" height="23" rx="5" fill="#C94E12" />
+        <text x="769" y="166.5" text-anchor="middle" fill="#FFFFFF" font-size="9.2" font-weight="700" font-family="JetBrains Mono">4. TEMPLATE EXPORTERS</text>
+        <text x="675" y="191" fill="#F6F2EB" font-size="9.8">• openpyxl Live '=' Excel</text>
+        <text x="675" y="207" fill="#F6F2EB" font-size="9.8">• python-docx IC Note [MIT]</text>
+        <text x="675" y="223" fill="#F6F2EB" font-size="9.8">• Mainboard &amp; SME profiles</text>
+        <text x="675" y="237" fill="#F7B47E" font-size="8.8">Exceptions + Audit CSV/JSON</text>
+
+        <!-- Row 4: Persistence -->
+        <rect x="4" y="258" width="870" height="49" rx="7" fill="#0B0514" stroke="#6E4E4A" stroke-width="1.1" />
+        <text x="20" y="277" fill="#F7B47E" font-size="9.3" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.4">APPEND-ONLY STORAGE · SQLITE (INSERT-ONLY TRIGGERS + HASHES) → POSTGRESQL + S3 KMS</text>
+        <text x="20" y="295" fill="#D5CBE3" font-size="9.8">Append-only AuditEvent table · SQLite FTS5 search index · SHA-256 doc blob store · Versioned artifacts (v1, v2, …)</text>
+
+        <!-- Connector to LLMProvider -->
+        <line x1="874" y1="108" x2="896" y2="108" stroke="#F7B47E" stroke-width="1.9" />
+        <polygon points="899,108 891,103.5 891,112.5" fill="#F7B47E" />
+
+        <!-- Right Tower: Pluggable LLMProvider Router -->
+        <rect x="899" y="3" width="287" height="304" rx="8" fill="#180D29" stroke="#7A5248" stroke-width="1.3" />
+        <rect x="899" y="3" width="287" height="31" rx="6" fill="#2E1848" />
+        <text x="1042" y="23" text-anchor="middle" fill="#FFFFFF" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.4">PLUGGABLE LLMProvider ROUTER</text>
+        <text x="914" y="51" fill="#B8A8CC" font-size="8.3" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">CONFIDENTIALITY ROUTING POLICY</text>
+
+        <rect x="914" y="61" width="257" height="69" rx="6" fill="#123029" stroke="#53B896" stroke-width="1.2" />
+        <text x="926" y="80" fill="#6EE7B7" font-size="10.1" font-weight="700">1. Local GPU (No Outbound Net)</text>
+        <text x="926" y="95" fill="#F6F2EB" font-size="9">RTX 5070 Ti · Ollama / vLLM*</text>
+        <text x="926" y="109" fill="#A7F3D0" font-size="8.7" font-weight="600">✓ Stays inside local host boundary</text>
+        <text x="926" y="122" fill="#C4DFD6" font-size="8.3">Default for INTERNAL_REDACTED &amp; CME</text>
+
+        <rect x="914" y="139" width="257" height="66" rx="6" fill="#351C1B" stroke="#C87D55" stroke-width="1.2" />
+        <text x="926" y="158" fill="#F7B47E" font-size="10.1" font-weight="700">2. Amazon Bedrock (PrivateLink)</text>
+        <text x="926" y="173" fill="#F6F2EB" font-size="8.9">Private VPC endpoint (distinct trust zone)</text>
+        <text x="926" y="187" fill="#E0CFC9" font-size="8.5">IAM + KMS · Cloud prod (not air-gap)</text>
+        <text x="926" y="199" fill="#F7B47E" font-size="8.2" font-family="JetBrains Mono">ECS Fargate + RDS Postgres + S3</text>
+
+        <rect x="914" y="214" width="257" height="47" rx="6" fill="#251A3E" stroke="#7964B5" stroke-width="1.1" />
+        <text x="926" y="233" fill="#E4DAFC" font-size="10" font-weight="700">3. OpenAI API (Structured JSON)</text>
+        <text x="926" y="249" fill="#D5CBE6" font-size="8.9">Public RHP filings &amp; fast cloud option</text>
+
+        <rect x="914" y="270" width="257" height="26" rx="4" fill="#241738" stroke="#4D3A6B" />
+        <text x="1042" y="287" text-anchor="middle" fill="#DDD4EC" font-size="8.8" font-weight="600" font-family="JetBrains Mono">4. offline_mock (CI + Finale fallback)</text>
+      </svg>
+    </div>
+
+    <!-- Bottom Dark-Mode License Audit Table + InfoSec Controls -->
+    <div style="display:grid;grid-template-columns:1.42fr 0.88fr;gap:14px;flex:1;min-height:0;">
+      <div class="glass-strong" style="padding:11px 15px;">
+        <div class="eyebrow">Why Zero-AGPL Matters for AU Bank PoC &amp; Incubation (License Audit)</div>
+        <table class="ledger-dark" style="font-size:10.3px;">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Our Choice</th>
+              <th>License</th>
+              <th>Deliberately Avoided (Risk)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PDF Render &amp; Crop</td>
+              <td class="mono" style="font-weight:700;color:#6EE7B7;">pypdfium2</td>
+              <td><span class="st st-d-sage nodot">Apache-2 / BSD-3</span></td>
+              <td style="color:#FDA4AF;">PyMuPDF / fitz <em>(GNU AGPL v3.0)</em></td>
+            </tr>
+            <tr>
+              <td>Tables &amp; Layout</td>
+              <td class="mono" style="font-weight:700;color:#6EE7B7;">pdfplumber + Docling</td>
+              <td><span class="st st-d-sage nodot">MIT / Apache-2</span></td>
+              <td style="color:#BDB0D0;">Unlicensed scraper repos</td>
+            </tr>
+            <tr>
+              <td>EN + Hindi OCR</td>
+              <td class="mono" style="font-weight:700;color:#6EE7B7;">PaddleOCR</td>
+              <td><span class="st st-d-sage nodot">Apache-2.0 Weights</span></td>
+              <td style="color:#FDA4AF;">Surya weights <em>(OpenRAIL-M cap)</em></td>
+            </tr>
+            <tr>
+              <td>Excel / Word Export</td>
+              <td class="mono" style="font-weight:700;color:#6EE7B7;">openpyxl + python-docx</td>
+              <td><span class="st st-d-sage nodot">MIT</span></td>
+              <td style="color:#BDB0D0;">Proprietary paid PDF SDKs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass" style="padding:11px 15px;border-left:3px solid var(--au-amber);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="eyebrow">InfoSec &amp; Resilience Controls</div>
+          <ul style="font-size:10.2px;color:#E6DFF0;line-height:1.42;padding-left:15px;display:flex;flex-direction:column;gap:4.5px;">
+            <li><strong style="color:#FFFFFF;">Confidentiality Routing:</strong> <span class="mono" style="color:#F7B47E;font-size:9.3px;">INTERNAL_REDACTED</span> policy &amp; CME docs pinned to local GPU by default (zero public egress).</li>
+            <li><strong style="color:#FFFFFF;">Prompt-Injection Isolation:</strong> Untrusted PDFs / snapshots have zero tool or shell access during extraction.</li>
+            <li><strong style="color:#FFFFFF;">Append-Only History:</strong> SQLite <span class="mono" style="font-size:9.3px;">BEFORE UPDATE/DELETE</span> abort triggers + revision hashes protect audit rows.</li>
+            <li><strong style="color:#FFFFFF;">CI Guards:</strong> Rejects AGPL core deps &amp; any LLM import inside <span class="mono" style="font-size:9.3px;">app/engine/</span>.</li>
+          </ul>
+        </div>
+        <div style="font-size:8.6px;color:#F7B47E;border-top:1px solid #3C2957;padding-top:4px;">
+          *Local open-weight LLM license audited separately before bank production.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Aligned with AU Bank On-Prem Privacy &amp; OpenAI / AWS Cloud Ecosystem</div>
+    <div class="ftr-r">06 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 07 · POLICY ENGINE & LIVE BID HEADROOM (WARM IVORY)                 -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:58.33%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">06 · Deterministic Calculations &amp; Policy Compliance Engine</div>
+      <div class="hdr-tag">TASK 4 · MATH 20% + POLICY 15% = 35%</div>
+    </div>
+    <h2 class="headline">Unrounded <span class="mono" style="font-size:24px;color:var(--au-plum);font-weight:600;letter-spacing:-0.02em;">Decimal</span> math, <em>all 7 mandatory policy checks</em>, and live bid headroom.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.28fr 0.88fr;gap:15px;flex:1;min-height:0;">
+      <!-- Left: Full 8-Row Swiss Policy Ledger -->
+      <div class="sheet" style="padding:12px 15px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div class="eyebrow" style="margin:0;">Configurable YAML Policy Rules (Brief Summary)</div>
+            <span class="mono" style="font-size:8.4px;color:var(--bronze);font-weight:700;">Clause IDs = UNVERIFIED until Dec 10 policy</span>
+          </div>
+          <table class="ledger" style="font-size:10.3px;">
+            <thead>
+              <tr>
+                <th style="width:5%;">#</th>
+                <th style="width:27%;">Mandatory Rule</th>
+                <th style="width:17%;">Threshold</th>
+                <th style="width:34%;">Exact Operator &amp; Edge Handling</th>
+                <th class="plum-h" style="width:17%;">Default / State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">01</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Credit Rating</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">≥ BBB− Stable</td>
+                <td style="padding:7.6px 7px;">Ordinal scale + outlook; missing or license-restricted → manual review</td>
+                <td style="padding:7.6px 7px;"><span class="st st-plum">4-State</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">02</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Post-Issue M-Cap</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">≥ ₹2,000 Cr</td>
+                <td style="padding:7.6px 7px;">Tested at <strong>both</strong> lower &amp; upper price band; split → <span class="mono" style="font-size:9.3px;">CONDITIONAL</span></td>
+                <td style="padding:7.6px 7px;"><span class="st st-sage">Dual Band</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">03</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">3-Yr Profitability</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">3 FY PAT &gt; 0</td>
+                <td style="padding:7.6px 7px;">Checks FY−2, FY−1, FY0 restated PAT; flags YoY decline as risk note</td>
+                <td style="padding:7.6px 7px;"><span class="st st-sage">Hard + Risk</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">04</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Post-Issue Free Float</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">≥ 10%</td>
+                <td style="padding:7.6px 7px;">Non-promoter public shares ÷ total post-issue shares (verifies lock-in)</td>
+                <td style="padding:7.6px 7px;"><span class="st st-sage">Pass / Fail</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">05</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Bank Holding Cap</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">&lt; 1.00%</td>
+                <td style="padding:7.6px 7px;">Strict <span class="mono">&lt;</span> (not ≤): <span class="mono" style="font-size:9.2px;">(existing + bid) / post_shares</span>; dynamic w/ bid</td>
+                <td style="padding:7.6px 7px;"><span class="st st-amber">Dynamic</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">06</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Industry / Group Conc.</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">≤ ₹50 Cr</td>
+                <td style="padding:7.6px 7px;">Existing exposure + proposed allotment (verifies group vs sector scope)</td>
+                <td style="padding:7.6px 7px;"><span class="st st-amber">Dynamic</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-amber-deep);font-weight:700;padding:7.6px 7px;">07</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Stop-Loss Rule</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">5% Drop</td>
+                <td style="padding:7.6px 7px;">Pre-listing cannot pass/fail → emits <strong>post-allotment trigger price</strong></td>
+                <td style="padding:7.6px 7px;"><span class="st st-bronze">Conditional</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="color:var(--au-plum);font-weight:700;padding:7.6px 7px;">08+</td>
+                <td style="padding:7.6px 7px;"><strong style="color:var(--ink);">Issuer / Instrument / Annual / CME</strong></td>
+                <td class="mono" style="font-size:9.3px;padding:7.6px 7px;">30-Sep-2026</td>
+                <td style="padding:7.6px 7px;">Tracks utilisation, remaining headroom &amp; RBI 40%/20% CME context*</td>
+                <td style="padding:7.6px 7px;"><span class="st st-indigo">Headroom</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:8.9px;color:var(--muted);padding-top:6px;border-top:1px dashed var(--rule-strong);">
+          *Internal policy thresholds derive from the UC2 brief (not universal SEBI/RBI caps). Auto-conclusions are <strong>blocked</strong> if inputs or <span class="mono">policy_version</span> are unverified.
+        </div>
+      </div>
+
+      <!-- Right: 4-State Key + Safety Guards + Dark Velvet Bid Calculator -->
+      <div class="col" style="justify-content:space-between;">
+        <div class="sheet" style="padding:11px 13px;">
+          <div class="eyebrow">4-State Evaluation Model (Blocks False Confidence)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6.5px;font-size:9.7px;line-height:1.33;">
+            <div style="background:var(--sage-bg);border:1px solid var(--sage-rule);border-radius:5px;padding:6.5px 8.5px;">
+              <strong style="color:var(--sage);">● PASS</strong><br /><span style="color:var(--ink-2);">Verified input &amp; clause meet rule</span>
+            </div>
+            <div style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);border-radius:5px;padding:6.5px 8.5px;">
+              <strong style="color:var(--crimson);">● FAIL</strong><br /><span style="color:var(--ink-2);">Hard breach; creates exception</span>
+            </div>
+            <div style="background:var(--bronze-bg);border:1px solid var(--bronze-rule);border-radius:5px;padding:6.5px 8.5px;">
+              <strong style="color:var(--bronze);">● CONDITIONAL</strong><br /><span style="color:var(--ink-2);">Split band or covenant monitor</span>
+            </div>
+            <div style="background:var(--au-plum-tint);border:1px solid var(--au-plum-rule);border-radius:5px;padding:6.5px 8.5px;">
+              <strong style="color:var(--au-plum);">● MANUAL REVIEW</strong><br /><span style="color:var(--ink-2);">Missing data or unverified rule</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet" style="padding:11px 13px;">
+          <div class="eyebrow">Unrounded Decimal Safety Guards</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6.5px;font-size:9.2px;line-height:1.36;" class="mono">
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--au-plum);border-radius:4px;padding:6px 8px;">
+              <strong style="color:var(--au-plum);">UNROUNDED</strong><br />36,48,013 × ₹700 =<br /><strong style="color:var(--ink);">₹255.36091 Cr</strong>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--crimson);border-radius:4px;padding:6px 8px;">
+              <strong style="color:var(--crimson);">DIV_BY_ZERO</strong><br />Returns <span style="color:var(--crimson);">None</span> + flag;<br />zero <span style="color:var(--crimson);">#DIV/0!</span>
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--bronze);border-radius:4px;padding:6px 8px;">
+              <strong style="color:var(--bronze);">NEG_DENOM</strong><br />Loss PAT / neg equity<br />→ <span style="color:var(--bronze);font-weight:700;">"N/M"</span> badge
+            </div>
+            <div style="background:var(--ivory);border:1px solid var(--rule);border-top:2px solid var(--indigo);border-radius:4px;padding:6px 8px;">
+              <strong style="color:var(--indigo);">PERIOD_MISMATCH</strong><br />Blocks raw 6M stub<br />vs 12M FY growth
+            </div>
+          </div>
+        </div>
+
+        <!-- Velvet Obsidian Live Proposed Bid What-If Calculator -->
+        <div class="sheet-obsidian" style="padding:13px 15px;border-top:2.5px solid var(--au-amber);">
+          <div class="between" style="margin-bottom:5px;">
+            <span class="mono" style="font-size:8.9px;font-weight:700;color:#F7B47E;letter-spacing:0.08em;text-transform:uppercase;">Live Bid What-If Calculator</span>
+            <span class="st st-d-plum nodot" style="font-size:7.6px;">SYNTHETIC · @₹102 (ELIGIBLE)</span>
+          </div>
+          <div class="between" style="align-items:baseline;margin-bottom:4px;">
+            <span style="font-size:10.8px;color:#DDD4EC;">Proposed Bid Size</span>
+            <span class="serif" style="font-size:32px;line-height:0.9;color:#FFFFFF;">₹15.00 <span style="font-size:20px;color:#F7B47E;">Cr</span></span>
+          </div>
+          <svg width="100%" height="22" viewBox="0 0 380 22">
+            <rect x="0" y="8" width="380" height="5.5" rx="2.7" fill="#3B2757" />
+            <rect x="0" y="8" width="228" height="5.5" rx="2.7" fill="#E5621B" />
+            <line x1="310" y1="2" x2="310" y2="20" stroke="#6EE7B7" stroke-width="1.8" stroke-dasharray="2.5 2" />
+            <circle cx="228" cy="10.7" r="7.5" fill="#FFFFFF" stroke="#E5621B" stroke-width="2.6" />
+          </svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1.08fr;gap:6.5px;margin-top:6px;text-align:center;">
+            <div style="background:#26163E;border:1px solid #442E63;border-radius:5px;padding:6px 4px;">
+              <div style="font-size:8.4px;color:#C9BDD9;">Bank Holding</div>
+              <div class="mono" style="color:#6EE7B7;font-weight:700;font-size:10.3px;margin-top:2px;">0.735% / &lt;1%</div>
+            </div>
+            <div style="background:#26163E;border:1px solid #442E63;border-radius:5px;padding:6px 4px;">
+              <div style="font-size:8.4px;color:#C9BDD9;">Group Cap</div>
+              <div class="mono" style="color:#6EE7B7;font-weight:700;font-size:10.3px;margin-top:2px;">₹32 / ₹50 Cr</div>
+            </div>
+            <div style="background:#46221C;border:1px solid #C87447;border-radius:5px;padding:6px 4px;">
+              <div style="font-size:8.4px;color:#FDE0C6;font-weight:600;">Max Valid Bid (&lt;1%)</div>
+              <div class="mono" style="color:#FFFFFF;font-weight:800;font-size:10.6px;margin-top:2px;">₹20.399 Cr</div>
+            </div>
+          </div>
+          <div class="mono" style="font-size:7.9px;color:#DDD4EC;margin-top:6px;text-align:center;line-height:1.34;">
+            if NOT eligible → ₹0 (Blocked); else floor_lot(min(&lt;1%, ₹50Cr, issuer, instr, annual, CME))
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Decision-Support Only · Humans Review &amp; Approve Every Output</div>
+    <div class="ftr-r">07 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 08 · INDIAN IPO DOMAIN MASTERY & REUSABILITY (WARM IVORY)           -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:66.66%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">07 · Indian IPO Domain Mastery &amp; Reusability</div>
+      <div class="hdr-tag">TASK 5 · TONBO CASE NUANCES + SME READY</div>
+    </div>
+    <h2 class="headline">Built for real Indian IPO edge cases: <em>100% OFS, YoY contraction</em>, and Mainboard / SME profiles.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1.05fr 1.05fr;gap:15px;flex:1;min-height:0;">
+      <!-- Left: Tonbo Imaging Preview Edge Cases + Chart -->
+      <div class="sheet" style="padding:12px 15px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div class="eyebrow" style="margin:0;">Tonbo Imaging India Ltd. · Structural Nuances</div>
+            <span class="st st-bronze nodot">Unverified Public Preview*</span>
+          </div>
+
+          <div style="background:var(--ivory);border:1px solid var(--rule);border-radius:6px;padding:9px 11px 6px 11px;margin-bottom:9px;">
+            <div class="between" style="font-size:9.6px;margin-bottom:4px;">
+              <strong style="color:var(--ink);">Profitable-but-Declining FY26 (Approx. ₹ Cr)*</strong>
+              <span style="font-size:9px;color:var(--muted);"><span style="color:#42265E;">■</span> Revenue &nbsp; <span style="color:#E5621B;">■</span> PAT</span>
+            </div>
+            <svg width="100%" height="132" viewBox="0 0 500 132">
+              <defs>
+                <linearGradient id="revBar4" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#42265E" />
+                  <stop offset="100%" stop-color="#28143E" />
+                </linearGradient>
+                <linearGradient id="revBarDip4" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#78559B" />
+                  <stop offset="100%" stop-color="#533572" />
+                </linearGradient>
+              </defs>
+              <line x1="18" y1="102" x2="482" y2="102" stroke="#BDB2A2" stroke-width="1.2" />
+              <line x1="18" y1="61" x2="482" y2="61" stroke="#DDD4C7" stroke-width="0.8" stroke-dasharray="3 3" />
+              <line x1="18" y1="22" x2="482" y2="22" stroke="#DDD4C7" stroke-width="0.8" stroke-dasharray="3 3" />
+
+              <!-- FY24 -->
+              <rect x="60" y="29" width="42" height="73" rx="2.5" fill="url(#revBar4)" />
+              <text x="81" y="23" text-anchor="middle" fill="#24123A" font-size="9.6" font-weight="700" font-family="JetBrains Mono">428.2</text>
+              <rect x="107" y="89" width="42" height="13" rx="2.5" fill="#E5621B" />
+              <text x="128" y="82" text-anchor="middle" fill="#B5470C" font-size="9.4" font-weight="700" font-family="JetBrains Mono">68.5</text>
+              <text x="104" y="121" text-anchor="middle" fill="#191224" font-size="10.4" font-weight="700">FY24 <tspan fill="#0E6247">✓</tspan></text>
+
+              <!-- FY25 -->
+              <rect x="206" y="22" width="42" height="80" rx="2.5" fill="url(#revBar4)" />
+              <text x="227" y="16" text-anchor="middle" fill="#24123A" font-size="9.6" font-weight="700" font-family="JetBrains Mono">469.1</text>
+              <rect x="253" y="88" width="42" height="14" rx="2.5" fill="#E5621B" />
+              <text x="274" y="81" text-anchor="middle" fill="#B5470C" font-size="9.4" font-weight="700" font-family="JetBrains Mono">72.8</text>
+              <text x="250" y="121" text-anchor="middle" fill="#191224" font-size="10.4" font-weight="700">FY25 <tspan fill="#0E6247">✓</tspan></text>
+
+              <!-- FY26 -->
+              <rect x="352" y="40" width="42" height="62" rx="2.5" fill="url(#revBarDip4)" />
+              <text x="373" y="34" text-anchor="middle" fill="#9E1F3A" font-size="9.6" font-weight="700" font-family="JetBrains Mono">362.7 ↓</text>
+              <rect x="399" y="92" width="42" height="10" rx="2.5" fill="#E5621B" />
+              <text x="420" y="85" text-anchor="middle" fill="#9E1F3A" font-size="9.4" font-weight="700" font-family="JetBrains Mono">50.9 ↓</text>
+              <text x="396" y="121" text-anchor="middle" fill="#191224" font-size="10.4" font-weight="700">FY26 <tspan fill="#0E6247">✓</tspan> <tspan fill="#9E1F3A" font-size="9.1">(YoY −)</tspan></text>
+
+              <rect x="292" y="1" width="190" height="19" rx="3" fill="#FBF1E1" stroke="#E8CDA3" />
+              <text x="387" y="13.8" text-anchor="middle" fill="#8A4B0C" font-size="8.4" font-weight="700" font-family="JetBrains Mono">Hard Rule: PASS · Risk: YoY Drop</text>
+            </svg>
+          </div>
+
+          <!-- 4 Hairline Nuance Rows (enlarged text) -->
+          <div style="display:flex;flex-direction:column;font-size:10.4px;color:var(--ink-2);line-height:1.38;">
+            <div style="display:grid;grid-template-columns:116px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--rule);align-items:start;">
+              <span class="st st-plum nodot" style="justify-content:center;">100% OFS</span>
+              <span><strong style="color:var(--ink);">Zero Fresh Proceeds:</strong> ~₹852.18 Cr pure Offer for Sale; <em>Objects of Issue</em> logs ₹0 proceeds (never invents capex/debt use).</span>
+            </div>
+            <div style="display:grid;grid-template-columns:116px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--rule);align-items:start;">
+              <span class="st st-indigo nodot" style="justify-content:center;">BAND ₹665–700</span>
+              <span><strong style="color:var(--ink);">Unrounded Anchor &amp; Stop-Loss:</strong> <span class="mono" style="font-size:9.5px;color:var(--ink);">36,48,013 × ₹700 = ₹255.36091 Cr</span>; 5% stop-loss at ₹700 = <strong class="mono" style="color:var(--au-plum);">₹665.00</strong> (exact lower band!).</span>
+            </div>
+            <div style="display:grid;grid-template-columns:116px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--rule);align-items:start;">
+              <span class="st st-amber nodot" style="justify-content:center;">ANCHOR LOCK-IN</span>
+              <span><strong style="color:var(--ink);">SEBI Lock-In &amp; Mix:</strong> Tracks Top-5 concentration %, domestic MF share vs <strong>33.33%</strong> rule, plus <strong>50% 30-day / 50% 90-day</strong> lock-ins.</span>
+            </div>
+            <div style="display:grid;grid-template-columns:116px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--rule);align-items:start;">
+              <span class="st st-bronze nodot" style="justify-content:center;">LICENSING GATE</span>
+              <span><strong style="color:var(--ink);">Rating Rationale Control:</strong> Honours brief's <em>"subject to licensing"</em> caveat via explicit ingestion toggle &amp; attribution flag.</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:8.7px;color:var(--muted);border-top:1px dashed var(--rule-strong);padding-top:5px;">
+          *All Tonbo figures above are <strong>unverified public-portal previews</strong> used strictly to map edge cases; official validation runs solely on AU Bank's Dec 10 pack.
+        </div>
+      </div>
+
+      <!-- Right: Mainboard vs SME Reusability Matrix -->
+      <div class="col" style="justify-content:space-between;">
+        <div class="sheet" style="padding:12px 15px;flex:1;display:flex;flex-direction:column;">
+          <div class="between" style="margin-bottom:4px;">
+            <div class="eyebrow" style="margin:0;">Reusable Config Profiles: Mainboard vs SME IPOs</div>
+            <span class="mono" style="font-size:8.9px;color:var(--au-plum);font-weight:600;">config/profiles/*.yaml</span>
+          </div>
+          <p style="font-size:10.5px;color:var(--ink-2);margin-bottom:8px;line-height:1.36;">
+            Switching <span class="mono" style="color:var(--au-plum);font-weight:700;font-size:9.8px;">segment: MAINBOARD | SME</span> adapts Excel tabs, IC Note sections, lot math, and N/A labels with <strong>zero broken formulas or manual re-templating.</strong>
+          </p>
+          <table class="ledger" style="font-size:10.3px;flex:1;">
+            <thead>
+              <tr>
+                <th style="width:24%;">Dimension</th>
+                <th class="plum-h" style="width:36%;">Mainboard IPO</th>
+                <th class="amber-h" style="width:40%;">SME IPO Adaptation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--ink);">Platform / Review</strong></td>
+                <td class="hi-col">NSE &amp; BSE · SEBI cleared</td>
+                <td>NSE Emerge / BSE SME · Exchange cleared</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Lot &amp; Min App</strong></td>
+                <td class="hi-col">~₹14k–15k (1 lot); trades 1 sh post-list</td>
+                <td>Min <strong>2 lots (&gt;₹2L)</strong>; fixed-lot trading post-list</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Reporting Period</strong></td>
+                <td class="hi-col">Quarterly mandatory</td>
+                <td>Half-yearly permitted (stub guard adjusts)</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Market Maker</strong></td>
+                <td class="hi-col">Not mandatory (section hidden)</td>
+                <td><strong>Mandatory 3 yrs</strong> (auto-shows section)</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Anchor Book</strong></td>
+                <td class="hi-col">Standard QIB anchor table</td>
+                <td>Optional (renders clean <span class="mono">N/A</span> if absent)</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">Unit Defaults</strong></td>
+                <td class="hi-col">Mostly ₹ millions / crores</td>
+                <td>Often ₹ lakhs → auto-normalizes to ₹ Cr</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--ink);">₹2,000 Cr M-Cap</strong></td>
+                <td class="hi-col">Standard policy threshold</td>
+                <td>Flags automatic <span class="st st-crimson" style="font-size:7.6px;padding:1px 4.5px;">FAIL</span> unless SME carve-out</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sheet-obsidian" style="padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-size:10.9px;font-weight:700;color:#F7B47E;">Beyond Tonbo: Day-1 Multi-Issuer Scale</div>
+            <div style="font-size:9.9px;color:#E6DFF0;margin-top:2px;line-height:1.34;">Supports <strong>Fresh Issue</strong>, <strong>100% OFS</strong>, and <strong>Mixed Fresh+OFS</strong> structures, plus standalone vs consolidated basis locking for any Indian IPO.</div>
+          </div>
+          <span class="st st-d-amber nodot" style="font-size:8.6px;padding:4px 10px;">YAML Driven</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Tonbo preview values unverified pending official Prototype Phase pack (Dec 10)</div>
+    <div class="ftr-r">08 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 09 · FOUR DELIVERABLES & FIVE CANONICAL RECORDS (WARM IVORY)        -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:75%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">08 · Committee Deliverables &amp; Canonical Data Contracts</div>
+      <div class="hdr-tag">TASK 5 · OUTPUT COMPLETENESS 10%</div>
+    </div>
+    <h2 class="headline">Four institutional outputs separating <em>extracted facts, live formulas, and AI prose.</em></h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- 2x2 Tactile Miniature Document Previews -->
+    <div class="g2" style="flex:1;min-height:0;gap:13px;">
+      <!-- 1. Excel IPO Working -->
+      <div class="sheet" style="padding:11px 14px;border-top:3px solid var(--sage);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div style="font-size:12.4px;font-weight:700;color:var(--ink);"><span class="mono" style="color:var(--sage);">01</span> IPO Working Workbook (<span class="mono" style="font-size:10.8px;">.xlsx</span>)</div>
+            <span class="st st-sage nodot">Live '=' Formulas</span>
+          </div>
+          <div style="background:#F2EFE9;border:1px solid #D3CBC0;border-bottom:none;border-radius:4px 4px 0 0;padding:3.5px 8px;font-size:9.2px;display:flex;gap:8px;align-items:center;" class="mono">
+            <span style="font-weight:700;color:var(--ink);border-right:1px solid #C9BFAF;padding-right:8px;">C14</span>
+            <span style="color:var(--sage);font-weight:700;font-style:italic;">fx</span>
+            <span style="color:var(--ink);">=(C12*C13)/10000000</span>
+          </div>
+          <table class="xl">
+            <thead>
+              <tr><th style="width:7%;text-align:center;">#</th><th style="width:35%;">A · Metric</th><th style="width:28%;text-align:right;">C · Value</th><th style="width:30%;">D · Source / Tag</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="rn">12</td><td>Post-Issue Shares</td><td class="ext">20,00,00,000</td><td style="color:var(--muted);">[EXT] RHP p.88</td></tr>
+              <tr><td class="rn">13</td><td>Offer Price (v2)</td><td class="ext">₹99.00</td><td style="color:var(--muted);">[OVR] Jansatta p.1</td></tr>
+              <tr><td class="rn">14</td><td><strong>Post-Issue M-Cap</strong></td><td class="calc">₹1,980.00 Cr</td><td style="color:var(--sage);">[CALC] =(C12*C13)/1e7</td></tr>
+              <tr><td class="rn">15</td><td>Policy ≥ ₹2,000 Cr</td><td class="fail">FAIL (−₹20 Cr)</td><td style="color:var(--crimson);">[RULE] Policy!E4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="between" style="margin-top:6px;">
+          <div style="display:flex;gap:2.5px;font-size:7.6px;" class="mono">
+            <span style="background:var(--sage-bg);border:1px solid var(--sage-rule);color:var(--sage);font-weight:700;padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Summary</span>
+            <span style="background:var(--indigo-bg);border:1px solid var(--indigo-rule);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Inputs</span>
+            <span style="background:var(--stone);border:1px solid var(--rule-strong);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Fin</span>
+            <span style="background:var(--stone);border:1px solid var(--rule-strong);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Valuation</span>
+            <span style="background:var(--stone);border:1px solid var(--rule-strong);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Anchor</span>
+            <span style="background:var(--stone);border:1px solid var(--rule-strong);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Limits</span>
+            <span style="background:var(--au-amber-tint);border:1px solid var(--au-amber-rule);color:var(--au-amber-deep);font-weight:700;padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Policy</span>
+            <span style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);color:var(--crimson);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Excep</span>
+            <span style="background:var(--au-plum-tint);border:1px solid var(--au-plum-rule);color:var(--au-plum);padding:1.5px 3.5px;border-radius:0 0 3px 3px;">Lineage</span>
+          </div>
+          <span class="mono" style="font-size:8px;color:var(--sage);font-weight:700;white-space:nowrap;">LibreOffice recalc ✓</span>
+        </div>
+      </div>
+
+      <!-- 2. Draft IC Note -->
+      <div class="sheet" style="padding:11px 14px;border-top:3px solid var(--au-plum);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div style="font-size:12.4px;font-weight:700;color:var(--ink);"><span class="mono" style="color:var(--au-plum);">02</span> Draft IC Note (<span class="mono" style="font-size:10.8px;">.docx / .pdf</span>)</div>
+            <span class="st st-plum nodot">10 Standard Sections</span>
+          </div>
+          <div style="background:var(--ivory);border:1px solid var(--rule-strong);border-left:3px solid var(--au-plum);border-radius:4px;padding:9px 11px;font-size:9.8px;line-height:1.45;color:var(--ink-2);">
+            <div class="between" style="border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:5px;">
+              <span class="serif" style="font-size:15px;color:var(--au-plum);">§7 Valuation &amp; §9 Compliance Excerpt</span>
+              <span class="mono" style="font-size:7.6px;color:var(--muted);">SYNTHETIC DEMO DATA</span>
+            </div>
+            <div><span class="st st-indigo nodot" style="font-size:7.5px;padding:1px 4.5px;">EXTRACTED</span> Upper price band revised to <strong class="mono" style="color:var(--ink);">₹99.00</strong> <span class="mono" style="color:var(--indigo);font-size:8.9px;">[Jansatta_Ad · p.1]</span>.</div>
+            <div style="margin-top:3.5px;"><span class="st st-sage nodot" style="font-size:7.5px;padding:1px 4.5px;">CALCULATED</span> Post-issue M-Cap is <strong class="mono" style="color:var(--ink);">₹1,980.00 Cr</strong> <span class="mono" style="color:var(--sage);font-size:8.9px;">[Metric #M04]</span>; Rating: <span class="mono" style="background:var(--stone-2);padding:0 3.5px;font-size:8.4px;">UNAVAILABLE</span>.</div>
+            <div style="margin-top:3.5px;"><span class="st st-plum nodot" style="font-size:7.5px;padding:1px 4.5px;">AI NARRATIVE</span> At the revised price, market cap sits ₹20 Cr below policy threshold, triggering mandatory IC review.</div>
+            <div class="between" style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--rule-strong);font-size:8.9px;color:var(--ink);">
+              <span><strong>IC Decision (Human Only):</strong> ☐ Bid &nbsp; ☐ Do Not Bid &nbsp; ☐ Defer</span>
+              <span class="mono" style="color:var(--muted);">Sign-off: ________</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:8.8px;color:var(--muted);margin-top:5px;">
+          Exec Summary · Company · Issue · Financials · Strengths · Risks · Valuation · Anchor · Compliance · Human Sign-Off
+        </div>
+      </div>
+
+      <!-- 3. Exception Report -->
+      <div class="sheet" style="padding:11px 14px;border-top:3px solid var(--crimson);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div style="font-size:12.4px;font-weight:700;color:var(--ink);"><span class="mono" style="color:var(--crimson);">03</span> Exception Report (<span class="mono" style="font-size:10.8px;">UI / .xlsx / .csv</span>)</div>
+            <span class="st st-crimson nodot">All 6 Classes</span>
+          </div>
+          <table class="ledger" style="font-size:9.8px;">
+            <thead>
+              <tr><th style="width:13%;">ID</th><th style="width:22%;">Category</th><th style="width:45%;">Target</th><th style="width:20%;text-align:right;">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="font-weight:700;">EX-01</td>
+                <td><span class="st st-crimson nodot" style="font-size:7.6px;padding:1px 4.5px;">CONFLICT</span></td>
+                <td><span class="mono" style="font-size:9.3px;">offer_price_upper</span> (₹102 vs ₹99)</td>
+                <td style="text-align:right;color:var(--sage);font-weight:700;" class="mono">RESOLVED</td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:700;">EX-02</td>
+                <td><span class="st st-crimson nodot" style="font-size:7.6px;padding:1px 4.5px;">MISSING</span></td>
+                <td><span class="mono" style="font-size:9.3px;">credit_rating</span> (critical)</td>
+                <td style="text-align:right;color:var(--crimson);font-weight:700;" class="mono">OPEN</td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:700;">EX-03</td>
+                <td><span class="st st-bronze nodot" style="font-size:7.6px;padding:1px 4.5px;">STALE</span></td>
+                <td>NSE Subscription Snapshot (&gt;24h)</td>
+                <td style="text-align:right;color:var(--bronze);font-weight:700;" class="mono">OPEN</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:8.9px;color:var(--muted);margin-top:5px;">
+          Captures missing, conflicting, stale, unsupported calculations, low-confidence OCR &amp; policy breaches.
+        </div>
+      </div>
+
+      <!-- 4. Immutable Audit Trail -->
+      <div class="sheet" style="padding:11px 14px;border-top:3px solid var(--au-amber);display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="between" style="margin-bottom:6px;">
+            <div style="font-size:12.4px;font-weight:700;color:var(--ink);"><span class="mono" style="color:var(--au-amber-deep);">04</span> Immutable Audit Trail (<span class="mono" style="font-size:10.8px;">.csv / .json</span>)</div>
+            <span class="st st-amber nodot">Append-Only</span>
+          </div>
+          <table class="ledger" style="font-size:9.6px;">
+            <thead>
+              <tr><th style="width:9%;">Ver</th><th style="width:24%;">Action</th><th style="width:31%;">Before → After</th><th style="width:36%;">Actor / Reason</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--au-plum);">v1</td>
+                <td class="mono" style="font-size:9.1px;">DOC_INGEST</td>
+                <td class="mono" style="font-size:9.1px;">sha256:74b058…</td>
+                <td>SYSTEM · Checksum OK</td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--au-amber-deep);">v2</td>
+                <td class="mono" style="font-size:9.1px;">OVERRIDE</td>
+                <td class="mono" style="color:var(--crimson);font-weight:700;font-size:9.1px;">102.00 → 99.00</td>
+                <td>DCM_VP · NSE corrigendum</td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:700;color:var(--sage);">v2</td>
+                <td class="mono" style="font-size:9.1px;">EXPORT_XLSX</td>
+                <td class="mono" style="font-size:9.1px;">working_v2.xlsx</td>
+                <td>DCM_VP · v1 untouched</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:8.9px;color:var(--muted);margin-top:5px;">
+          Every row logs source file, page/section, original value, revised value, actor, rationale, ISO timestamp &amp; version.
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Obsidian Strip: 5 Exact Brief-Mandated Pydantic v2 Records -->
+    <div class="sheet-obsidian" style="padding:11px 16px;">
+      <div class="between" style="margin-bottom:7px;">
+        <span class="mono" style="font-size:9.1px;font-weight:700;color:#F7B47E;letter-spacing:0.09em;text-transform:uppercase;">Five Brief-Mandated Pydantic v2 Record Objects (Frozen Contracts)</span>
+        <span class="mono" style="font-size:8.7px;color:#CFC4DF;">backend/app/contracts/schemas.py · Decimal as string</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:8.8px;">
+        <div style="background:#231438;border:1px solid #59448A;border-top:2px solid #C4B5FD;border-radius:5px;padding:7px 8px;">
+          <div class="mono" style="color:#E4DAFC;font-weight:700;font-size:8.8px;">1. ExtractedFieldRecord</div>
+          <div style="color:#D8CCE8;margin-top:2.5px;line-height:1.3;">value, unit, period, file, page/sec, bbox, conf, status</div>
+        </div>
+        <div style="background:#231438;border:1px solid #2A705B;border-top:2px solid #6EE7B7;border-radius:5px;padding:7px 8px;">
+          <div class="mono" style="color:#6EE7B7;font-weight:700;font-size:8.8px;">2. CalculatedMetricRecord</div>
+          <div style="color:#D8CCE8;margin-top:2.5px;line-height:1.3;">result, formula, inputs, period, unit, exception_status</div>
+        </div>
+        <div style="background:#231438;border:1px solid #8A6A2B;border-top:2px solid #FCD34D;border-radius:5px;padding:7px 8px;">
+          <div class="mono" style="color:#FDE68A;font-weight:700;font-size:8.8px;">3. ComplianceTestRecord</div>
+          <div style="color:#D8CCE8;margin-top:2.5px;line-height:1.3;">rule, clause, threshold, actual, headroom, status, note</div>
+        </div>
+        <div style="background:#231438;border:1px solid #6B4A99;border-top:2px solid #D8B4FE;border-radius:5px;padding:7px 8px;">
+          <div class="mono" style="color:#E9D5FF;font-weight:700;font-size:8.8px;">4. ICNoteSection</div>
+          <div style="color:#D8CCE8;margin-top:2.5px;line-height:1.3;">verified_facts, calc_facts, narrative, sources, status</div>
+        </div>
+        <div style="background:#231438;border:1px solid #9A522C;border-top:2px solid #F7B47E;border-radius:5px;padding:7px 8px;">
+          <div class="mono" style="color:#F7B47E;font-weight:700;font-size:8.8px;">5. AuditEvent</div>
+          <div style="color:#D8CCE8;margin-top:2.5px;line-height:1.3;">actor, action, timestamp, before/after, reason, version</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Decision-Support Only · Humans Review &amp; Approve Every Output</div>
+    <div class="ftr-r">09 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 10 · REVIEWER WORKBENCH UX SHOWCASE (DARK OBSIDIAN PRODUCT STAGE!)  -->
+<!-- ========================================================================= -->
+<section class="slide obsidian">
+  <svg class="bg-grid-svg" viewBox="0 0 1280 720"><use href="#draftLines" /></svg>
+  <div class="prog-track"><div class="prog-fill" style="width:83.33%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">09 · AURIC Reviewer Workbench UX &amp; Governance Controls</div>
+      <div class="hdr-tag dark-tag">TASK 6 · USABILITY &amp; AUDITABILITY 10%</div>
+    </div>
+    <h2 class="headline">Split-pane <em>click-to-cite verification</em>: inspect the exact PDF crop behind every figure.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- Elevated Floating Browser Window Mockup (zero blur shadow = instant render!) -->
+    <div style="background:#FFFFFF;border:1.5px solid #594178;border-bottom:3px solid #090410;border-radius:10px;overflow:hidden;flex:1;display:flex;flex-direction:column;color:var(--ink);">
+      <!-- macOS App Chrome -->
+      <div style="background:linear-gradient(90deg, #1A0D2B 0%, #2E1848 65%, #3B1E59 100%);color:#FFFFFF;padding:8px 15px;font-size:10.5px;border-bottom:1px solid #4A3569;" class="between">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;gap:5px;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#E05D6F;display:inline-block;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#E5B14B;display:inline-block;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#43B581;display:inline-block;"></span>
+          </div>
+          <span class="mono" style="background:#E5621B;color:#FFFFFF;padding:1.5px 6.5px;border-radius:3px;font-size:8.6px;font-weight:800;letter-spacing:0.1em;">AURIC</span>
+          <strong style="font-size:10.8px;letter-spacing:0.01em;">IPO Committee Review Workbench</strong>
+          <span style="color:#78609A;">|</span>
+          <span style="color:#F7B47E;font-weight:700;font-size:10.2px;">BharatOptics Ltd. (SYNTHETIC)</span>
+          <span class="mono" style="background:#2E1C47;border:1px solid #574178;padding:1.5px 7px;border-radius:3px;font-size:8.6px;">Rev: v2 (diff vs v1)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:8.8px;">
+          <span class="mono" style="background:#13332A;border:1px solid #3D9E7E;color:#6EE7B7;padding:2px 8px;border-radius:3px;">Role: REVIEWER (DCM VP)</span>
+          <span style="background:var(--au-amber);color:#FFFFFF;padding:3px 10px;border-radius:3px;font-weight:700;">Export Pack v2 ▾</span>
+        </div>
+      </div>
+
+      <!-- 3-Pane Split Body -->
+      <div style="display:grid;grid-template-columns:238px 1fr 346px;flex:1;min-height:0;">
+        <!-- Left Rail: Document Vault -->
+        <div style="background:#F5F1EA;border-right:1px solid var(--rule);padding:10px 10px;display:flex;flex-direction:column;gap:6px;">
+          <div class="mono" style="font-size:8.4px;font-weight:700;color:var(--au-plum);letter-spacing:0.08em;text-transform:uppercase;">01 · Document Vault (SHA-256)</div>
+
+          <div style="background:#FFFFFF;border:1px solid var(--rule);border-radius:5px;padding:5.5px 8px;font-size:9.3px;">
+            <div class="between"><strong>RHP_Final.pdf</strong><span class="st st-plum nodot" style="font-size:7.4px;padding:1px 4.5px;">T1</span></div>
+            <div class="mono" style="color:var(--muted);font-size:8px;margin-top:2px;">554 pp · PUBLIC · 74b058…</div>
+          </div>
+
+          <div style="background:#FFFFFF;border:1px solid var(--rule);border-radius:5px;padding:5.5px 8px;font-size:9.3px;">
+            <div class="between"><strong>FE_PriceBand_EN.pdf</strong><span class="st st-indigo nodot" style="font-size:7.4px;padding:1px 4.5px;">T2 · EN</span></div>
+            <div class="mono" style="color:var(--muted);font-size:8px;margin-top:2px;">1 pg SCAN · PaddleOCR en</div>
+          </div>
+
+          <div style="background:#FDF2E9;border:1.6px solid var(--au-amber);border-radius:5px;padding:5.5px 8px;font-size:9.3px;">
+            <div class="between"><strong style="color:var(--ink);">Jansatta_Ad_HI.pdf</strong><span class="st st-amber nodot" style="font-size:7.4px;padding:1px 4.5px;">T2 · HI</span></div>
+            <div class="mono" style="color:var(--au-amber-deep);font-size:8px;margin-top:2px;font-weight:600;">1 pg SCAN · PaddleOCR hi</div>
+          </div>
+
+          <div style="background:#FFFFFF;border:1px solid var(--rule);border-radius:5px;padding:6px 8px;font-size:9.3px;">
+            <div class="between"><strong>Inv_Policy_Scan.pdf</strong><span class="st st-bronze nodot" style="font-size:7.4px;padding:1px 4.5px;">T4 · LOC</span></div>
+            <div class="mono" style="color:var(--muted);font-size:8px;margin-top:2px;">13 pp · INTERNAL_REDACTED</div>
+          </div>
+
+          <div style="background:#FFFFFF;border:1px solid var(--rule);border-radius:5px;padding:6px 8px;font-size:9.3px;">
+            <div class="between"><strong>CME_Summary.xlsx</strong><span class="st st-crimson nodot" style="font-size:7.4px;padding:1px 4.5px;">RESTR</span></div>
+            <div class="mono" style="color:var(--muted);font-size:8px;margin-top:2px;">As on 30-Sep-2026 · Local</div>
+          </div>
+
+          <div style="background:#FBF1E1;border:1px solid var(--bronze-rule);border-radius:5px;padding:6px 8px;font-size:9.2px;">
+            <div class="between"><strong>NSE_Snapshot.html</strong><span class="st st-bronze nodot" style="font-size:7.4px;padding:1px 4.5px;">STALE</span></div>
+            <div class="mono" style="color:var(--bronze);font-size:7.9px;margin-top:2px;">retrieved: 28h ago ⚠</div>
+          </div>
+
+          <div style="margin-top:auto;background:var(--au-plum-tint);border:1px solid var(--au-plum-rule);border-radius:4px;padding:6px 8px;font-size:8.4px;color:var(--au-plum);font-weight:700;">
+            🔒 Redacted docs pinned to local GPU
+          </div>
+        </div>
+
+        <!-- Center Pane: Extracted Facts & Inline Conflict Resolver -->
+        <div style="padding:10px 13px;display:flex;flex-direction:column;gap:7px;background:#FFFFFF;">
+          <div style="display:flex;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:5px;font-size:9.6px;font-weight:700;">
+            <span style="color:var(--au-plum);border-bottom:2px solid var(--au-amber);padding-bottom:5px;margin-bottom:-6px;">Extracted Facts (42)</span>
+            <span style="color:var(--muted);font-weight:600;">Metrics (22)</span>
+            <span style="color:var(--muted);font-weight:600;">Policy (8)</span>
+            <span style="color:var(--crimson);">Exceptions (3)</span>
+            <span style="color:var(--muted);font-weight:600;">IC Note</span>
+            <span style="color:var(--muted);font-weight:600;">Audit Log</span>
+          </div>
+
+          <table class="ledger" style="font-size:9.5px;">
+            <thead>
+              <tr><th style="padding:4.5px 6px;">Field</th><th style="padding:4.5px 6px;">Active Value</th><th style="padding:4.5px 6px;">Source</th><th style="padding:4.5px 6px;">Conf</th><th style="padding:4.5px 6px;text-align:right;">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr style="background:#FDF2E9;">
+                <td class="mono" style="font-weight:700;color:var(--ink);padding:5px 6px;">offer_price_upper</td>
+                <td class="mono" style="font-weight:800;color:var(--crimson);padding:5px 6px;">₹99.00 <s style="color:var(--muted);font-weight:400;">₹102</s></td>
+                <td class="mono" style="padding:5px 6px;">Jansatta p.1</td>
+                <td class="mono" style="padding:5px 6px;">0.91</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-amber nodot" style="font-size:7.3px;padding:1px 4.5px;">OVERRIDDEN</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">post_issue_shares</td>
+                <td class="mono" style="padding:5px 6px;">20,00,00,000</td>
+                <td class="mono" style="padding:5px 6px;">RHP p.88</td>
+                <td class="mono" style="padding:5px 6px;">0.99</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-sage nodot" style="font-size:7.3px;padding:1px 4.5px;">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">offer_structure</td>
+                <td class="mono" style="padding:5px 6px;">OFS_ONLY (100%)</td>
+                <td class="mono" style="padding:5px 6px;">RHP p.1</td>
+                <td class="mono" style="padding:5px 6px;">0.98</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-sage nodot" style="font-size:7.3px;padding:1px 4.5px;">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">credit_rating</td>
+                <td class="mono" style="color:var(--crimson);font-weight:700;padding:5px 6px;">null</td>
+                <td class="mono" style="padding:5px 6px;">-</td>
+                <td class="mono" style="padding:5px 6px;">-</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-crimson nodot" style="font-size:7.3px;padding:1px 4.5px;">MISSING CRIT</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">free_float_post_pct</td>
+                <td class="mono" style="padding:5px 6px;">25.00%</td>
+                <td class="mono" style="padding:5px 6px;">RHP p.89</td>
+                <td class="mono" style="padding:5px 6px;">0.97</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-sage nodot" style="font-size:7.3px;padding:1px 4.5px;">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">min_bid_lot_shares</td>
+                <td class="mono" style="padding:5px 6px;">150 shares</td>
+                <td class="mono" style="padding:5px 6px;">Jansatta p.1</td>
+                <td class="mono" style="padding:5px 6px;">0.93</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-sage nodot" style="font-size:7.3px;padding:1px 4.5px;">VERIFIED</span></td>
+              </tr>
+              <tr>
+                <td class="mono" style="font-weight:600;color:var(--ink);padding:5px 6px;">group_exposure_existing</td>
+                <td class="mono" style="padding:5px 6px;">₹17.00 Cr</td>
+                <td class="mono" style="padding:5px 6px;">CME.xlsx</td>
+                <td class="mono" style="padding:5px 6px;">1.00</td>
+                <td style="text-align:right;padding:5px 6px;"><span class="st st-plum nodot" style="font-size:7.3px;padding:1px 4.5px;">LOCAL ONLY</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Inline Conflict Resolution Drawer -->
+          <div style="background:var(--ivory);border:1.5px solid var(--au-plum);border-radius:7px;padding:9px 11px;font-size:9.3px;margin-top:auto;">
+            <div class="between" style="margin-bottom:5px;">
+              <strong style="color:var(--au-plum);font-size:9.9px;">Resolve Conflict EX-01: <span class="mono">offer_price_upper</span></strong>
+              <span class="st st-bronze nodot" style="font-size:7.5px;">Rationale Required (HTTP 422)</span>
+            </div>
+            <div class="g2" style="gap:7px;margin-bottom:6px;">
+              <div style="background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:4px;padding:4.5px 7px;">
+                ☐ <strong>Tier 2 EN (FE Ad p.1):</strong> <span class="mono">₹102.00</span> <em style="color:var(--muted);">(prior)</em>
+              </div>
+              <div style="background:#FDF2E9;border:1.5px solid var(--au-amber);border-radius:4px;padding:4.5px 7px;">
+                ☑ <strong>Tier 2 HI (Jansatta p.1):</strong> <span class="mono" style="font-weight:700;color:var(--ink);">₹99.00</span> <em style="color:var(--au-amber-deep);">(selected)</em>
+              </div>
+            </div>
+            <div style="background:#FFFFFF;border:1px solid var(--rule-strong);border-radius:4px;padding:5px 8px;color:var(--ink-2);font-style:italic;margin-bottom:6px;">
+              "Corrigendum price-band notice verified against NSE exchange filing dated 12-Oct-2026."
+            </div>
+            <div class="between">
+              <span class="mono" style="color:var(--crimson);font-size:8.3px;font-weight:700;">Impact: M-Cap ₹2,040→₹1,980 Cr (FAIL) · 3 IC sections stale</span>
+              <span style="background:var(--au-plum);color:#FFFFFF;padding:4px 10px;border-radius:4px;font-weight:700;font-size:8.6px;">Save as v2 &amp; Log Audit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Authentic Aged-Newsprint Hindi Evidence Crop -->
+        <div style="background:#160C24;color:#F6F2EB;padding:10px 12px;display:flex;flex-direction:column;gap:9px;border-left:1px solid #35244F;">
+          <div class="between" style="font-size:8.8px;">
+            <span class="mono" style="font-weight:700;color:#F7B47E;letter-spacing:0.06em;">03 · SOURCE EVIDENCE CROP</span>
+            <span class="mono" style="color:#B4A5C9;">p. 1 / 1 · 300 DPI</span>
+          </div>
+
+          <div style="background:linear-gradient(170deg, #F3ECE0 0%, #E8DECC 100%);color:#1C1917;border-radius:4px;padding:10px 11px;border:1px solid #B5A894;font-size:9.8px;line-height:1.45;">
+            <div class="between" style="border-top:1px solid #1C1917;border-bottom:2px double #1C1917;padding:3px 0;margin-bottom:6px;font-size:8.6px;font-weight:700;">
+              <span class="devanagari">जनसत्ता · नई दिल्ली (ILLUSTRATIVE)</span>
+              <span class="mono">12-OCT-2026</span>
+            </div>
+            <div class="devanagari" style="font-size:10.8px;font-weight:700;text-align:center;margin-bottom:4px;color:#111;">
+              संशोधित मूल्य दायरा सूचना (इक्विटी शेयर)
+            </div>
+            <div class="devanagari" style="font-size:8.9px;color:#3F3A34;text-align:center;">
+              प्रस्ताव खुलने की तिथि: 15 अक्टूबर 2026 · बंद: 19 अक्टूबर 2026
+            </div>
+            <div style="margin:9px 0 7px 0;padding:6.5px 8px;background:#F5D4BC;border:1.8px solid #E5621B;border-radius:2px;position:relative;">
+              <span class="devanagari" style="font-weight:700;font-size:11.2px;color:#111;">मूल्य दायरा: ₹95 से <strong style="color:#9E1F3A;">₹99</strong> प्रति शेयर</span>
+              <span class="mono" style="position:absolute;top:-10px;right:4px;background:#E5621B;color:#FFFFFF;font-size:7.3px;padding:0.5px 5px;border-radius:2px;font-weight:700;">bbox [0.14, 0.52, 0.88, 0.68]</span>
+            </div>
+            <div class="devanagari" style="font-size:8.3px;color:#4A443C;border-top:0.75px solid #B5A894;padding-top:4px;">
+              न्यूनतम बोली लॉट: 150 इक्विटी शेयर एवं उसके गुणकों में। (100% OFS)
+            </div>
+          </div>
+
+          <div style="background:#211433;border:1px solid #3F2C5C;border-left:2.5px solid #6EE7B7;border-radius:5px;padding:9px 11px;font-size:9px;line-height:1.58;" class="mono">
+            <div><span style="color:#B4A5C9;">engine:</span> <span style="color:#6EE7B7;">paddleocr_hi (Apache-2.0)</span></div>
+            <div><span style="color:#B4A5C9;">triage:</span> <span style="color:#6EE7B7;">0.91</span> <span style="color:#D8CCE8;">(≥ 0.75 gate pass)</span></div>
+            <div><span style="color:#B4A5C9;">raw_hi:</span> <span class="devanagari" style="color:#FDE68A;">₹99 प्रति शेयर</span></div>
+            <div><span style="color:#B4A5C9;">norm:</span> &nbsp; <span style="color:#FFFFFF;font-weight:700;">"99.00" INR (Decimal)</span></div>
+            <div><span style="color:#B4A5C9;">vs_en:</span> &nbsp;<span style="color:#FDA4AF;">≠ FE_EN "102.00" → EX-01</span></div>
+          </div>
+
+          <div style="margin-top:auto;font-size:8.2px;color:#B4A5C9;text-align:center;">
+            Conceptual UI wireframe · Click any value in table or IC note to jump here
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 3 Governance Pillars -->
+    <div class="g3" style="gap:12px;">
+      <div class="glass" style="padding:8.5px 13px;display:flex;gap:10px;align-items:center;border-left:3px solid #C4B5FD;">
+        <span class="st st-d-plum nodot" style="padding:4px 7px;">RBAC</span>
+        <div style="font-size:9.8px;color:#E6DFF0;line-height:1.34;">
+          <strong style="color:#FFFFFF;">3 Roles (Simulated MVP):</strong> <span class="mono" style="font-size:9px;">ANALYST</span> (draft) · <span class="mono" style="font-size:9px;">REVIEWER</span> (approve) · <span class="mono" style="font-size:9px;">AUDITOR</span> (read-only).
+        </div>
+      </div>
+      <div class="glass" style="padding:8.5px 13px;display:flex;gap:10px;align-items:center;border-left:3px solid #F7B47E;">
+        <span class="st st-d-amber nodot" style="padding:4px 7px;">MASKING</span>
+        <div style="font-size:9.8px;color:#E6DFF0;line-height:1.34;">
+          <strong style="color:#FFFFFF;">Confidentiality Tiers:</strong> <span class="mono" style="font-size:9px;">PUBLIC</span> · <span class="mono" style="font-size:9px;">INTERNAL_REDACTED</span> · <span class="mono" style="font-size:9px;">RESTRICTED</span> (PII scrubbed).
+        </div>
+      </div>
+      <div class="glass" style="padding:8.5px 13px;display:flex;gap:10px;align-items:center;border-left:3px solid #6EE7B7;">
+        <span class="st st-d-sage nodot" style="padding:4px 7px;">VERSIONS</span>
+        <div style="font-size:9.8px;color:#E6DFF0;line-height:1.34;">
+          <strong style="color:#FFFFFF;">Zero Overwrites:</strong> Side-by-side <span class="mono" style="font-size:9px;">v1 vs v2</span> diff; prior Excel &amp; Word exports stay byte-identical.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>Conceptual UI Mockup (Illustrative Synthetic Data &amp; Hindi Ad Excerpt)</div>
+    <div class="ftr-r">10 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 11 · AUTOMATED EVALUATION & FAULT-INJECTION PLAN (WARM IVORY)       -->
+<!-- ========================================================================= -->
+<section class="slide light">
+  <div class="prog-track"><div class="prog-fill" style="width:91.66%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">10 · Automated Evaluation &amp; Fault-Injection Plan</div>
+      <div class="hdr-tag">HONEST TARGET MAPPING · eval/run_benchmark.py</div>
+    </div>
+    <h2 class="headline">Reproducible benchmark plan mapping <em>all 7 official rubric weights</em> + 15 adversarial fault tests.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <div style="display:grid;grid-template-columns:1.28fr 0.88fr;gap:15px;flex:1;min-height:0;">
+      <!-- Left: Full 7-Criteria Rubric Table WITH INLINE PROPORTIONAL BARS -->
+      <div class="sheet" style="padding:12px 15px;display:flex;flex-direction:column;">
+        <div class="between" style="margin-bottom:5px;">
+          <div class="eyebrow" style="margin:0;">Official UC2 Rubric Weights &amp; Automated Verification Formulas</div>
+          <span class="mono" style="font-size:8.3px;color:var(--muted);">■ 70% Core &nbsp; <span style="color:var(--au-amber);">■</span> 30% Delivery</span>
+        </div>
+        <table class="ledger" style="font-size:10px;flex:1;">
+          <thead>
+            <tr>
+              <th style="width:22%;">Evaluation Area</th>
+              <th style="width:17%;">Weight (100%)</th>
+              <th style="width:14%;">Target*</th>
+              <th class="plum-h" style="width:47%;">Exact Measurement in <span class="mono" style="font-weight:500;">eval/</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--ink);">Extraction Accuracy</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:100%;height:100%;background:#2E1848;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.2px;width:26px;">20%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--ink);font-size:9.6px;">≥ 95%</td>
+              <td>Gold-labeled mandatory Tonbo fields (±0.01% numeric tol); fabricated missing value = hard error log</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Numerical Accuracy</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:100%;height:100%;background:#42265E;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.2px;width:26px;">20%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--sage);font-size:9.6px;">100%</td>
+              <td>Headless LibreOffice recalculates <span class="mono">.xlsx</span> (since <span class="mono">openpyxl</span> doesn't eval formulas) + reconciles vs <span class="mono">Decimal</span> oracle</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Source Traceability</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:75%;height:100%;background:#5C3A7E;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.2px;width:26px;">15%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--sage);font-size:9.6px;">100%</td>
+              <td>Every material fact links valid <span class="mono">doc_id</span>, <span class="mono">1 ≤ page ≤ N</span> &amp; excerpt match ≥ 0.80 on cited page</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Policy Compliance</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:75%;height:100%;background:#78559B;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-plum);font-size:9.2px;width:26px;">15%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--ink);font-size:9.6px;">All Limits</td>
+              <td>Pass rate across boundary/uncertainty suite (below, at, above thresholds + unverified clauses blocked)</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Output Completeness</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:50%;height:100%;background:#C94E12;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-amber-deep);font-size:9.2px;width:26px;">10%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--ink);font-size:9.6px;">≥ 90%</td>
+              <td>Populated or explicitly tagged <span class="mono">N/A</span> / <span class="mono">UNAVAILABLE</span> sections on Mainboard &amp; SME profiles</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Productivity</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:50%;height:100%;background:#E5621B;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-amber-deep);font-size:9.2px;width:26px;">10%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--au-amber-deep);font-size:9.3px;">≥ 60% faster</td>
+              <td>Stopwatch study: manual baseline vs AURIC (reports compute + human review time separately)</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--ink);">Usability &amp; Audit</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;height:8px;background:var(--stone);border-radius:2px;overflow:hidden;"><div style="width:50%;height:100%;background:#F08D4B;"></div></div>
+                  <span class="mono" style="font-weight:700;color:var(--au-amber-deep);font-size:9.2px;width:26px;">10%</span>
+                </div>
+              </td>
+              <td class="mono" style="font-weight:700;color:var(--ink);font-size:9.6px;">Full E2E</td>
+              <td>Override w/ reason, reject blank rationale (<span class="mono">422</span>), <span class="mono">v1→v2</span> immutability, audit CSV export</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right: 15-Case Fault-Injection Hairline Checklist + Honest Status -->
+      <div class="col" style="justify-content:space-between;">
+        <div class="sheet" style="padding:11px 14px;flex:1;display:flex;flex-direction:column;">
+          <div class="between" style="margin-bottom:5px;">
+            <div class="eyebrow" style="margin:0;">15-Case Fault-Injection Suite (Highlights)</div>
+            <span class="st st-indigo nodot">pytest CI</span>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;font-size:9.5px;color:var(--ink-2);">
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-01 ·</strong> Missing rating → <span class="mono">null</span> + <span class="st st-plum nodot" style="font-size:7.3px;padding:0.5px 4.5px;">MANUAL_REVIEW</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-02 ·</strong> Hindi <em>Jansatta</em> ₹690 vs EN <em>FE</em> ₹700 → <span class="st st-crimson nodot" style="font-size:7.3px;padding:0.5px 4.5px;">CONFLICT</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-03 ·</strong> Split band ₹1,950–₹2,050 Cr → <span class="st st-bronze nodot" style="font-size:7.3px;padding:0.5px 4.5px;">CONDITIONAL</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-04 ·</strong> <span class="mono">₹1,999.99999</span> vs <span class="mono">₹2,000.00</span> → FAIL vs PASS</div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-05 ·</strong> Exact <span class="mono">1.00000%</span> holding → FAIL (strict <span class="mono">&lt;1%</span>)</div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-06/08 ·</strong> Loss PAT / 6M stub → <span class="mono" style="font-size:8.6px;">NEG_DENOM / PERIOD_MISMATCH</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-11 ·</strong> Override w/ blank rationale → HTTP <span class="mono" style="color:var(--crimson);font-weight:700;">422</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-12 ·</strong> <span class="mono">v1→v2</span> regen keeps <span class="mono">v1</span> byte-identical</div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-13/14 ·</strong> SME no-anchor → <span class="mono">N/A</span> · <span class="mono">AUDITOR</span> write → <span class="mono">403</span></div>
+            <div style="padding:4.5px 2px;border-top:1px solid var(--rule);"><strong class="mono" style="color:var(--au-plum);font-size:9px;">FAULT-15 ·</strong> Unverified <span class="mono">policy_version</span> blocks auto-pass</div>
+          </div>
+        </div>
+
+        <div style="background:var(--au-amber-tint);border:1px solid var(--au-amber-rule);border-left:3.5px solid var(--au-amber);border-radius:6px;padding:9px 13px;">
+          <div class="mono" style="font-size:8.6px;font-weight:700;color:var(--au-amber-deep);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">Current Status · Strict Honesty</div>
+          <div style="font-size:9.8px;color:var(--ink-2);line-height:1.38;">
+            <strong style="color:var(--ink);">Idea Phase (Design Ready):</strong> Full architecture, frozen Pydantic v2 contracts, 22-formula <span class="mono">Decimal</span> catalog, YAML policy schema &amp; cascade spec.<br />
+            <strong style="color:var(--au-amber-deep);">Zero scores claimed yet:</strong> All metrics above are <em>brief targets</em>; real measured results run on the Dec 10 Tonbo pack.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Monumental Serif Latency Strip -->
+    <div class="sheet-stone" style="padding:9px 20px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;">
+      <div style="border-right:1px solid var(--rule-strong);">
+        <div class="serif" style="font-size:33px;line-height:0.92;color:var(--au-plum);">&lt; 2 s</div>
+        <div style="font-size:9.4px;color:var(--muted);margin-top:3px;">554-pg RHP TOC index <em>(target)</em></div>
+      </div>
+      <div style="border-right:1px solid var(--rule-strong);">
+        <div class="serif" style="font-size:33px;line-height:0.92;color:var(--au-plum);">45–90 s</div>
+        <div style="font-size:9.4px;color:var(--muted);margin-top:3px;">Priority ~55 pp GPU parse <em>(target)</em></div>
+      </div>
+      <div style="border-right:1px solid var(--rule-strong);">
+        <div class="serif" style="font-size:33px;line-height:0.92;color:var(--sage);">&lt; 50 ms</div>
+        <div style="font-size:9.4px;color:var(--muted);margin-top:3px;">Decimal DAG cascade recompute</div>
+      </div>
+      <div>
+        <div class="serif" style="font-size:33px;line-height:0.92;color:var(--au-amber-deep);">&lt; 1 s</div>
+        <div style="font-size:9.4px;color:var(--muted);margin-top:3px;">SHA-256 cached re-ingestion</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div>*Target acceptance indicators from UC2 brief (not yet measured benchmark outputs)</div>
+    <div class="ftr-r">11 / 12</div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SLIDE 12 · ROADMAP, TEAM & CLOSING STATEMENT (DARK ROYAL PURPLE FINALE!)  -->
+<!-- ========================================================================= -->
+<section class="slide royal">
+  <svg class="bg-grid-svg" viewBox="0 0 1280 720"><use href="#draftLines" /></svg>
+  <div class="prog-track"><div class="prog-fill" style="width:100%;"></div></div>
+  <div class="hdr">
+    <div class="hdr-meta">
+      <div class="kicker">11 · Prototype Roadmap &amp; Team Execution</div>
+      <div class="hdr-tag dark-tag">DEC 10 – DEC 20 SPRINT → DEC 28 JAIPUR FINALE</div>
+    </div>
+    <h2 class="headline">10-day wave plan backed by <em>isolated parallel ownership</em> and automated CI gates.</h2>
+    <div class="hdr-rule"></div>
+  </div>
+
+  <div class="body" style="justify-content:space-between;">
+    <!-- Dark-Glass 3-Wave Gantt Timeline (enlarged labels) -->
+    <div class="glass-strong" style="padding:13px 16px;">
+      <div class="between" style="margin-bottom:8px;">
+        <div class="eyebrow" style="margin:0;">Prototype Phase Execution Timeline (Official Window: Dec 10, 6 PM → Dec 20, 11:59 PM IST)</div>
+        <span class="st st-d-sage nodot">6-Hour Buffer · Submit Dec 20, 6:00 PM IST</span>
+      </div>
+      <svg width="100%" height="152" viewBox="0 0 1184 152">
+        <rect x="0" y="0" width="1184" height="26" rx="4" fill="#2A1744" />
+        <text x="160" y="17" text-anchor="middle" fill="#E4DAFC" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">DEC 10 – 12 · WAVE 1</text>
+        <text x="494" y="17" text-anchor="middle" fill="#D5C8FA" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">DEC 13 – 15 · WAVE 2</text>
+        <text x="836" y="17" text-anchor="middle" fill="#6EE7B7" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">DEC 16 – 20 · WAVE 3</text>
+        <text x="1093" y="17" text-anchor="middle" fill="#F7B47E" font-size="9.6" font-weight="700" font-family="JetBrains Mono" letter-spacing="0.6">DEC 28 · FINALE</text>
+
+        <line x1="322" y1="0" x2="322" y2="148" stroke="#4D376E" stroke-dasharray="4 3" />
+        <line x1="668" y1="0" x2="668" y2="148" stroke="#4D376E" stroke-dasharray="4 3" />
+        <line x1="1002" y1="0" x2="1002" y2="148" stroke="#E5621B" stroke-width="1.5" stroke-dasharray="4 3" />
+
+        <!-- Wave 1 -->
+        <rect x="8" y="34" width="304" height="48" rx="6" fill="#462A6E" stroke="#A88CE0" stroke-width="1.2" />
+        <text x="20" y="53" fill="#F7B47E" font-size="9.2" font-weight="700" font-family="JetBrains Mono">PACK CALIBRATION &amp; CONTRACTS</text>
+        <text x="20" y="70" fill="#FFFFFF" font-size="9.7">Ingest official Tonbo pack · Map 13-pg policy</text>
+
+        <!-- Wave 2 -->
+        <rect x="332" y="58" width="326" height="48" rx="6" fill="#3B276B" stroke="#C4B5FD" stroke-width="1.2" />
+        <text x="344" y="77" fill="#E4DAFC" font-size="9.2" font-weight="700" font-family="JetBrains Mono">END-TO-END INTEGRATION</text>
+        <text x="344" y="94" fill="#FFFFFF" font-size="9.7">554-pg RHP + EN/HI OCR · Live .xlsx/.docx · UI</text>
+
+        <!-- Wave 3 -->
+        <rect x="678" y="82" width="314" height="48" rx="6" fill="#134538" stroke="#6EE7B7" stroke-width="1.3" />
+        <text x="690" y="101" fill="#A7F3D0" font-size="9.2" font-weight="700" font-family="JetBrains Mono">GOLD BENCHMARK &amp; HARDENING</text>
+        <text x="690" y="118" fill="#FFFFFF" font-size="9.7">Run eval/ scorecard · 15 fault tests · Demo video</text>
+
+        <!-- Jaipur Finale Beacon -->
+        <rect x="1014" y="45" width="162" height="76" rx="7" fill="#442124" stroke="#F7B47E" stroke-width="1.8" />
+        <text x="1095" y="70" text-anchor="middle" fill="#F7B47E" font-size="11.2" font-weight="800" font-family="JetBrains Mono" letter-spacing="0.4">JAIPUR FINALE</text>
+        <text x="1095" y="89" text-anchor="middle" fill="#FFFFFF" font-size="9.7" font-weight="600">Offline-resilient live demo</text>
+        <text x="1095" y="106" text-anchor="middle" fill="#DDD4EC" font-size="9">In-person jury Q&amp;A</text>
+
+        <!-- Sub-milestones -->
+        <text x="160" y="100" text-anchor="middle" fill="#D5CBE3" font-size="8.9" font-family="JetBrains Mono">• Lock policy_rules.au_v1.yaml</text>
+        <text x="160" y="115" text-anchor="middle" fill="#D5CBE3" font-size="8.9" font-family="JetBrains Mono">• Match sample Excel / Word</text>
+        <text x="495" y="124" text-anchor="middle" fill="#D5CBE3" font-size="8.9" font-family="JetBrains Mono">• Verify Mainboard + SME profiles</text>
+        <text x="835" y="145" text-anchor="middle" fill="#6EE7B7" font-size="9.1" font-weight="700" font-family="JetBrains Mono">✓ Submit Dec 20 · 6:00 PM IST</text>
+      </svg>
+    </div>
+
+    <!-- 4 Luminous Team Ownership Cards -->
+    <div>
+      <div class="eyebrow">Team The Orchestrators · Clear Parallel Workstream Ownership</div>
+      <div class="g4" style="gap:12px;">
+        <div class="glass-strong" style="border-top:2.5px solid #F7B47E;padding:12px 14px;">
+          <div class="between" style="margin-bottom:7px;">
+            <span class="st st-d-amber nodot">Team Lead</span>
+            <span class="mono" style="font-size:8.4px;color:#B8A8CC;">@lostdev.tech</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#46221C;border:1px solid #F7B47E;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:15px;color:#FFFFFF;flex-shrink:0;">DS</div>
+            <div>
+              <div style="font-size:13.2px;font-weight:700;color:#FFFFFF;line-height:1.12;">Dev Kumar Sharma</div>
+              <div style="font-size:9px;color:#F7B47E;font-weight:600;margin-top:1px;">Architecture · UI · Integration</div>
+            </div>
+          </div>
+          <div style="font-size:9.8px;color:#DDD4EC;line-height:1.4;">Frozen data contracts, Next.js click-to-cite workbench, live bid slider, local/cloud deployment &amp; final jury pitch.</div>
+        </div>
+
+        <div class="glass-strong" style="border-top:2.5px solid #C4B5FD;padding:12px 14px;">
+          <div class="between" style="margin-bottom:7px;">
+            <span class="st st-d-plum nodot">Lane 1 &amp; 2</span>
+            <span class="mono" style="font-size:8.4px;color:#B8A8CC;">@contact2abhaygupta</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#2E2152;border:1px solid #C4B5FD;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:15px;color:#FFFFFF;flex-shrink:0;">AG</div>
+            <div>
+              <div style="font-size:13.2px;font-weight:700;color:#FFFFFF;line-height:1.12;">Abhay Gupta</div>
+              <div style="font-size:9px;color:#C4B5FD;font-weight:600;margin-top:1px;">Ingestion · OCR · Extraction</div>
+            </div>
+          </div>
+          <div style="font-size:9.8px;color:#DDD4EC;line-height:1.4;">21-chapter Schedule VI TOC splitter, <span class="mono" style="font-size:9px;">Docling</span> + <span class="mono" style="font-size:9px;">pdfplumber</span> tables, EN+HI <span class="mono" style="font-size:9px;">PaddleOCR</span>, structured field extractor.</div>
+        </div>
+
+        <div class="glass-strong" style="border-top:2.5px solid #E5621B;padding:12px 14px;">
+          <div class="between" style="margin-bottom:7px;">
+            <span class="st st-d-amber nodot">Lane 4 &amp; API</span>
+            <span class="mono" style="font-size:8.4px;color:#B8A8CC;">@sehgalayushi488</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#46221C;border:1px solid #E5621B;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:15px;color:#FFFFFF;flex-shrink:0;">AS</div>
+            <div>
+              <div style="font-size:13.2px;font-weight:700;color:#FFFFFF;line-height:1.12;">Ayushi Sehgal</div>
+              <div style="font-size:9px;color:#F7B47E;font-weight:600;margin-top:1px;">FastAPI · Exports · CI/CD</div>
+            </div>
+          </div>
+          <div style="font-size:9.8px;color:#DDD4EC;line-height:1.4;">FastAPI routes, append-only SQLite audit store, live <span class="mono" style="font-size:9px;">openpyxl</span> &amp; tagged <span class="mono" style="font-size:9px;">python-docx</span> exports, GitHub Actions CI.</div>
+        </div>
+
+        <div class="glass-strong" style="border-top:2.5px solid #6EE7B7;padding:12px 14px;">
+          <div class="between" style="margin-bottom:7px;">
+            <span class="st st-d-sage nodot">Lane 3 &amp; QA</span>
+            <span class="mono" style="font-size:8.4px;color:#B8A8CC;">@jsaket287</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#133B30;border:1px solid #6EE7B7;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:15px;color:#FFFFFF;flex-shrink:0;">SJ</div>
+            <div>
+              <div style="font-size:13.2px;font-weight:700;color:#FFFFFF;line-height:1.12;">Saket Jain</div>
+              <div style="font-size:9px;color:#6EE7B7;font-weight:600;margin-top:1px;">Deterministic QA · Benchmark</div>
+            </div>
+          </div>
+          <div style="font-size:9.8px;color:#DDD4EC;line-height:1.4;">Systems verification, 15-case fault-injection suite, boundary math audit, <span class="mono" style="font-size:9px;">.xlsx</span> formula linter &amp; timing study.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monumental Closing Authority Statement -->
+    <div style="background:#10071B;border:1px solid #7C5248;border-left:4px solid var(--au-amber);border-radius:9px;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;">
+      <div>
+        <div class="mono" style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:#F7B47E;text-transform:uppercase;margin-bottom:4px;">AURIC &nbsp;·&nbsp; Thank You &nbsp;·&nbsp; Ready for Prototype Phase</div>
+        <div class="serif" style="font-size:32.5px;line-height:1.06;color:#FFFFFF;letter-spacing:-0.01em;">
+          Every figure traceable to a page. Every formula reproducible.<br />
+          <em style="color:var(--au-peach);">Every investment decision owned by a human.</em>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:10.1px;color:#DDD4EC;flex-shrink:0;border-left:1px solid #4A3566;padding-left:20px;line-height:1.58;">
+        <div style="font-weight:700;color:#FFFFFF;font-size:12.6px;letter-spacing:0.02em;">AURIC · The Orchestrators</div>
+        <div>Track UC2 · AUreka Hackathon 2026</div>
+        <div class="mono" style="color:#F7B47E;font-size:9.4px;">lostdev.tech@gmail.com</div>
+        <div class="mono" style="color:#B8A8CC;font-size:8.9px;">github.com/Lost-Alien</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <div class="ftr-l"><span class="ftr-dot"></span> AURIC · The Orchestrators · AUreka 2026 · UC2</div>
+    <div class="mono" style="font-size:8.6px;">Automated CI Gates: ruff · pytest · tsc · zero-AGPL guard · engine zero-LLM guard</div>
+    <div class="ftr-r">12 / 12</div>
+  </div>
+</section>
+
+</body>
+</html>

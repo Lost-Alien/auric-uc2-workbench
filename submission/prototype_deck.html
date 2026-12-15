@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1280"><title>AURIC | Prototype Phase | The Orchestrators</title>
+<meta name="author" content="Dev Kumar Sharma"><meta name="description" content="AURIC IPO Committee Review Workbench: verified prototype, cited evidence, Decimal calculations and human approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    
+    --obsidian: #10081B;
+    --obsidian-2: #1A0E2C;
+    --royal: #24123A;
+    --au-plum: #42265E;
+    --au-plum-mid: #5C3A7E;
+    --au-plum-soft: #78559B;
+    --au-plum-tint: #F1EBF7;
+    --au-plum-rule: #D7C8E6;
+
+    --au-amber: #E5621B;
+    --au-amber-deep: #B5470C;
+    --au-peach: #F7B47E;
+    --au-amber-tint: #FDF2E9;
+    --au-amber-rule: #F2CFAF;
+
+    
+    --ivory: #F6F2EB;
+    --stone: #EDE7DD;
+    --stone-2: #E4DCCF;
+    --paper: #FFFFFF;
+    --rule: #DDD4C7;
+    --rule-strong: #C9BFAF;
+
+    
+    --ink: #191224;
+    --ink-2: #342B40;
+    --muted: #5F556C;
+
+    
+    --sage: #0E6247;
+    --sage-bg: #E8F3EE;
+    --sage-rule: #B8DCCB;
+    --sage-glow: #6EE7B7;
+
+    --crimson: #9E1F3A;
+    --crimson-bg: #FCECEF;
+    --crimson-rule: #ECC1CA;
+    --crimson-glow: #FDA4AF;
+
+    --bronze: #8A4B0C;
+    --bronze-bg: #FBF1E1;
+    --bronze-rule: #E8CDA3;
+    --bronze-glow: #FCD34D;
+
+    --indigo: #4B387A;
+    --indigo-bg: #EFEBF8;
+    --indigo-rule: #D1C6EA;
+    --indigo-glow: #C4B5FD;
+  }
+
+  @page {
+    size: 13.333333in 7.5in;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    width: 1280px;
+    background: #0A0511;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; font-weight: 400; }
+  .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
+  .devanagari { font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; }
+
+  
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+    background: var(--ivory);
+    color: var(--ink);
+  }
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .slide.light {
+    background: #F6F2EB;
+  }
+
+  .slide.obsidian {
+    background: linear-gradient(142deg, #0D0616 0%, #160B26 52%, #24133D 100%);
+    color: #F6F2EB;
+  }
+
+  .slide.royal {
+    background: linear-gradient(138deg, #190B2B 0%, #2C1647 52%, #412163 100%);
+    color: #F6F2EB;
+  }
+
+  
+  .bg-grid-svg {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  
+  .prog-track {
+    height: 3px;
+    width: 100%;
+    background: #E4DDD4;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 4;
+  }
+  .slide.obsidian .prog-track,
+  .slide.royal .prog-track {
+    background: #2B1A42;
+  }
+  .prog-fill {
+    height: 100%;
+    background: #E5621B;
+  }
+  .slide.obsidian .prog-fill,
+  .slide.royal .prog-fill {
+    background: #F07B34;
+  }
+
+  
+  .hdr {
+    padding: 14px 32px 8px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .hdr-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--au-amber-deep);
+  }
+  .kicker::before {
+    content: "";
+    width: 18px;
+    height: 1.5px;
+    background: var(--au-amber);
+    display: inline-block;
+  }
+  .slide.obsidian .kicker,
+  .slide.royal .kicker {
+    color: var(--au-peach);
+  }
+
+  .hdr-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.3px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--au-plum);
+    padding: 2.5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: #FFFFFF;
+  }
+  .hdr-tag.dark-tag {
+    color: #F7B47E;
+    border-color: #8C4E32;
+    background: #331922;
+  }
+  .hdr-tag.dark-plum {
+    color: #E6DBF4;
+    border-color: #4D386E;
+    background: #221336;
+  }
+
+  .headline {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 33px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+  .headline em {
+    font-style: italic;
+    color: var(--au-plum);
+  }
+  .headline em.amber {
+    color: var(--au-amber);
+  }
+  .slide.obsidian .headline,
+  .slide.royal .headline {
+    color: #FFFFFF;
+  }
+  .slide.obsidian .headline em,
+  .slide.royal .headline em {
+    color: var(--au-peach);
+  }
+
+  .hdr-rule {
+    height: 1px;
+    background: #D5CBBF;
+    margin-top: 3px;
+  }
+  .slide.obsidian .hdr-rule,
+  .slide.royal .hdr-rule {
+    background: #3F2C5C;
+  }
+
+  
+  .body {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 32px 7px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ftr {
+    height: 27px;
+    padding: 0 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.2px;
+    color: var(--muted);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .slide.obsidian .ftr,
+  .slide.royal .ftr {
+    border-top-color: #35234F;
+    color: #B6A9C9;
+  }
+  .ftr-l {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: var(--au-plum);
+    letter-spacing: 0.02em;
+  }
+  .slide.obsidian .ftr-l,
+  .slide.royal .ftr-l {
+    color: #E6DFF0;
+  }
+  .ftr-dot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: var(--au-amber);
+    display: inline-block;
+  }
+  .ftr-r {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 9.2px;
+    letter-spacing: 0.06em;
+    color: var(--au-plum);
+  }
+  .slide.obsidian .ftr-r,
+  .slide.royal .ftr-r {
+    color: var(--au-peach);
+  }
+
+  
+  
+  .sheet {
+    background: var(--paper);
+    border: 1px solid #D9CFC2;
+    border-bottom: 2px solid #CCC1B2;
+    border-radius: 8px;
+  }
+  .sheet-stone {
+    background: var(--stone);
+    border: 1px solid #D6CCC0;
+    border-radius: 8px;
+  }
+  .sheet-obsidian {
+    background: linear-gradient(135deg, #160B26 0%, #27143F 65%, #341B52 100%);
+    border: 1px solid #4A2E6A;
+    border-radius: 8px;
+    color: #F6F2EB;
+  }
+  .glass {
+    background: #1C112E;
+    border: 1px solid #3A2954;
+    border-top-color: #4D386E;
+    border-radius: 9px;
+  }
+  .slide.royal .glass {
+    background: #2C1847;
+    border: 1px solid #4B316E;
+    border-top-color: #62428C;
+  }
+  .glass-strong {
+    background: #130A21;
+    border: 1px solid #35244F;
+    border-top-color: #4D376E;
+    border-radius: 9px;
+  }
+  .slide.royal .glass-strong {
+    background: #1B0D2E;
+    border: 1px solid #452B66;
+    border-top-color: #5D3D87;
+  }
+  .glass-amber {
+    background: linear-gradient(160deg, #3A1B2C 0%, #261229 100%);
+    border: 1px solid #A86544;
+    border-top-color: #D4845B;
+    border-radius: 9px;
+  }
+
+  
+  .eyebrow {
+    font-size: 9.6px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--au-plum);
+    margin-bottom: 5px;
+  }
+  .eyebrow.amber { color: var(--au-amber-deep); }
+  .slide.obsidian .eyebrow,
+  .slide.royal .eyebrow { color: var(--au-peach); }
+
+  
+  .st {
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.3px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 6.5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .st::before {
+    content: "";
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+  .st.nodot::before { display: none; }
+  .st-sage { color: var(--sage); background: var(--sage-bg); border: 1px solid var(--sage-rule); }
+  .st-crimson { color: var(--crimson); background: var(--crimson-bg); border: 1px solid var(--crimson-rule); }
+  .st-bronze { color: var(--bronze); background: var(--bronze-bg); border: 1px solid var(--bronze-rule); }
+  .st-plum { color: var(--au-plum); background: var(--au-plum-tint); border: 1px solid var(--au-plum-rule); }
+  .st-indigo { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-rule); }
+  .st-amber { color: var(--au-amber-deep); background: var(--au-amber-tint); border: 1px solid var(--au-amber-rule); }
+
+  .st-d-sage { color: #6EE7B7; background: #12322B; border: 1px solid #2A705B; }
+  .st-d-crimson { color: #FDA4AF; background: #3D1426; border: 1px solid #8C2D49; }
+  .st-d-amber { color: #F7B47E; background: #3D1E19; border: 1px solid #9E522B; }
+  .st-d-plum { color: #E2D5F0; background: #2D1C45; border: 1px solid #593E7E; }
+
+  
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.6px;
+  }
+  table.ledger thead th {
+    text-align: left;
+    font-size: 8.6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    color: var(--muted);
+    border-top: 1.5px solid var(--au-plum);
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--stone);
+  }
+  table.ledger thead th.plum-h {
+    color: #FFFFFF;
+    background: var(--au-plum);
+    border-bottom-color: var(--au-plum);
+  }
+  table.ledger thead th.amber-h {
+    color: #FFFFFF;
+    background: var(--au-amber);
+    border-top-color: var(--au-amber);
+    border-bottom-color: var(--au-amber);
+  }
+  table.ledger tbody td {
+    padding: 5.8px 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+    vertical-align: middle;
+    line-height: 1.3;
+  }
+  table.ledger tbody tr:last-child td { border-bottom: none; }
+  table.ledger tbody td.hi-col { background: #F8F5FB; }
+
+  table.ledger-dark {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.4px;
+  }
+  table.ledger-dark thead th {
+    text-align: left;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5.5px 8px;
+    color: var(--au-peach);
+    border-bottom: 1px solid #4A3566;
+    background: #231438;
+  }
+  table.ledger-dark tbody td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid #2C1D42;
+    color: #EDE7F4;
+    vertical-align: middle;
+    line-height: 1.28;
+  }
+  table.ledger-dark tbody tr:last-child td { border-bottom: none; }
+
+  
+  table.xl {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.2px;
+  }
+  table.xl th {
+    background: #EFECE6;
+    color: #4D4557;
+    border: 1px solid #D3CBC0;
+    padding: 3.5px 6px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 8.4px;
+  }
+  table.xl td {
+    border: 1px solid #DDD6CC;
+    padding: 4.5px 6px;
+    color: var(--ink);
+    background: #FFFFFF;
+  }
+  table.xl td.rn {
+    background: #F4F1EC;
+    color: #6B6275;
+    text-align: center;
+    width: 28px;
+  }
+  table.xl td.ext { color: var(--indigo); font-weight: 600; text-align: right; }
+  table.xl td.calc { color: var(--sage); font-weight: 700; text-align: right; background: #F1F8F5; }
+  table.xl td.fail { color: var(--crimson); font-weight: 700; text-align: right; background: #FDF2F4; }
+
+  
+  .col { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+  .between { display: flex; align-items: center; justify-content: space-between; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+
+  
+  .pain-row {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 10px;
+    padding: 13.5px 4px;
+    border-bottom: 1px solid var(--rule-strong);
+    align-items: start;
+  }
+  .pain-row:first-child { border-top: 1.5px solid var(--au-plum); }
+  .pain-idx {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 30px;
+    line-height: 0.9;
+    color: var(--au-amber);
+    letter-spacing: -0.02em;
+  }
+  .pain-t {
+    font-size: 12.6px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2.5px;
+    letter-spacing: -0.005em;
+  }
+  .pain-d {
+    font-size: 10.6px;
+    color: var(--ink-2);
+    line-height: 1.38;
+  }
+
+/* Prototype layout; original palette, surfaces and type remain authoritative. */
+.hdr{padding:22px 40px 12px;gap:7px}.hdr-meta{min-height:20px}.kicker{font-size:10px}.hdr-tag{font-size:9px}.headline{font-size:42px;line-height:1.06}.hdr-rule{margin-top:7px}.body{padding:8px 40px 16px;gap:16px}.ftr{height:30px;padding:0 40px;font-size:9px}.ftr-r{font-size:9px}
+.card{padding:23px 25px;position:relative}.card h3{font-size:20px;line-height:1.2;font-weight:600;margin-bottom:13px}.card p{font-size:15px;line-height:1.55;color:var(--muted)}.card.dark p{color:#C9BCD9}.label{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.sub{font-size:16px;line-height:1.5;color:var(--muted)}.small{font-size:11px;line-height:1.5;color:var(--muted)}.light .micro{color:var(--muted)}.micro{font-size:10px;line-height:1.45}.huge{font:400 66px/1 'Instrument Serif',Georgia,serif;letter-spacing:-.025em}.num{font-family:'JetBrains Mono',monospace;font-weight:600}.amber{color:var(--au-amber)}.plum{color:var(--au-plum)}.sage{color:var(--sage)}.crimson{color:var(--crimson)}.dark{color:var(--ivory)}.dark .label,.dark .small{color:#BDAECD}.st{font-size:9px;padding:5px 8px}.row{display:flex;gap:16px;align-items:center}.fill{flex:1;min-height:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.rule{height:1px;background:var(--rule);margin:16px 0}.note{border-left:3px solid var(--au-amber);background:var(--au-amber-tint);padding:13px 18px;font-size:13px;line-height:1.45;color:var(--ink-2)}.dark-note{border:1px solid #68453D;background:#2C1727;color:#F5D9C5}.topline{border-top:3px solid var(--au-plum)}.number{font:400 42px 'Instrument Serif',Georgia,serif;color:var(--au-amber)}.chip{display:inline-block;border:1px solid var(--rule);border-radius:4px;padding:7px 10px;font:500 11px 'JetBrains Mono',monospace;background:white}.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #503961;background:#211332;padding:10px 13px;border-radius:5px;font-size:11px;color:#D9CDE5}.pill b{font:500 22px 'JetBrains Mono',monospace;color:#F7B47E}.evidence{display:flex;flex-wrap:wrap;gap:8px}.screen{margin:0;padding:13px 13px 0;background:#FFF;border:1px solid #CFC3B3;border-bottom:3px solid #C5B8A6;border-radius:8px;overflow:hidden}.screenbox{width:560px;height:350px;aspect-ratio:8/5;background:#10081B}.screen img{object-fit:contain;width:100%;height:100%;display:block}.screen figcaption{height:34px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted)}.shotpair{flex-shrink:0;display:flex;gap:24px;justify-content:space-between}.shotpair .screen{width:588px}.obsidian .screen{background:#1B102B;border-color:#503567}.obsidian .screen figcaption{color:#CEBEDF}.hero-shot{flex-shrink:0;width:826px;padding:12px 12px 0}.hero-shot .screenbox{width:800px;height:500px}.hero-shot figcaption{height:25px}.rail{display:flex;flex-direction:column;gap:15px}.rail .card{padding:18px 20px}.rail h3{font-size:15px;margin-bottom:8px}.rail .value{font:400 34px/1.1 'Instrument Serif',Georgia,serif}.rail p{font-size:11px;line-height:1.5}.metricline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}.metricline:last-child{border:0}.ledger.prototype{font-size:14px}.ledger.prototype thead th{font-size:10px;padding:13px 16px}.ledger.prototype tbody td{padding:14px 16px;line-height:1.35}.ledger.score tbody td{padding:10px 14px;font-size:12px}.ledger.score thead th{padding:10px 14px}.ledger .scoreval{font-family:'JetBrains Mono',monospace;color:var(--sage);font-weight:600}.step{padding:16px 18px;border-left:1px solid var(--rule)}.step:first-child{border-left:none}.step .label{margin-bottom:9px}.step strong{font-size:16px;font-weight:600}.flowbox{height:88px;padding:16px 13px;border:1px solid var(--rule);background:#FFF;border-radius:6px;position:relative}.flowbox .label{color:var(--au-amber);margin-bottom:9px}.flowbox strong{font-size:14px}.flowbox:not(:last-child)::after{content:'\2192';position:absolute;right:-16px;top:31px;color:var(--au-amber);z-index:3;font-size:21px}.pipeline{display:grid;grid-template-columns:repeat(7,1fr);gap:18px}.hierarchy{display:flex;flex-direction:column;gap:8px}.tier{display:grid;grid-template-columns:40px 1fr;align-items:center;border-bottom:1px solid var(--rule);padding:10px 0;font-size:14px}.tier b{font:500 12px 'JetBrains Mono',monospace;color:var(--au-amber)}.tier:last-child{border:0}.orb{position:absolute;border:1px solid #51304F;border-radius:50%;width:530px;height:530px;right:-80px;top:85px;pointer-events:none}.proofrow{display:flex;justify-content:space-between;align-items:center;padding:21px 0;border-bottom:1px solid #422B59}.proofrow:last-child{border:0}.proofrow b{font:400 44px 'Instrument Serif',Georgia,serif;color:#F7B47E}.proofrow span{font-size:13px;color:#D8CAE5}.cover-title{font:400 73px/.98 'Instrument Serif',Georgia,serif;letter-spacing:-.025em}.cover-title em{color:var(--au-peach)}.deployment{border:1px solid #5B3B7B;border-radius:8px;padding:23px 25px;background:#241238}.deployment h3{font-size:18px;margin:12px 0}.deployment p{font-size:13px;line-height:1.6;color:#D8CBE7}.team{padding:16px 18px;border-top:1px solid #644681}.team strong{font-size:14px;display:block;margin-bottom:7px}.team span{font-size:11px;color:#CBBDDB;line-height:1.5;display:block}.closing{font:400 31px/1.2 'Instrument Serif',Georgia,serif;color:#FFF}.source-link{color:inherit;text-decoration:none}.source-link:hover{text-decoration:underline}.svg-label{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}.svg-mono{font-family:'JetBrains Mono','Consolas',monospace}
+@media print{html,body{background:#FFF}.slide{margin:0}.hdr-tag,.screen{break-inside:avoid}}
+#slide-08 .ledger.prototype thead th{padding:8px 12px}#slide-08 .ledger.prototype tbody td{padding:9px 12px}#slide-08 .body{gap:11px}#slide-04 .rail .card{padding:15px 18px}#slide-04 .ledger.prototype thead th,#slide-04 .ledger.prototype tbody td{padding:10px 12px}
+#slide-06 .body{gap:12px}#slide-06 .note{padding:10px 18px}
+</style></head><body>
+<!-- Copyright (c) Dev Kumar Sharma. Team The Orchestrators. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="draftLines" stroke="#221336" stroke-width="0.7" fill="none">
+      <path d="M0 60H1280 M0 120H1280 M0 180H1280 M0 240H1280 M0 300H1280 M0 360H1280 M0 420H1280 M0 480H1280 M0 540H1280 M0 600H1280 M0 660H1280 M80 0V720 M160 0V720 M240 0V720 M320 0V720 M400 0V720 M480 0V720 M560 0V720 M640 0V720 M720 0V720 M800 0V720 M880 0V720 M960 0V720 M1040 0V720 M1120 0V720 M1200 0V720" />
+    </g>
+  </defs></svg>
+<section class="slide obsidian" id="slide-01" aria-labelledby="title-01">
+<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:8.3333%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">AU Small Finance Bank · AUreka 2026 · Track UC2</span><span class="hdr-tag dark-plum">PROTOTYPE PHASE · 15-20 DEC 2026</span></div><h1 class="headline" id="title-01">AURIC</h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div style="display:grid;grid-template-columns:710px 1fr;gap:44px;align-items:center;height:100%">
+<div><div class="label" style="color:#F7B47E;margin-bottom:20px">From idea to verified prototype</div><div class="cover-title">IPO Committee<br><em>Review Workbench</em></div><p style="font-size:18px;line-height:1.6;color:#DCCFE8;max-width:620px;margin:24px 0 26px">Cited evidence. Deterministic financial workings.<br>Versioned committee outputs, approved by a human.</p><div class="evidence"><span class="pill"><b>100.0%</b> Extraction</span><span class="pill"><b>100.0%</b> Numerical</span><span class="pill"><b>100.0%</b> Traceability</span></div><div class="small" style="color:#BCAACC;margin-top:24px">Team The Orchestrators · Dec 20 submission · Dec 22 virtual jury</div></div>
+<div class="glass-strong" style="padding:26px 28px;position:relative"><div class="eyebrow">Reference-case evidence</div><div class="proofrow"><b>35/35</b><span>public-gold fields</span></div><div class="proofrow"><b>13/13</b><span>gold metrics</span></div><div class="proofrow"><b>112/112</b><span>material fact links</span></div><div style="font-size:11px;color:#BDAECD;margin-top:20px;line-height:1.6">Tonbo benchmark<br>No automated investment decision.</div></div></div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Evidence: eval/EVALUATION_REPORT.md section 1</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 01 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-02" aria-labelledby="title-02">
+<div class="prog-track"><div class="prog-fill" style="width:16.6667%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">01 · Problem and forensic discovery</span><span class="hdr-tag ">SOURCE HYGIENE BEFORE REUSE</span></div><h1 class="headline" id="title-02">A summary alone <em>cannot control an IPO appraisal</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="grid2 fill"><div class="rail"><div class="pain-row"><span class="pain-idx">01</span><div><div class="pain-t">Dense filings and mixed periods</div><div class="pain-d">Tables, bilingual scans and quarterly stubs need source verification.</div></div></div><div class="pain-row"><span class="pain-idx">02</span><div><div class="pain-t">Conflicting evidence</div><div class="pain-d">A ranked source never substitutes for reviewer resolution.</div></div></div><div class="pain-row"><span class="pain-idx">03</span><div><div class="pain-t">Late corrections</div><div class="pain-d">Every affected formula and paragraph must be reviewed again.</div></div></div></div>
+<div class="sheet card topline"><div class="eyebrow">Tier-6 sample-working forensic audit</div><div class="huge crimson" style="margin:12px 0">10 <span style="font-size:32px">#REF! cells</span></div><div class="metricline"><span>Sheet3</span><b class="crimson">HR appraisal PII</b></div><div class="metricline"><span>Legacy notes</span><b>Unrelated content</b></div><p style="margin-top:18px">Quarantine findings; retain format reference only.</p></div></div>
+<div class="note"><span class="num">Q1FY27: -Rs 17.737 Cr</span> · Three-month loss: <span class="num">NEG_DENOM</span> / <span class="num">PERIOD_MISMATCH</span> guards.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/tonbo_gold.json; backend/app/ingestion/pack_parsers.py</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 02 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-03" aria-labelledby="title-03">
+<div class="prog-track"><div class="prog-fill" style="width:25.0000%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">02 · Proposed solution</span><span class="hdr-tag ">SEVEN STAGES · THREE STRICT PLANES</span></div><h1 class="headline" id="title-03">AI suggests. <em>Decimal computes.</em> Humans decide.</h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="pipeline"><div class="flowbox"><div class="label">01</div><strong>Register</strong></div><div class="flowbox"><div class="label">02</div><strong>Parse / OCR</strong></div><div class="flowbox"><div class="label">03</div><strong>Cite fields</strong></div><div class="flowbox"><div class="label">04</div><strong>Conflict gate</strong></div><div class="flowbox"><div class="label">05</div><strong>Compute</strong></div><div class="flowbox"><div class="label">06</div><strong>Review</strong></div><div class="flowbox"><div class="label">07</div><strong>Export</strong></div></div>
+<div class="grid3 fill"><div class="sheet card topline"><div class="eyebrow">AI plane</div><h3>Propose cited facts</h3><p>Cited extractions and prose bound to verified fact IDs.</p><div class="rule"></div><span class="st st-indigo nodot">[EXTRACTED]</span><br><br><span class="st st-plum nodot">[AI NARRATIVE]</span></div><div class="sheet card topline"><div class="eyebrow">Deterministic plane</div><h3>Compute and validate</h3><p>Unrounded Decimal, units, conflicts and YAML policy.</p><div class="rule"></div><span class="st st-sage nodot">[CALCULATED]</span><p style="margin-top:15px;font-size:12px">No LLM/network calls.</p></div><div class="sheet card topline"><div class="eyebrow">Human plane</div><h3>Resolve and approve</h3><p>Mandatory rationale, revision and immutable audit event.</p><div class="rule"></div><span class="st st-amber">REVIEWER SIGN-OFF</span></div></div>
+<div class="note">Numeric prose verifier enforces HTTP 409 Word/PDF export block until REVIEWER override with rationale.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: docs/02 sections 1-2; llm/provider.py: verify_prose_numbers</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 03 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-04" aria-labelledby="title-04">
+<div class="prog-track"><div class="prog-fill" style="width:33.3333%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">03 · Architecture and implementation</span><span class="hdr-tag ">ZERO-AGPL CORE · LOCAL PROCESSING</span></div><h1 class="headline" id="title-04">A local trust boundary, <em>enforced at each layer</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div style="display:grid;grid-template-columns:660px 1fr;gap:28px" class="fill"><div><svg viewBox="0 0 660 438" role="img" aria-label="Local architecture: reviewer UI, API, OCR and extraction, deterministic compute, immutable storage" style="width:100%;height:438px"><defs><marker id="arch-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#E5621B"/></marker></defs><rect x="2" y="8" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="33" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Workbench</text><text x="22" y="56" class="svg-mono" fill="#5F556C" font-size="11">Next.js 15</text><path d="M327 77V91" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="94" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="119" class="svg-label" fill="#42265E" font-size="17" font-weight="600">API and governance</text><text x="22" y="142" class="svg-mono" fill="#5F556C" font-size="11">FastAPI + prototype RBAC</text><path d="M327 163V177" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="180" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="205" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Evidence and extraction</text><text x="22" y="228" class="svg-mono" fill="#5F556C" font-size="11">pypdfium2 + RapidOCR &rarr; local Qwen3.8-27B</text><path d="M327 249V263" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="266" width="650" height="68" rx="6" fill="#42265E" stroke="#D7C8E6"/><text x="22" y="291" class="svg-label" fill="#FFFFFF" font-size="17" font-weight="600">Deterministic compute</text><text x="22" y="314" class="svg-mono" fill="#E7DDEF" font-size="11">Python Decimal DAG + versioned YAML policy</text><path d="M327 335V349" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="352" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="377" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Immutable storage</text><text x="22" y="400" class="svg-mono" fill="#5F556C" font-size="11">SQLite · ABORT update/delete triggers</text></svg></div><div class="rail"><div class="sheet card"><div class="eyebrow">Restricted evidence stays local</div><h3>Air-gapped processing</h3><p>Local routing. Role masking and legacy-sheet PII detection.</p></div><div class="sheet card"><table class="ledger prototype"><thead><tr><th>Component</th><th>License family</th></tr></thead><tbody><tr><td>pypdfium2</td><td>Apache / BSD</td></tr><tr><td>RapidOCR</td><td>Apache-2.0</td></tr><tr><td>FastAPI / Next.js</td><td>MIT</td></tr><tr><td>SQLite</td><td>Public domain</td></tr></tbody></table></div><div class="small">Core dependencies exclude AGPL.<br>Model weights require separate license review.</div></div></div>
+<div class="note">SHA-256 originals. Immutable revisions. Database-enforced history.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 3; storage/db.py; docs/02</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 04 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-05" aria-labelledby="title-05">
+<div class="prog-track"><div class="prog-fill" style="width:41.6667%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">04 · Ingestion and source control</span><span class="hdr-tag ">554-PAGE RHP · BOOKMARK-FREE ROUTING</span></div><h1 class="headline" id="title-05">Read English and Hindi scans. <em>Keep every disagreement.</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="grid2 fill"><div class="sheet card"><div class="eyebrow">TOC-first evidence route</div><h3>Route chapters before deep extraction</h3><div class="row" style="margin:28px 0"><span class="huge plum">EN</span><span class="number">+</span><span class="huge plum">HI</span></div><p>Financial Express / Jansatta<br>RapidOCR &rarr; local VLM fallback</p><div class="rule"></div><p style="font-size:14px">Confidence &lt;0.75 retains human crop verification.</p><div class="evidence" style="margin-top:18px"><span class="st st-indigo">300-DPI CROPS</span><span class="st st-amber">HUMAN VERIFY</span></div></div>
+<div class="sheet card"><div class="eyebrow">Six-tier source hierarchy</div><div class="hierarchy"><div class="tier"><b>T1</b><span>RHP</span></div><div class="tier"><b>T2</b><span>Exchange / issuer / BRLM</span></div><div class="tier"><b>T3</b><span>Anchor intimation</span></div><div class="tier"><b>T4</b><span>Investment Policy</span></div><div class="tier"><b>T5</b><span>Timestamped public snapshots</span></div><div class="tier"><b>T6</b><span>Previous notes: format reference only</span></div></div><div class="small" style="margin-top:15px">Precedence guides display; conflicts create an ExceptionRecord.</div></div></div>
+<div class="note">Price-band evidence: post-RHP advertisements / exchange filings. No silent source selection.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 3; docs/02; ingestion/toc_router.py</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 05 / 12</span></footer>
+</section>
+<section class="slide obsidian" id="slide-06" aria-labelledby="title-06">
+<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:50.0000%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">05 · Signature innovation</span><span class="hdr-tag dark-plum">SYNTHETIC DEMO DATA · BHARATOPTICS</span></div><h1 class="headline" id="title-06">One correction. <em>Every affected dependency rechecked.</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="glass-strong" style="display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr"><div class="step"><div class="label" style="color:#BDAECD">Reviewer + rationale</div><strong>Rs 102 &rarr; Rs 99</strong></div><div class="step"><div class="label" style="color:#BDAECD">Market cap</div><strong>Rs 2,040 &rarr; Rs 1,980 Cr</strong></div><div class="step"><div class="label" style="color:#BDAECD">Rs 2,000 Cr gate</div><strong style="color:#F7B47E">PASS &rarr; FAIL</strong></div><div class="step"><div class="label" style="color:#BDAECD">Measured BFS cascade</div><strong>8.9 ms · v1 immutable</strong></div></div>
+<div class="shotpair"><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/05_live_dag_cascade_toast.png" alt="Live cascade and targeted review flags" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Live cascade and targeted review flags</span><span class="num">FIG. 05</span></figcaption></figure><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/03_synthetic_cascade_version_diff.png" alt="Immutable v1 &rarr; v2 comparison" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Immutable v1 &rarr; v2 comparison</span><span class="num">FIG. 03</span></figcaption></figure></div>
+<div class="note dark-note"><span class="num">policy_compliance: NEEDS_RE_REVIEW</span> · Ineligible bid ceiling: Rs 0. Dual oracle: Decimal &rarr; LibreOffice formulas.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Evidence: eval/EVALUATION_REPORT.md section 1; screenshots 03 / 05</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 06 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-07" aria-labelledby="title-07">
+<div class="prog-track"><div class="prog-fill" style="width:58.3333%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">06 · Official Tonbo reference case</span><span class="hdr-tag ">LIVE CAPTURE · OFFICIAL PACK REFERENCE</span></div><h1 class="headline" id="title-07">Verify a figure <em>against its physical evidence</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div style="display:grid;grid-template-columns:826px 350px;gap:24px"><figure class="screen hero-shot"><div class="screenbox"><img src="prototype_screenshots/01_tonbo_3pane_300dpi_crop.png" alt="Document vault &rarr; facts &rarr; Financial Express crop" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Document vault &rarr; facts &rarr; Financial Express crop</span><span class="num">FIG. 01</span></figcaption></figure><div class="rail"><div class="sheet card"><div class="eyebrow">[EXTRACTED]</div><h3>10 documents · 554-page RHP</h3><p>Rs 665 floor price: FE ad, physical page 1, 300-DPI crop.</p></div><div class="sheet card"><div class="eyebrow">[CALCULATED] · upper band</div><div class="value plum">Rs 852.09222 Cr</div><p>Net offer, after Rs 0.091 Cr employee discount.</p><div class="metricline"><span>EV / EBITDA</span><b>39.07x</b></div><div class="metricline"><span>P/E</span><b>78.81x</b></div><table class="ledger"><tbody><tr><td>M-cap</td><td class="num">Rs 4,009.75 Cr</td></tr><tr><td>EV</td><td class="num">Rs 4,087.18 Cr</td></tr></tbody></table></div><div class="sheet card"><div class="eyebrow">[EXTRACTED] counts / [CALCULATED] total</div><div class="value">43 allottees</div><p>Rs 255.36091 Cr<br>57.72% domestic MF · 12 MFs / 25 schemes</p></div></div></div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/evaluation_report.json; eval/tonbo_gold.json; screenshot 01</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 07 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-08" aria-labelledby="title-08">
+<div class="prog-track"><div class="prog-fill" style="width:66.6667%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">07 · Policy and bid simulator</span><span class="hdr-tag ">ELIGIBILITY FIRST · HUMAN-ONLY APPROVAL</span></div><h1 class="headline" id="title-08">Separate Mainboard and SME rules. <em>Floor every lot.</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="shotpair"><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/02_tonbo_policy_bid_simulator.png" alt="Tonbo · Sec. vi · 14 rules" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Tonbo · Sec. vi · 14 rules</span><span class="num">FIG. 02</span></figcaption></figure><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/04_sme_sec_vii_track.png" alt="NovaPrecision · Sec. vii · 6 rules · SYNTHETIC DEMO DATA" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>NovaPrecision · Sec. vii · 6 rules · SYNTHETIC DEMO DATA</span><span class="num">FIG. 04</span></figcaption></figure></div>
+<table class="ledger prototype" aria-label="Policy walkthrough"><thead><tr><th>Tonbo application</th><th>Lot-floored result</th><th>Holding and ceiling</th><th>Distinct SME profile</th></tr></thead><tbody><tr><td>Rs 595 Cr / 25x<br><span class="small">Expected allotment: Rs 23.80 Cr</span></td><td>339,990 shares · lot 21<br><span class="small">Actual allotment: Rs 23.7993 Cr</span></td><td>0.5935% &lt; 1%<br><span class="small">Max valid allotment: Rs 40.09719 Cr</span></td><td>Lot 1,200<br><span class="small">Track-specific limits; no Mainboard substitution</span></td></tr></tbody></table>
+<div class="small">Sec. VI stop-loss: Rs 665 assuming Rs 700 acquisition. Sec. V delegated authority requires human sign-off.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: screenshots 02 / 04; engine fault tests; eval policy results</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 08 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-09" aria-labelledby="title-09">
+<div class="prog-track"><div class="prog-fill" style="width:75.0000%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">08 · Output walkthrough and schema integrity</span><span class="hdr-tag ">GENERATE &rarr; VERIFY &rarr; REVIEW &rarr; SIGN</span></div><h1 class="headline" id="title-09">A committee pack with <em>reproducible workings</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="grid4 fill"><div class="sheet card topline"><div class="eyebrow">01 · IPO Working</div><div class="huge plum" style="margin:20px 0">560</div><h3>Live Excel formulas</h3><p>Headless LibreOffice:<br>0 errors; 10-cell oracle matched.</p><div class="rule"></div><span class="st st-sage nodot">[CALCULATED]</span></div><div class="sheet card topline"><div class="eyebrow">02 · Draft IC Note</div><div class="huge plum" style="margin:20px 0">10</div><h3>Complete sections</h3><p>Tagged .docx / .pdf.<br>Numeric prose verified.</p><div class="rule"></div><span class="st st-plum nodot">[AI NARRATIVE]</span></div><div class="sheet card topline"><div class="eyebrow">03 · Exceptions</div><div class="number" style="margin:20px 0">CSV</div><h3>Open issues retained</h3><p>Severity, candidates, rationale.</p><div class="rule"></div><span class="st st-amber">REVIEW REQUIRED</span></div><div class="sheet card topline"><div class="eyebrow">04 · Audit trail</div><div class="number" style="margin:20px 0">JSON / CSV</div><h3>Append-only history</h3><p>Actor, source, change, rationale, timestamp, version.</p><div class="rule"></div><span class="st st-indigo">v1 PRESERVED</span></div></div>
+<table class="ledger prototype"><tbody><tr><td>ExtractedFieldRecord</td><td>CalculatedMetricRecord</td><td>ComplianceTestRecord</td><td>ICNoteSection</td><td>AuditEvent</td></tr></tbody></table>
+<div class="note">Fact lineage: document ID, filename, page, section, excerpt / crop. Human-only IC sign-off.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 2; eval/run_benchmark.py; contracts</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 09 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-10" aria-labelledby="title-10">
+<div class="prog-track"><div class="prog-fill" style="width:83.3333%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">09 · Engineering differentiators</span><span class="hdr-tag ">DESIGN COMPARISON · NO COMPETITOR BENCHMARK</span></div><h1 class="headline" id="title-10">Controls that a chat-only workflow <em>does not provide</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<table class="ledger prototype" aria-label="Six engineering differences"><thead><tr><th style="width:21%">Control</th><th style="width:29%">Chat-only baseline</th><th>AURIC implementation</th><th style="width:18%">Proof point</th></tr></thead><tbody><tr><td>Dual-oracle verification</td><td>Generated numbers</td><td>Decimal + headless LibreOffice</td><td>560 formulas; 0 errors</td></tr><tr><td>Audit immutability</td><td>Application checks</td><td>SQLite ABORT triggers</td><td>v1 retained after v2</td></tr><tr><td>Restricted-data route</td><td>Cloud-only request path</td><td>Local 27B model; no egress</td><td>Local trust boundary</td></tr><tr><td>Evidence inspection</td><td>Text snippet</td><td>300-DPI EN / HI evidence crops</td><td>Click-to-cite viewer</td></tr><tr><td>Policy applicability</td><td>One generic checklist</td><td>Mainboard + SME YAML profiles</td><td>14 / 6 rule tracks</td></tr><tr><td>Dependency hygiene</td><td>Unspecified licenses</td><td>Zero-AGPL core stack</td><td>Apache / MIT / BSD</td></tr></tbody></table>
+<div class="grid2"><div class="note">Source forensics: inspect Tier-6 formula errors and PII before reuse.</div><div class="note">Correction control: affected policy and note sections return to review.</div></div>
+<div class="small">Comparison describes architectural controls; it does not claim measured superiority over named products.</div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md; storage/db.py; screenshots 01-05</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 10 / 12</span></footer>
+</section>
+<section class="slide light" id="slide-11" aria-labelledby="title-11">
+<div class="prog-track"><div class="prog-fill" style="width:91.6667%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">10 · Performance, results and impact</span><span class="hdr-tag ">REFERENCE CASE · REPORTED BENCHMARK</span></div><h1 class="headline" id="title-11">Seven criteria. <em>Reproducible reference-case evidence.</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<table class="ledger prototype score" aria-label="Official seven-criterion scorecard"><thead><tr><th>Criterion / weight</th><th>Target</th><th>Measured result</th><th>Scope and evidence</th></tr></thead><tbody><tr><td>Extraction · 20%</td><td>&ge;95%</td><td class="scoreval">100.0% · 35/35</td><td>Public-gold Tonbo fields</td></tr><tr><td>Numerical · 20%</td><td>100%</td><td class="scoreval">100.0% · 13/13</td><td>560 live Excel = formulas; LibreOffice: 0 errors</td></tr><tr><td>Traceability · 15%</td><td>100%</td><td class="scoreval">100.0% · 112/112</td><td>Material facts with document, page and excerpt</td></tr><tr><td>Policy · 15%</td><td>All limits</td><td class="scoreval">100.0% · 12/12</td><td>Expected clause verdicts, including MANUAL_REVIEW</td></tr><tr><td>Completeness · 10%</td><td>&ge;90%</td><td class="scoreval">100.0% · 10/10</td><td>IC sections; SME: 288 formulas, 0 LibreOffice errors</td></tr><tr><td>Productivity · 10%</td><td>&ge;60% faster</td><td class="scoreval">89.5% reduction</td><td>8.10s cached + 3.75s export + estimated 25.0m review</td></tr><tr><td>Usability / auditability · 10%</td><td>Full E2E</td><td class="scoreval">8.9 ms · 109 tests passed</td><td>105 CI + 3 official + 1 unseen 572p SEBI RHP (29/29 cited)</td></tr></tbody></table>
+<div class="grid2"><div class="sheet card" style="padding:15px 18px"><div class="eyebrow">Transparent productivity baseline</div><p style="font-size:13px">240.0m assumed manual baseline. Cold ingest: 78.8s.<br>Human review is estimated, not a timed banker study.</p></div><div class="note"><b>Limits:</b> degraded scans retain crop-verify flags.<br>GMP is non-reliant; excluded from compliance and valuation.</div></div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Source: eval/EVALUATION_REPORT.md; eval/GENERALIZATION_REPORT.md</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 11 / 12</span></footer>
+</section>
+<section class="slide royal" id="slide-12" aria-labelledby="title-12">
+<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:100.0000%"></div></div>
+<header class="hdr"><div class="hdr-meta"><span class="kicker">11 · Deployment path and team</span><span class="hdr-tag dark-plum">DEC 20 &rarr; DEC 22 &rarr; DEC 28</span></div><h1 class="headline" id="title-12">From verified prototype <em>to a controlled bank pilot</em></h1><div class="hdr-rule"></div></header>
+<div class="body">
+<div class="grid3"><div class="deployment"><div class="eyebrow">Dec 20</div><h3>Local prototype</h3><p>start_auric.ps1, Docker<br>Five-gate CI</p></div><div class="deployment"><div class="eyebrow">Dec 22</div><h3>Teams jury</h3><p>Evidence, cascade, exports</p></div><div class="deployment"><div class="eyebrow">Dec 28</div><h3>Proposed AWS VPC</h3><p>ECS, RDS PostgreSQL, KMS<br>Bedrock private endpoint, local GPU</p></div></div>
+<div class="small" style="color:#C6B5D7">Security review required. VPC differs from the local air gap.</div>
+<div class="grid4"><div class="team"><strong>Dev Kumar Sharma</strong><span>Lead, architecture, UI</span></div><div class="team"><strong>Abhay Gupta</strong><span>Ingestion, OCR, extraction</span></div><div class="team"><strong>Ayushi Sehgal</strong><span>API, audit, exports</span></div><div class="team"><strong>Saket Jain</strong><span>QA, formulas, benchmark</span></div></div>
+<div class="glass-strong" style="padding:24px 28px;margin-top:4px"><div class="closing">Every figure traceable. Every formula verified in LibreOffice.<br><em style="color:#F7B47E">Every investment decision owned by a human.</em></div></div>
+</div>
+<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: docs/00_MASTER_EXECUTION_PLAN.md; docs/05_PPT_MASTER_BLUEPRINT.md; docker-compose.yml</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 12 / 12</span></footer>
+</section>
+</body></html>

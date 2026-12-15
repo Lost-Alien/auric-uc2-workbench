@@ -1,0 +1,222 @@
+# =============================================================================
+# AU Small Finance Bank — Equity IPO Investment Policy Rules (v1.0)
+# Derived from official Equity_Investments_IPO_Extract.pdf (13-page scan)
+# + Capital Market Exposure as on Sep 2026.pptx
+# Copyright (c) Dev Kumar Sharma (Team The Orchestrators · AUreka 2026 UC2)
+# =============================================================================
+
+policy_version: "AU_EQ_POLICY_2026_V1"
+policy_source_file: "Equity_Investments_IPO_Extract.pdf"
+effective_date: "2026-09-30"
+is_verified_policy: true
+
+bank_capital_defaults:
+  # Illustrative public/CI benchmark defaults. Real baselines override these via
+  # untracked config/local_baselines.yaml or AURIC_LOCAL_BASELINES_PATH.
+  paid_up_capital_and_reserves_cr: "20000.00"
+  net_worth_cr: "19500.00"
+  capital_funds_tier1_tier2_cr: "22000.00"
+  existing_cme_total_cr: "900.00"
+  existing_cme_pct_net_worth: "4.50"
+  existing_cme_as_on: "2026-09-30"
+  existing_direct_equity_cme_cr: "15.00"
+  existing_mainboard_pipeline_cr: "2300.00"
+  existing_sme_pipeline_cr: "0"
+  # Regulatory & statutory multipliers
+  rbi_total_cme_pct: "40.0"
+  rbi_direct_equity_cme_pct: "20.0"
+  rbi_single_entity_equity_pct: "10.0"
+  br_act_19_2_max_investee_capital_pct: "30.0"
+  rbi_single_borrower_pct_tier12: "10.0"
+  rbi_group_borrower_pct_tier12: "15.0"
+
+rating_ordinal_scale:
+  AAA: 1
+  AA+: 2
+  AA: 3
+  AA-: 4
+  A+: 5
+  A: 6
+  A-: 7
+  BBB+: 8
+  BBB: 9
+  BBB-: 10
+  BB+: 11
+  BB: 12
+  BB-: 13
+  B+: 14
+  B: 15
+  B-: 16
+  C: 17
+  D: 18
+
+acceptable_outlooks:
+  - "Stable"
+  - "Positive"
+
+segments:
+  MAINBOARD:
+    section_ref: "Section vi — Equity IPO/FPO/OFS/QIB (AU Bank Investment Policy pp. 38–41; Extract pp. 3–6)"
+    approval_authority: "IPO Committee (Head of Treasury & FM, Head of DCM, Chief Dealer FI, NCM-EE&FI) -> CFO (or any 2 IC Members in CFO absence)"
+    deviation_authority: "CFO (on recommendation of IPO Committee)"
+    rules:
+      - rule_key: "RULE_CREDIT_RATING"
+        rule_name: "Issuer Long-Term Credit Rating"
+        policy_clause: "Sec. vi (Rating), Policy p.40 / Extract p.5"
+        operator: "RATING_GTE"
+        threshold: "BBB- Stable"
+        min_rating: "BBB-"
+        required_outlook: "Stable"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_MIN_MCAP_2000CR"
+        rule_name: "Post-Issue Market Capitalisation"
+        policy_clause: "Sec. vi (Post-Issue Market Capitalization), Policy p.40 / Extract p.5"
+        operator: ">="
+        threshold: "2000"
+        unit: "INR_CR"
+        dual_band: true
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_PROFITABILITY_3YR"
+        rule_name: "3-Year Positive Profitability (2-Year Tech-Led Carve-Out)"
+        policy_clause: "Sec. vi (Other limits, bullet 1), Policy p.40 / Extract p.5"
+        operator: "ALL_GT_ZERO"
+        threshold: "3 FYs > 0 (Tech-led: 2 FYs > 0)"
+        required_years: 3
+        tech_led_years: 2
+        flag_yoy_decline_note: true
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_FREE_FLOAT_10PCT"
+        rule_name: "Post-Issue Free Float (excl. Promoter & Lock-In)"
+        policy_clause: "Sec. vi (Other limits, bullet 2), Policy p.40 / Extract p.5"
+        operator: ">="
+        threshold: "10.0"
+        unit: "PCT"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_BANK_HOLDING_LT_1PCT"
+        rule_name: "Post-IPO Bank Shareholding Cap (< 1%)"
+        policy_clause: "Sec. vi (Other limits, bullet 3), Policy p.40 / Extract p.5"
+        operator: "<"
+        threshold: "1.0"
+        unit: "PCT"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_INDUSTRY_GROUP_50CR"
+        rule_name: "Industry / Group Allotment Concentration (<= Rs 50 Cr)"
+        policy_clause: "Sec. vi (Other limits, bullet 4), Policy p.40 / Extract p.5"
+        operator: "<="
+        threshold: "50.0"
+        unit: "INR_CR"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_STOP_LOSS_5PCT"
+        rule_name: "Post-Allotment Equity IPO Stop-Loss Covenant (5%)"
+        policy_clause: "Sec. VI (Stop Loss Limits — Equity-IPO Mainline/SME), Policy p.46 / Extract p.10"
+        operator: "COVENANT_MONITOR"
+        threshold: "5.0"
+        unit: "PCT"
+        mat_trigger_pct: "80.0"
+        always_status: "CONDITIONAL"
+
+      - rule_key: "RULE_INTERNAL_SINGLE_IPO_10PCT_NW"
+        rule_name: "Internal Single Mainboard IPO Subscription Limit (10% of Net Worth)"
+        policy_clause: "Sec. vi (Internal Limit), Policy p.40 / Extract p.5"
+        operator: "<="
+        threshold_pct_net_worth: "10.0"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_INTERNAL_TOTAL_MAINBOARD_15PCT_NW"
+        rule_name: "Internal Total Mainboard IPO Subscription Limit (15% of Net Worth)"
+        policy_clause: "Sec. vi (Internal Limit) & Sec. V Item 6, Policy pp.40, 45 / Extract pp.5, 9"
+        operator: "<="
+        threshold_pct_net_worth: "15.0"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_REG_DIRECT_EQUITY_CME_20PCT"
+        rule_name: "Regulatory Direct Equity CME Limit (20% of Paid-up Cap & Reserves)"
+        policy_clause: "Sec. vi (Regulatory Limit, bullet 2), Policy p.39 / Extract p.4"
+        operator: "<="
+        threshold_pct_paidup_reserves: "20.0"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_REG_TOTAL_CME_40PCT"
+        rule_name: "Regulatory Aggregate Capital Market Exposure (40% of Paid-up Cap & Reserves)"
+        policy_clause: "Sec. 8.6 & CME Sep 2026 Summary, Policy p.25 / Extract p.1"
+        operator: "<="
+        threshold_pct_paidup_reserves: "40.0"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_BR_ACT_SEC19_2_30PCT"
+        rule_name: "Banking Regulation Act Sec. 19(2) Statutory Shareholding Cap (30%)"
+        policy_clause: "Sec. 8.6 & Sec. vi, Policy pp.25, 39 / Extract pp.1, 4"
+        operator: "<="
+        threshold: "30.0"
+        unit: "PCT"
+
+      - rule_key: "RULE_SINGLE_BORROWER_10PCT_CAPFUNDS"
+        rule_name: "Single Borrower Exposure Limit (10% of Tier I + Tier II Capital Funds)"
+        policy_clause: "Sec. iv / RBI Large Exposure Framework, Policy p.38 / Extract p.3"
+        operator: "<="
+        threshold_pct_capital_funds: "10.0"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_TRACK_RECORD_5YR_DEFAULTER"
+        rule_name: "5-Year Track Record, No Material Legal Cases / Defaults / RBI Defaulter Check"
+        policy_clause: "Sec. vi (Other conditions), Policy p.40 / Extract p.5"
+        operator: "QUALITATIVE_GATE"
+        min_operating_years: 5
+        missing_status: "MANUAL_REVIEW"
+
+  SME:
+    section_ref: "Section vii — Equity Primary Issuance SME IPO/FPO/OFS/QIB (AU Bank Investment Policy pp. 41–43; Extract pp. 6–8)"
+    approval_authority: "SME IPO Committee (Head of Treasury & FM, Head of DCM, Chief Dealer FI, NCM-EE&FI) -> CFO (or any 2 IC Members)"
+    deviation_authority: "CFO (on recommendation of SME IPO Committee)"
+    rules:
+      - rule_key: "RULE_SME_INTERNAL_LIMIT_1_5PCT_NW"
+        rule_name: "Internal SME IPO Subscription Limit (1.5% of Net Worth — Total & Single)"
+        policy_clause: "Sec. vii (Internal Limit), Policy p.42 / Extract p.7"
+        operator: "<="
+        threshold_pct_net_worth: "1.5"
+        unit: "INR_CR"
+
+      - rule_key: "RULE_SME_PROFITABILITY_2YR"
+        rule_name: "SME 2-Year Positive Profitability"
+        policy_clause: "Sec. vii (Other limits, bullet 1), Policy p.42 / Extract p.7"
+        operator: "ALL_GT_ZERO"
+        threshold: "2 FYs > 0"
+        required_years: 2
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_SME_FREE_FLOAT_20PCT"
+        rule_name: "SME Post-Issue Free Float (>= 20%)"
+        policy_clause: "Sec. vii (Other limits, bullet 2), Policy p.42 / Extract p.7"
+        operator: ">="
+        threshold: "20.0"
+        unit: "PCT"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_SME_BANK_HOLDING_LT_5PCT"
+        rule_name: "SME Post-IPO Bank Shareholding Cap (< 5%)"
+        policy_clause: "Sec. vii (Other limits, bullet 3), Policy p.42 / Extract p.7"
+        operator: "<"
+        threshold: "5.0"
+        unit: "PCT"
+        missing_status: "MANUAL_REVIEW"
+
+      - rule_key: "RULE_STOP_LOSS_5PCT"
+        rule_name: "Post-Allotment Equity IPO Stop-Loss Covenant (5%)"
+        policy_clause: "Sec. VI (Stop Loss Limits — Equity-IPO Mainline/SME), Policy p.46 / Extract p.10"
+        operator: "COVENANT_MONITOR"
+        threshold: "5.0"
+        unit: "PCT"
+        always_status: "CONDITIONAL"
+
+      - rule_key: "RULE_SME_TRACK_RECORD_2YR"
+        rule_name: "SME 2-Year Track Record, Market Maker & LM Price Track Record"
+        policy_clause: "Sec. vii (Other conditions & Appraisal Note), Policy p.42 / Extract p.7"
+        operator: "QUALITATIVE_GATE"
+        min_operating_years: 2
+        missing_status: "MANUAL_REVIEW"
