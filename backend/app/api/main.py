@@ -18,12 +18,13 @@ import shutil
 import sqlite3
 import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
+import pypdfium2 as pdfium
 from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -42,10 +43,14 @@ from app.contracts.schemas import (
     CascadeImpactSummary,
     DealBundle,
     DealSummary,
+    DocumentRecord,
+    ExceptionRecord,
+    ExtractedFieldRecord,
     IpoSegment,
     OfferStructure,
     ReviewerComment,
     SectionReviewStatus,
+    SourceCitation,
     TraceabilityReport,
     UserRole,
     utc_now,
@@ -123,6 +128,128 @@ _VALID_DOC_TYPES = frozenset(
 )
 _VALID_CONFIDENTIALITIES = frozenset({"PUBLIC", "INTERNAL_REDACTED", "RESTRICTED"})
 _FIELD_RESOLVABLE_EXC_CATEGORIES = frozenset({"CONFLICTING_VALUE", "MISSING_FIELD", "LOW_CONFIDENCE"})
+
+# Use the parser and calculator's canonical keys. The FY keys match the calculation catalog.
+_COMMON_UPLOAD_FIELDS = {
+    "issuer_name": ("Issuer Name", "issuer", "TEXT"),
+    "cin": ("Corporate Identification Number", "issuer", "TEXT"),
+    "promoters": ("Promoters", "governance", "TEXT"),
+    "offer_structure": ("Offer Structure", "issue", "TEXT"),
+    "face_value": ("Face Value", "issue", "INR"),
+    "total_offer_shares": ("Total Offer Shares", "issue", "SHARES"),
+    "pre_issue_shares": ("Pre-Issue Paid-Up Equity Shares", "issue", "SHARES"),
+    "post_issue_shares": ("Post-Issue Paid-Up Equity Shares", "issue", "SHARES"),
+    "issue_open_date": ("Issue Opening Date", "issue", "DATE"),
+    "issue_close_date": ("Issue Closing Date", "issue", "DATE"),
+    "offer_price_lower": ("Price Band Floor", "issue", "INR"),
+    "offer_price_upper": ("Price Band Cap", "issue", "INR"),
+    "min_bid_lot_shares": ("Minimum Bid Lot", "issue", "SHARES"),
+    "revenue_fy26": ("Revenue FY26", "financial", "INR_CR"),
+    "revenue_fy25": ("Revenue FY25", "financial", "INR_CR"),
+    "pat_fy26": ("PAT FY26", "financial", "INR_CR"),
+    "pat_fy25": ("PAT FY25", "financial", "INR_CR"),
+    "ebitda_fy26": ("EBITDA FY26", "financial", "INR_CR"),
+    "net_worth_fy26": ("Net Worth FY26", "financial", "INR_CR"),
+    "total_debt_fy26": ("Total Debt FY26", "financial", "INR_CR"),
+    "cash_equivalents_fy26": ("Cash and Cash Equivalents FY26", "financial", "INR_CR"),
+    "credit_rating": ("Credit Rating", "risk", "RATING"),
+}
+_NON_CRITICAL_UPLOAD_FIELDS = {
+    "registered_office": ("Registered Office", "issuer", "TEXT"),
+    "brlm_names": ("Lead Managers", "issue", "TEXT"),
+    "registrar_name": ("Registrar", "issue", "TEXT"),
+}
+_COVER_FILING_TITLE = re.compile(
+    r"^[ \t]*((?:draft\s+)?red\s+herring\s+prospectus|drhp|rhp|(?:final\s+)?prospectus)"
+    r"[ \t]*(?:[:\-–—]?[ \t]*(?:dated?\b|\(?please\s+read\b).*)?$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _add_required_upload_fields(
+    deal: DealSummary,
+    fields: list[ExtractedFieldRecord],
+    documents: list[DocumentRecord],
+) -> list[str]:
+    required = _COMMON_UPLOAD_FIELDS | _NON_CRITICAL_UPLOAD_FIELDS
+    if deal.segment == "SME":
+        required["market_maker_name"] = ("Market Maker", "issue", "TEXT")
+    else:
+        required["revenue_fy24"] = ("Revenue FY24", "financial", "INR_CR")
+        required["pat_fy24"] = ("PAT FY24", "financial", "INR_CR")
+    if deal.offer_structure != "OFS_ONLY":
+        required["fresh_issue_cr"] = ("Fresh Issue Size", "issue", "INR_CR")
+        required["fresh_issue_shares"] = ("Fresh Issue Shares", "issue", "SHARES")
+        required["objects_of_issue"] = ("Objects of the Issue", "objects", "TEXT")
+    if deal.offer_structure != "FRESH_ISSUE":
+        required["ofs_shares"] = ("Offer for Sale Shares", "issue", "SHARES")
+
+    reference_docs = {doc.doc_id for doc in documents if doc.doc_type in {"PREVIOUS_NOTE", "TEMPLATE"}}
+    present = {
+        field.field_key for field in fields
+        if field.is_active and (
+            field.validation_status == "OVERRIDDEN"
+            or (field.source_tier != 6 and field.citation.doc_id not in reference_docs)
+        )
+    }
+    for key, (name, category, unit) in required.items():
+        if key in present:
+            continue
+        non_critical = key in _NON_CRITICAL_UPLOAD_FIELDS
+        period = re.search(r"_fy(\d{2})$", key)
+        fields.append(ExtractedFieldRecord.model_validate({
+            "deal_id": deal.deal_id,
+            "revision_id": deal.active_revision,
+            "field_key": key,
+            "field_name": name,
+            "category": category,
+            "unit": unit,
+            "period": f"FY{period[1]}" if period else "ISSUE",
+            "period_months": 12 if period else None,
+            "citation": SourceCitation(doc_id="", file_name=""),
+            "confidence": 0.0,
+            "validation_status": "MISSING_NON_CRITICAL" if non_critical else "MISSING_CRITICAL",
+            "criticality": "NON_CRITICAL" if non_critical else "CRITICAL",
+            "caveat": "No source value was captured for this required field.",
+        }))
+    return list(required)
+
+
+def _rhp_cover_warning(doc: DocumentRecord, path: Path, revision: int) -> ExceptionRecord | None:
+    """Check the first recognizable cover heading while the caller holds PDFIUM_LOCK."""
+    try:
+        with pdfium.PdfDocument(path) as pdf:
+            for index in range(min(3, len(pdf))):
+                try:
+                    with closing(pdf[index]) as page, closing(page.get_textpage()) as textpage:
+                        cover_text = "\n".join(textpage.get_text_bounded().splitlines())
+                except pdfium.PdfiumError:
+                    continue
+                match = _COVER_FILING_TITLE.search(cover_text)
+                if match is None:
+                    continue
+                title = " ".join(match[1].upper().split())
+                if title in {"RHP", "RED HERRING PROSPECTUS"}:
+                    return None
+                detected = "DRHP" if title.startswith("DRAFT") or title == "DRHP" else "PROSPECTUS"
+                return ExceptionRecord(
+                    deal_id=doc.deal_id,
+                    revision_id=revision,
+                    category="RECONCILIATION_DIFF",
+                    severity="MEDIUM",
+                    target_key=doc.doc_id,
+                    summary=f"'{doc.file_name}' was uploaded as RHP, but its cover says {title}. Review the filing type.",
+                    candidates=[{
+                        "doc_id": doc.doc_id,
+                        "file_name": doc.file_name,
+                        "page_number": index + 1,
+                        "declared_doc_type": "RHP",
+                        "detected_doc_type": detected,
+                    }],
+                )
+    except (OSError, pdfium.PdfiumError):
+        return None
+    return None
 
 
 def _parse_role(raw_role: str | None) -> UserRole:
@@ -271,7 +398,7 @@ class AddCommentRequest(BaseModel):
 
 
 class _ReviewStore(AuricStore):
-    """Use the existing store operations within one acknowledgement transaction."""
+    """Group existing store operations in a single SQLite transaction."""
 
     def __init__(self, db_path: Path) -> None:
         self._transaction: ContextVar[sqlite3.Connection | None] = ContextVar("review_transaction", default=None)
@@ -287,7 +414,7 @@ class _ReviewStore(AuricStore):
                 yield conn
 
     @contextmanager
-    def acknowledgement_transaction(self) -> Iterator[None]:
+    def write_transaction(self) -> Iterator[None]:
         with super()._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             token = self._transaction.set(conn)
@@ -648,14 +775,16 @@ def create_app(
         elif doc.source_owner == "Unknown" and source_owner and source_owner.strip():
             doc_updates["source_owner"] = source_owner.strip()
         doc = doc.model_copy(update=doc_updates)
-        store.insert_document(doc)
 
+        new_rev = current.deal.active_revision + 1
+        cover_warning = None
         new_fields = []
         new_anchors = list(current.anchor_rows)
         new_peers = list(current.peer_rows)
 
         with PDFIUM_LOCK:
             if doc_type == "RHP" and dest_path.suffix.lower() == ".pdf":
+                cover_warning = _rhp_cover_warning(doc, dest_path, new_rev)
                 nf, peers = parse_rhp(doc, dest_path, crops_dir, llm_provider=llm_provider)
                 new_fields.extend(nf)
                 if peers:
@@ -676,13 +805,28 @@ def create_app(
             elif doc_type == "PUBLIC_SNAPSHOT":
                 new_fields.extend(parse_public_snapshot(doc, dest_path))
 
-        new_rev = current.deal.active_revision + 1
         all_docs = list(current.documents) + [doc]
         stamped_new_fields = [f.model_copy(update={"revision_id": new_rev}) for f in new_fields]
         all_fields = list(current.fields) + stamped_new_fields
         updated_deal = current.deal.model_copy(update={"active_revision": new_rev})
 
-        active_map, gate_exc = reconcile_fields(deal_id, new_rev, all_fields, all_docs)
+        mandatory_keys = _add_required_upload_fields(updated_deal, all_fields, all_docs)
+        reconciled, gate_exc = reconcile_fields(
+            deal_id, new_rev, [f for f in all_fields if f.is_active], all_docs,
+            mandatory_keys=mandatory_keys,
+        )
+        active_map = {key: f for key, f in reconciled.items() if f.is_active and f.validation_status != "CONFLICT"}
+        missing_records = {
+            f.field_id: f for f in active_map.values()
+            if f.validation_status in {"MISSING_CRITICAL", "MISSING_NON_CRITICAL"}
+        }
+        for index, field in enumerate(all_fields):
+            if field.field_id in missing_records:
+                all_fields[index] = missing_records[field.field_id]
+            elif field.is_active and field.value is None and not field.citation.doc_id:
+                # Retain the placeholder in the revision history after a source fills the gap.
+                all_fields[index] = field.model_copy(update={"is_active": False})
+
         metrics, calc_exc = compute_metrics(updated_deal, active_map, new_anchors, new_peers)
         compliance_tests, _sim, pol_exc = evaluate_policy(
             updated_deal,
@@ -692,9 +836,13 @@ def create_app(
             policy_config=load_policy_config(),
         )
 
-        # Preserve prior RESOLVED / ACKNOWLEDGED exceptions across uploads
+        # Filing-type warnings are tied to the original upload and are not regenerated.
         new_field_keys = {f.field_key for f in stamped_new_fields}
-        preserved_exc = [e for e in current.exceptions if e.status != "OPEN"]
+        prior_doc_ids = {d.doc_id for d in current.documents}
+        preserved_exc = [
+            e for e in current.exceptions
+            if e.status != "OPEN" or (e.category == "RECONCILIATION_DIFF" and e.target_key in prior_doc_ids)
+        ]
         resolved_untouched = {
             (e.category, e.target_key)
             for e in current.exceptions
@@ -706,10 +854,12 @@ def create_app(
             if (e.category, e.target_key) not in resolved_untouched
         ]
         all_exc = preserved_exc + fresh_exc
+        if cover_warning is not None:
+            all_exc.append(cover_warning)
 
         sections = draft_ic_sections(
             updated_deal,
-            all_fields,
+            list(active_map.values()),
             metrics,
             compliance_tests,
             all_exc,
@@ -738,7 +888,12 @@ def create_app(
         for sec in sections:
             prev_s = prev_sec_map.get(sec.section_key)
             if prev_s is not None and prev_s.reviewer_status == "APPROVED":
-                if sec.section_key in affected_sections:
+                if (
+                    sec.section_key in affected_sections
+                    or set(sec.verified_facts) != set(prev_s.verified_facts)
+                    or sec.narrative != prev_s.narrative
+                    or sec.prose_numeric_verified != prev_s.prose_numeric_verified
+                ):
                     reconciled_sections.append(
                         sec.model_copy(
                             update={
@@ -771,9 +926,12 @@ def create_app(
             anchor_rows=new_anchors,
             peer_rows=new_peers,
         )
-        store.save_revision(new_bundle)
-        store.append_audit(
-            AuditEvent(
+        with store.write_transaction():
+            if store.get_revision(deal_id, new_rev) is not None:
+                raise HTTPException(status_code=409, detail="The deal changed during upload. Retry the upload.")
+            store.insert_document(doc)
+            store.save_revision(new_bundle)
+            store.append_audit(AuditEvent(
                 deal_id=deal_id,
                 version=new_rev,
                 actor=role,
@@ -785,8 +943,7 @@ def create_app(
                 page_or_section=f"{doc.page_count} pp",
                 after_value=f"extracted {len(new_fields)} fields -> v{new_rev}",
                 reason=f"Uploaded {doc_type} ({confidentiality})",
-            )
-        )
+            ))
         return mask_ic_note_bundle_for_role(store.get_revision(deal_id, new_rev) or new_bundle, role)
 
     @app.post("/api/deals/{deal_id}/override", response_model=OverrideResponseModel)
@@ -1097,7 +1254,7 @@ def create_app(
         if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", reason):
             raise HTTPException(status_code=422, detail="Use plain text for the rationale and remove control characters.")
 
-        with store.acknowledgement_transaction():
+        with store.write_transaction():
             current = store.get_revision(deal_id)
             if current is None:
                 raise HTTPException(status_code=404, detail=f"Deal '{deal_id}' not found.")

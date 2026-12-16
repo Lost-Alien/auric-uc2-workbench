@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  AlertTriangle,
   Edit3,
   Eye,
   Lock,
   Search,
 } from "lucide-react";
+import { EvidenceQualityBadge, evidenceQualityDescription } from "@/components/EvidenceRail";
 import {
   formatExactFieldValue,
   UNIT_LABELS,
@@ -169,8 +169,8 @@ export default function ExtractedFactsTab({
               <th scope="col" className="px-3 py-2.5 font-bold border-b border-[#E3DACB]">
                 Source Citation
               </th>
-              <th scope="col" className="px-3 py-2.5 font-bold text-center border-b border-[#E3DACB]">
-                Conf.
+              <th scope="col" title={evidenceQualityDescription} className="px-3 py-2.5 font-bold text-center border-b border-[#E3DACB]">
+                Evidence Quality
               </th>
               <th scope="col" className="px-3 py-2.5 font-bold border-b border-[#E3DACB]">
                 Status
@@ -191,7 +191,6 @@ export default function ExtractedFactsTab({
               filtered.map((field) => {
                 const badge = validationBadgeStyle(field.validation_status);
                 const isSelected = selectedFieldId === field.field_id;
-                const lowConf = field.confidence < 0.75;
                 const isMissing = field.value === null || field.value === "";
 
                 return (
@@ -221,15 +220,12 @@ export default function ExtractedFactsTab({
                         <span className="font-mono text-[10.5px] text-stone-500">
                           {field.field_key}
                         </span>
-                        <span className="rounded bg-indigo-50 text-[#3A3EA3] px-1 py-0.2 text-[9px] font-bold">
-                          [EXTRACTED]
-                        </span>
+                        {!isMissing && (
+                          <span className="rounded bg-indigo-50 text-[#3A3EA3] px-1 py-0.2 text-[9px] font-bold">
+                            {field.validation_status === "OVERRIDDEN" ? "[HUMAN REVIEW]" : "[EXTRACTED]"}
+                          </span>
+                        )}
                       </div>
-                      {field.caveat && (
-                        <div className="text-[10.5px] text-[#B45309] mt-1 line-clamp-1" title={field.caveat}>
-                          {field.caveat}
-                        </div>
-                      )}
                     </th>
 
                     <td className="px-3 py-2.5 text-right align-top">
@@ -272,10 +268,12 @@ export default function ExtractedFactsTab({
                         className="inline-flex items-center gap-1 rounded bg-[#FAF7F2] hover:bg-[#ECE4D7] border border-[#DFD6C7] px-2 py-1 text-[11px] text-[#180B29] max-w-[200px] cursor-pointer"
                       >
                         <Eye className="w-3 h-3 text-[#3B185F] shrink-0" aria-hidden="true" />
-                        <span className="font-mono font-bold text-[#3B185F] shrink-0">
-                          T{field.source_tier}
-                        </span>
-                        <span className="truncate">{field.citation.file_name}</span>
+                        {field.citation.doc_id && (
+                          <span className="font-mono font-bold text-[#3B185F] shrink-0">
+                            T{field.source_tier}
+                          </span>
+                        )}
+                        <span className="truncate">{field.citation.file_name || "No source cited"}</span>
                         {field.citation.page_number !== null && (
                           <span className="font-mono text-[10px] text-stone-600 shrink-0">
                             p.{field.citation.page_number}
@@ -284,17 +282,17 @@ export default function ExtractedFactsTab({
                       </button>
                     </td>
 
-                    <td className="px-3 py-2.5 text-center align-top whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
-                          lowConf
-                            ? "bg-amber-100 text-[#B45309] border border-amber-400"
-                            : "bg-stone-100 text-stone-700 border border-stone-200"
-                        }`}
-                      >
-                        {lowConf && <AlertTriangle className="w-3 h-3" aria-hidden="true" />}
-                        {Math.round(field.confidence * 100)}%
-                      </span>
+                    <td className="px-3 py-2.5 text-center align-top" title={evidenceQualityDescription}>
+                      {field.validation_status === "OVERRIDDEN" ? (
+                        <span className="text-[10.5px] font-medium text-stone-600">Reviewer override</span>
+                      ) : (
+                        <EvidenceQualityBadge score={field.confidence} />
+                      )}
+                      {field.caveat && (
+                        <div className="mx-auto mt-1 max-w-[10rem] truncate text-[10.5px] text-stone-600" title={field.caveat}>
+                          {field.caveat}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-3 py-2.5 align-top whitespace-nowrap">

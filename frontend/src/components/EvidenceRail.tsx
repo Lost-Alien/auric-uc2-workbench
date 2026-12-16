@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   BookOpenCheck,
@@ -26,6 +26,29 @@ interface EvidenceRailProps {
   selection: EvidenceSelection | null;
   onOpenLightbox: (url: string, title: string, caption: string) => void;
   onSelectRelatedCitation: (citation: SourceCitation, title: string) => void;
+}
+
+export const evidenceQualityDescription =
+  "Deterministic evidence score based on available signals and parser defaults. It does not estimate the probability that a value is correct.";
+
+export function EvidenceQualityBadge({ score }: { score: number }) {
+  const reviewRequired = score <= 0.49;
+  const needsReview = score < 0.75;
+  const classes = reviewRequired
+    ? "bg-rose-50 text-[#9E1F3A] border-rose-300"
+    : needsReview
+      ? "bg-amber-100 text-[#92400E] border-amber-400"
+      : "bg-stone-100 text-stone-700 border-stone-200";
+
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${classes}`}>
+      {needsReview && <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />}
+      <span className="font-mono tabular-nums">
+        {(score * 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}/100
+      </span>
+      {reviewRequired ? "Review Required" : needsReview ? "Review" : null}
+    </span>
+  );
 }
 
 export default function EvidenceRail({
@@ -62,12 +85,10 @@ export default function EvidenceRail({
             <BookOpenCheck className="w-6 h-6 text-[#3B185F]" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-semibold text-[#180B29]">
-            100% Page-Level Traceability
+            Page-Level Evidence Inspector
           </h3>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed max-w-[260px]">
-            Click any extracted fact, deterministic metric input, conflict candidate,
-            document, or IC note citation to view its exact 300-DPI page crop, OCR engine,
-            confidence score, and verbatim excerpt.
+            Select a fact, metric input, or citation to see its source details and any available excerpt or page crop.
           </p>
         </div>
       </aside>
@@ -81,19 +102,15 @@ export default function EvidenceRail({
   const valStyle = selection.validationStatus
     ? validationBadgeStyle(selection.validationStatus)
     : null;
-  const confidencePct =
-    selection.confidence !== undefined ? Math.round(selection.confidence * 100) : null;
-  const isLowConf = selection.confidence !== undefined && selection.confidence < 0.75;
+  const isOverride = selection.validationStatus === "OVERRIDDEN";
+  const hasPage = citation.page_number != null && citation.page_number > 0;
   const showGmpBanner =
     hasGmpNotice(selection.title) ||
     hasGmpNotice(selection.caveat) ||
     hasGmpNotice(citation.excerpt) ||
     hasGmpNotice(citation.section);
 
-  const pageLabel =
-    citation.page_number !== null && citation.page_number !== undefined
-      ? `p. ${citation.page_number}`
-      : "Doc-level";
+  const pageLabel = hasPage ? `p. ${citation.page_number}` : "No page cited";
 
   return (
     <aside
@@ -149,7 +166,7 @@ export default function EvidenceRail({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {selection.sourceTier && (
+            {selection.sourceTier && citation.doc_id && (
               <span className="rounded bg-[#3B185F] text-white text-[10px] font-semibold px-1.5 py-0.5">
                 {TIER_LABELS[selection.sourceTier]}
               </span>
@@ -176,18 +193,7 @@ export default function EvidenceRail({
             <div>
               <dt className="text-stone-500 text-[10px] uppercase">OCR / Parser</dt>
               <dd className="font-mono text-[11px] text-[#1D1528]">
-                {citation.ocr_engine || "pdfplumber"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-stone-500 text-[10px] uppercase">Confidence</dt>
-              <dd
-                className={`font-mono font-semibold tabular-nums ${
-                  isLowConf ? "text-[#C2410C]" : "text-[#0D6E4F]"
-                }`}
-              >
-                {confidencePct !== null ? `${confidencePct}%` : "N/A"}
-                {isLowConf ? " (Review)" : ""}
+                {citation.ocr_engine || "Unavailable"}
               </dd>
             </div>
             <div>
@@ -199,6 +205,31 @@ export default function EvidenceRail({
             </div>
           </dl>
         </div>
+
+        {(selection.confidence !== undefined || selection.caveat) && (
+          <div className="rounded-lg border border-[#E3DACB] bg-white p-2.5 space-y-1.5 text-[11px]">
+            {selection.confidence !== undefined && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <h3 className="font-semibold text-[#180B29]">Evidence Quality</h3>
+                  {isOverride ? (
+                    <span className="font-medium text-stone-600">Reviewer override</span>
+                  ) : (
+                    <EvidenceQualityBadge score={selection.confidence} />
+                  )}
+                </div>
+                <p className="text-stone-600">
+                  {isOverride
+                    ? "The reviewer supplied this value. Any linked original citation shows the source evidence before the override."
+                    : evidenceQualityDescription}
+                </p>
+              </>
+            )}
+            {selection.caveat && (
+              <p className="whitespace-pre-line text-[#3B185F]">{selection.caveat}</p>
+            )}
+          </div>
+        )}
 
         {/* Stale Warning */}
         {selection.isStale && (
@@ -232,22 +263,12 @@ export default function EvidenceRail({
           </div>
         )}
 
-        {/* General Field Caveat */}
-        {selection.caveat && (
-          <div className="rounded-lg bg-[#F3EFFA] border border-[#3B185F]/25 p-2.5 text-[11px] text-[#3B185F]">
-            <span className="font-bold uppercase text-[10px] block mb-0.5">
-              Governance Note / Caveat
-            </span>
-            {selection.caveat}
-          </div>
-        )}
-
         {/* 300-DPI Rendered Page Crop Viewer */}
         <div className="rounded-lg border border-[#E3DACB] overflow-hidden bg-[#FAF7F2]">
           <div className="px-2.5 py-1.5 bg-[#180B29] text-white flex items-center justify-between text-[11px]">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <Eye className="w-3.5 h-3.5 text-[#E5621B]" aria-hidden="true" />
-              300-DPI Evidence Crop
+              Evidence Crop
             </span>
             {cropUrl && !imgError && (
               <button
@@ -277,7 +298,7 @@ export default function EvidenceRail({
                   citation.section || selection.title
                 )
               }
-              aria-label={`Open zoomed 300-DPI page crop for ${citation.file_name} ${pageLabel}`}
+              aria-label={`Open evidence crop for ${citation.file_name} ${pageLabel}`}
               className="group relative block w-full bg-white p-2 cursor-zoom-in"
             >
               <img
@@ -295,12 +316,12 @@ export default function EvidenceRail({
               <FileWarning className="w-4 h-4 text-[#3B185F] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <div className="font-semibold text-[#1D1528]">
-                  Structured Text-Only Citation
+                  {hasPage ? "Page cited, crop unavailable" : "Page and crop unavailable"}
                 </div>
                 <p className="text-[11px] text-stone-600 mt-0.5 leading-relaxed">
-                  {cropUrl
-                    ? "Page crop image unavailable on backend crop store; showing verbatim source excerpt below."
-                    : "Extracted from structured deck, JSON snapshot, or manual override record (no raster PDF crop)."}
+                  {imgError
+                    ? "The linked image could not be loaded."
+                    : "A page crop is unavailable for this citation."}
                 </p>
               </div>
             </div>

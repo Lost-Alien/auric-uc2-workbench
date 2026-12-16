@@ -598,7 +598,28 @@ def draft_ic_sections(
     provider: LLMProvider = llm_provider or OfflineMockProvider()
     fallback_provider = OfflineMockProvider()
 
-    active_fields = [f for f in fields if f.is_active]
+    conflict_keys = {e.target_key for e in exceptions if e.category == "CONFLICTING_VALUE" and e.status == "OPEN"}
+    conflict_keys.update(f.field_key for f in fields if f.is_active and f.validation_status == "CONFLICT")
+    active_fields = [
+        f for f in fields
+        if f.is_active
+        and f.field_key not in conflict_keys
+        and f.value is not None
+        and f.value.strip()
+        and f.validation_status not in {
+            "CONFLICT", "MISSING_CRITICAL", "MISSING_NON_CRITICAL", "NOT_APPLICABLE",
+        }
+    ]
+    # Older callers can supply calculations made from candidates before the conflict was excluded.
+    blocked_keys = set(conflict_keys)
+    while blocked_keys:
+        dependent_keys = {m.metric_key for m in metrics if blocked_keys.intersection(m.upstream_keys)}
+        if dependent_keys <= blocked_keys:
+            break
+        blocked_keys.update(dependent_keys)
+    metrics = [m for m in metrics if m.metric_key not in blocked_keys]
+    compliance_tests = [t for t in compliance_tests if blocked_keys.isdisjoint(t.upstream_keys)]
+
     doc_conf: dict[str, ConfidentialityTier] = {
         d.doc_id: d.confidentiality for d in (documents or [])
     }
