@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from calendar import monthrange
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -38,6 +40,7 @@ from app.contracts.schemas import (
     SourceTier,
     utc_now,
 )
+from app.ingestion.confidence import measure_text_match, score_evidence
 from app.ingestion.ocr_cropper import compute_sha256, ocr_pdf_pages, render_page_crop
 from app.ingestion.toc_router import build_rhp_chapter_index
 from app.llm.provider import LLMProvider
@@ -112,53 +115,44 @@ _RATING_GRADES = (
 
 def fmt_decimal(value: Decimal) -> str:
     """Serialize Decimal as clean fixed-point string without scientific notation or noise zeros."""
-    normalized = value.normalize()
-    if normalized == 0:
+    if value == 0:
         return "0"
-    text = format(normalized, "f")
+    text = format(value, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
     return text
 
 
-def parse_indian_number(text: str | None, *, dash_is_zero: bool = False) -> Decimal | None:
-    """Parse Indian/Western formatted numbers, accounting negatives ``(177.37)``, and currency symbols.
+_CURRENCY = r"(?:₹|Rs\.?|Re\.?|INR|(?:Indian\s+)?Rupees?)"
+_GROUPED_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3}|\d+)(?:\.\d+)?"
+_TABLE_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+_CELL = re.compile(
+    rf"(?:{_CURRENCY}\s*)?(?:\(\s*{_TABLE_NUMBER}%?\s*\)|[+−–-]?{_TABLE_NUMBER}%?)"
+    r"(?:[*^#]+|\[\d+\]|\(\d{1,2}\))?|\[(?:●|•|\*)\][*^#]*|N\.?/?A\.?|Not\s+applicable|Nil|[-–—]",
+    re.I,
+)
 
-    Returns ``None`` for NA/blank/placeholder tokens (never fabricates zero unless ``dash_is_zero``
-    is explicitly set for balance-sheet ``-`` entries).
-    """
+
+def parse_indian_number(text: str | None, *, dash_is_zero: bool = False) -> Decimal | None:
+    """Parse signed Western or Indian-grouped Decimal tokens."""
     if text is None:
         return None
-    s = str(text).strip()
-    if not s or "[●]" in s or "[•]" in s or "[*]" in s or "●" in s:
-        return None
-    low = re.sub(r"[\*\^#@]+", "", s).strip().lower()
-    if low in {"-", "–", "—", "nil"}:
-        return Decimal("0") if dash_is_zero else None
-    if low in _NA_TOKENS:
-        return None
-
-    # Strip trailing/leading footnote markers, currency symbols, %, /-
-    cleaned = re.sub(r"^(?:₹|Rs\.?|Re\.?|INR|\?)\s*", "", s, flags=re.I)
-    cleaned = re.sub(r"(?:/-|%|\*+|#+|\^+|\(\d+\))+$", "", cleaned).strip()
-
-    negative = False
+    cleaned = re.sub(r"(?:[*^#@]+|\[\d+\]|(?<=[\d)%])\(\d+\))+$", "", str(text).strip()).strip()
+    if cleaned.lower() in {"-", "–", "—", "nil"}:
+        return Decimal(0) if dash_is_zero else None
+    cleaned = re.sub(r"(?:/-|%)$", "", cleaned).strip()
+    cleaned = re.sub(rf"^{_CURRENCY}\s*", "", cleaned, flags=re.I)
+    negative = cleaned.startswith(("(", "−", "–", "-"))
     if cleaned.startswith("(") and cleaned.endswith(")"):
-        negative = True
         cleaned = cleaned[1:-1].strip()
-    elif cleaned.startswith(("−", "–", "-")):
-        negative = True
+    elif cleaned.startswith(("+", "−", "–", "-")):
         cleaned = cleaned[1:].strip()
-
-    cleaned = re.sub(r"^(?:₹|Rs\.?|INR)\s*", "", cleaned, flags=re.I)
-    cleaned = cleaned.replace(",", "").replace(" ", "").rstrip("%*#^")
-    if not cleaned or not re.fullmatch(r"\d+(?:\.\d+)?", cleaned):
+    cleaned = re.sub(rf"^{_CURRENCY}\s*", "", cleaned, flags=re.I).rstrip("%")
+    cleaned = re.sub(r"(?<=\d)\(\d+\)$", "", cleaned)
+    if not re.fullmatch(_GROUPED_NUMBER, cleaned):
         return None
-    try:
-        num = Decimal(cleaned)
-    except InvalidOperation:
-        return None
-    return -num if negative else num
+    value = Decimal(cleaned.replace(",", ""))
+    return value.copy_negate() if negative else value
 
 
 def normalize_to_crores(value: Decimal, source_unit: str) -> Decimal:
@@ -175,49 +169,43 @@ def normalize_to_crores(value: Decimal, source_unit: str) -> Decimal:
     raise ValueError(f"Unsupported monetary unit for Crore normalization: {source_unit}")
 
 
+_MONTH = r"(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")"
+_MONTH_FIRST = rf"{_MONTH}\s+\d{{1,2}}(?:st|nd|rd|th)?[,]?\s+\d{{4}}"
+_DAY_FIRST = rf"\d{{1,2}}(?:st|nd|rd|th)?[\s/-]+{_MONTH}[\s,/–-]+\d{{4}}"
+_DATE_TOKEN = rf"(?:{_MONTH_FIRST}|{_DAY_FIRST}|\d{{1,2}}[./-]\d{{1,2}}[./-]\d{{4}}|\d{{4}}-\d{{2}}-\d{{2}})"
+
+
 def parse_date_iso(text: str | None) -> str | None:
-    """Parse common Indian financial date formats into ISO YYYY-MM-DD."""
+    """Parse a full, calendar-valid date with day precision."""
     if not text:
         return None
-    s = re.sub(r"\s+", " ", text).strip()
+    match = re.search(rf"\b{_DATE_TOKEN}\b", re.sub(r"\s+", " ", text), re.I)
+    if not match:
+        return None
+    parts = re.findall(r"\d+|[A-Za-z]+", match[0].lower())
+    numbers = [int(p) for p in parts if p.isdigit()]
+    month = next((_MONTHS[p] for p in parts if p in _MONTHS), None)
+    if month:
+        day, year = numbers
+    elif len(parts[0]) == 4:
+        year, month, day = numbers
+    else:
+        day, month, year = numbers
+    try:
+        return datetime(year, month, day).date().isoformat()
+    except ValueError:
+        return None
 
-    # 15-Oct-2026 or 15 Oct 2026
-    m = re.search(r"\b(\d{1,2})[\s\-/]([A-Za-z]{3,9})[\s\-/,]+(\d{4})\b", s)
-    if m:
-        mon = _MONTHS.get(m.group(2).lower())
-        if mon:
-            return f"{int(m.group(3)):04d}-{mon:02d}-{int(m.group(1)):02d}"
 
-    # October 14, 2026 or September 30, 2026
-    m = re.search(r"\b([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b", s)
-    if m:
-        mon = _MONTHS.get(m.group(1).lower())
-        if mon:
-            return f"{int(m.group(3)):04d}-{mon:02d}-{int(m.group(2)):02d}"
-
-    # DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
-    m = re.search(r"\b(\d{1,2})[./\-](\d{1,2})[./\-](\d{4})\b", s)
-    if m:
-        day, mon, yr = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        if 1 <= mon <= 12 and 1 <= day <= 31:
-            return f"{yr:04d}-{mon:02d}-{day:02d}"
-
-    # YYYY-MM-DD
-    m = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", s)
-    if m:
-        return m.group(0)
-
-    # Month YYYY (e.g. Sep 2026 -> end of month heuristic for exposure slides)
-    m = re.search(r"\b([A-Za-z]{3,9})['’]?\s*(\d{4})\b", s)
-    if m:
-        mon = _MONTHS.get(m.group(1).lower())
-        if mon:
-            yr = int(m.group(2))
-            if mon == 12:
-                last_day = 31
-            else:
-                last_day = (datetime(yr, mon + 1, 1) - timedelta(days=1)).day
-            return f"{yr:04d}-{mon:02d}-{last_day:02d}"
+def _exposure_as_of(text: str) -> str | None:
+    date = parse_date_iso(text)
+    if date or re.search(rf"\b{_DATE_TOKEN}\b", " ".join(text.split()), re.I):
+        return date
+    match = re.search(rf"\b({_MONTH})['’]?\s*(\d{{4}})\b", text, re.I)
+    if match:
+        month, year = _MONTHS[match[1].lower()], int(match[2])
+        if year:
+            return datetime(year, month, monthrange(year, month)[1]).date().isoformat()
     return None
 
 
@@ -238,28 +226,31 @@ def _pdf_page_text(doc: pdfium.PdfDocument, page_number: int) -> str:
         page.close()
 
 
-def _detect_unit_from_header(text: str) -> str:
-    """Detect tabular financial unit scale from table header text."""
-    low = text.lower()
-    if re.search(r"(?:₹|rs\.?|inr)\s*(?:in\s*)?millions?|\(\s*in\s*₹?\s*millions?\s*\)", low):
-        return "INR_MILLION"
-    if re.search(r"(?:₹|rs\.?|inr)\s*(?:in\s*)?lakhs?|\(\s*in\s*₹?\s*lakhs?\s*\)", low):
-        return "INR_LAKH"
-    if re.search(r"(?:₹|rs\.?|inr)\s*(?:in\s*)?crores?|\(\s*in\s*₹?\s*crores?\s*\)", low):
-        return "INR_CR"
-    if "million" in low:
-        return "INR_MILLION"
-    if "lakh" in low:
-        return "INR_LAKH"
-    return "INR_CR"
+_MONEY_SCALE = r"(?:millions?|mn|lakhs?|lacs?|crores?|cr)\b"
+_UNIT_EXPRESSION = rf"(?:{_CURRENCY}\s*(?:in\s+)?{_MONEY_SCALE}|in\s+(?:{_CURRENCY}\s*)?{_MONEY_SCALE})"
+
+
+def _detect_unit_from_header(text: str) -> str | None:
+    """Resolve only a stated scale, including a standalone rupee unit."""
+    scale_names = {"m": "INR_MILLION", "l": "INR_LAKH", "c": "INR_CR"}
+    scales = {
+        scale_names[re.search(_MONEY_SCALE, match[0], re.I)[0][0].lower()]
+        for match in re.finditer(_UNIT_EXPRESSION, text, re.I)
+    }
+    if scales:
+        return next(iter(scales)) if len(scales) == 1 else None
+    if re.search(rf"(?:\(\s*(?:in\s+)?{_CURRENCY}\s*(?:[,)]|$)|^\s*(?:in\s+)?{_CURRENCY}\s*$)", text, re.I | re.M):
+        return "INR"
+    return None
 
 
 def _find_line_bbox_pdfplumber(
     plumber_pdf: pdfplumber.PDF,
     page_number: int,
     needle: str,
+    value_token: str | None = None,
 ) -> list[float] | None:
-    """Locate normalized [x0, y0, x1, y1] for a line matching needle on a digital PDF page."""
+    """Locate a line or a unique selected cell on the cited digital page."""
     try:
         page = plumber_pdf.pages[page_number - 1]
         pw, ph = float(page.width), float(page.height)
@@ -291,6 +282,22 @@ def _find_line_bbox_pdfplumber(
                 best_line = grp
             if score == len(tokens):
                 break
+
+        if value_token and best_line and best_score >= 2:
+            # Keep the label and selected token together where possible. If a
+            # repeated token or wrapped layout prevents localization, use the full page.
+            row_top = best_line[0]["top"]
+            nearby = [group for group in lines if row_top <= group[0]["top"] <= row_top + 36]
+            cells = [
+                word for group in nearby for word in group
+                if measure_text_match(word["text"], word["text"], value_token)[1]
+            ]
+            if len(cells) != 1:
+                return None
+            cell = cells[0]
+            cell_x = float(cell["x1"])
+            label = [word for word in best_line if float(word["x0"]) < cell_x]
+            best_line = [*label, cell]
 
         if best_line and best_score >= max(1, min(2, len(tokens))):
             x0 = min(float(w["x0"]) for w in best_line) / pw
@@ -325,12 +332,44 @@ def _make_field(
     bbox: list[float] | None = None,
     crop_image_path: str | None = None,
     ocr_engine: str = "pypdfium2",
-    confidence: float = 0.98,
+    method: str = "regex_scoped",
+    page_text: str | None = None,
+    evidence_token: str | None = None,
+    binding: str = "0.65",
+    unit_certainty: str = "1",
+    corroboration: str = "0.50",
+    numeric_sanity: str | None = None,
+    ocr_score: float = 0.0,
     validation_status: Any = "EXTRACTED",
     is_mandatory: bool = True,
     criticality: Any = "CRITICAL",
     caveat: str | None = None,
 ) -> ExtractedFieldRecord:
+    token = evidence_token if evidence_token is not None else raw_value
+    match, exact = measure_text_match(excerpt, page_text or "", token)
+    if numeric_sanity is None:
+        if value is None:
+            numeric_sanity = "0"
+        elif unit == "DATE":
+            numeric_sanity = "1" if parse_date_iso(value) == value else "0"
+        elif unit in {"TEXT", "RATING"}:
+            numeric_sanity = "0.50" if value.endswith("...") else "1"
+        else:
+            numeric_sanity = "1" if parse_indian_number(value) is not None else "0"
+    score, reason = score_evidence(
+        method, match, binding, unit_certainty, numeric_sanity, corroboration,
+        exact_token=exact, monetary=unit in {"INR", "INR_CR", "INR_MILLION", "INR_LAKH"}, ocr_score=ocr_score,
+    )
+    # The frozen contract requires a numeric confidence even on null records.
+    if value is None:
+        score = 0.0
+        reason = "No evidence score | value pending or missing"
+    if (score <= 0.49 or method == "ocr_line") and validation_status == "EXTRACTED":
+        validation_status = "NEEDS_REVIEW"
+    if caveat is None:
+        caveat = reason
+    elif not caveat.startswith(GMP_NON_RELIANCE_CAVEAT):
+        caveat = f"{caveat} | {reason}"
     return ExtractedFieldRecord(
         deal_id=doc.deal_id,
         field_key=field_key,
@@ -353,7 +392,7 @@ def _make_field(
             ocr_engine=ocr_engine,
             retrieved_at=doc.retrieved_at,
         ),
-        confidence=round(max(0.0, min(1.0, float(confidence))), 4),
+        confidence=score,
         validation_status=validation_status,
         is_mandatory=is_mandatory,
         criticality=criticality,
@@ -406,16 +445,21 @@ def ingest_document(
                 text_lens.append(len(txt.strip()))
             if text_lens and (sum(text_lens) / len(text_lens)) < 100.0:
                 is_scanned = True
-            if version_or_date == "UNKNOWN" and first_text:
-                m = re.search(
-                    r"(?:Dated|Date[:\s]+)\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}[\s\-/][A-Za-z]+[\s\-/]\d{4})",
-                    first_text,
-                    re.I,
-                )
-                if m:
-                    version_or_date = parse_date_iso(m.group(1)) or "UNKNOWN"
-                else:
-                    version_or_date = parse_date_iso(first_text[:600]) or "UNKNOWN"
+            filing_date = None
+            if doc_type == "RHP":
+                for pno in range(1, sample_n + 1):
+                    cover = first_text if pno == 1 else _pdf_page_text(pdf, pno)
+                    title = re.search(r"(?im)^\s*(?:DRAFT\s+)?(?:RED\s+HERRING\s+)?PROSPECTUS\b", cover)
+                    if title:
+                        nearby = re.sub(r"\s+", " ", cover[max(0, title.start() - 80):title.end() + 150])
+                        label = re.search(rf"\bDated\s*:?\s*({_DATE_TOKEN})\b", nearby, re.I)
+                        filing_date = parse_date_iso(label[1]) if label else None
+                    if filing_date:
+                        break
+            if filing_date:
+                version_or_date = filing_date
+            elif version_or_date == "UNKNOWN" and doc_type != "RHP":
+                version_or_date = parse_date_iso(first_text[:600]) or "UNKNOWN"
         finally:
             pdf.close()
     elif suffix == ".pptx":
@@ -480,103 +524,662 @@ def ingest_document(
 # ---------------------------------------------------------------------------
 
 
+_PERIOD_DAY = re.compile(
+    rf"\b(?:(?P<month>{_MONTH})\s+(?P<day>\d{{1,2}})|(?P<day_first>\d{{1,2}})\s+(?P<month_last>{_MONTH}))\b[,]?",
+    re.I,
+)
+_YEAR = re.compile(r"(?:19|20)\d{2}")
+_DURATION = re.compile(r"\b(three|six|nine|3|6|9)[-\s]+months?\b|\bquarter\b", re.I)
+_DURATION_MONTHS = {"three": 3, "six": 6, "nine": 9, "3": 3, "6": 6, "9": 9}
+_ROW_PREFIX = re.compile(r"^\s*(?:(?:\([a-z0-9]+\)|(?:[ivxlcdm]+|\d+)[.)]|[-•➢])\s*)+", re.I)
+_NOTE_REF = r"(?:\d{1,3}(?:\.\d{1,2})?[a-z]?|\d{1,3}\([a-z]+\))"
+_ROW_ANNOTATION = re.compile(
+    rf"^(?:\s*(?:[*^#]+|\[\d+\]|\[\s*(?:in\s+)?{_CURRENCY}\s*\]"
+    rf"|\((?:{_UNIT_EXPRESSION}|(?:in\s+)?{_CURRENCY}|%|[A-Z]|[A-Z]\s*=[^)]*|face value[^)]*)\)))+",
+    re.I,
+)
+_ROW_WRAP = re.compile(
+    r"^(?:(?:the\s+)?(?:period|year)(?:\s*/\s*(?:period|year))?|"
+    r"attributable\s+to\s+(?:the\s+)?owners\s+of\s+the\s+holding(?:\s+company)?|"
+    r"company(?=\s+\[in\b)|"
+    r"(?:in\s+)?(?:₹\s*(?:in\s*)?)?(?:million|mn|lakh|lac|crore|cr)s?\b)\s*",
+    re.I,
+)
+
+
+def _period_column(month: int, day: int, year: int) -> tuple[str, int] | None:
+    periods = {(3, 31): ("FY", 12), (6, 30): ("Q1FY", 3), (9, 30): ("H1FY", 6), (12, 31): ("9MFY", 9)}
+    if (month, day) not in periods:
+        return None
+    prefix, months = periods[month, day]
+    suffix = (year + (months < 12)) % 100
+    return f"{prefix}{suffix:02d}", months
+
+
 def _parse_financial_columns(header_text: str) -> list[tuple[str, int]]:
-    """Parse financial statement column order into list of (period_label, period_months).
-
-    Handles arbitrary column orderings across Indian RHPs (stub + 3 FYs, 3 FYs only,
-    ascending or descending fiscal years, 3M / 6M / 9M interim stubs).
-    """
-    compact = re.sub(r"\s+", " ", header_text)
-    columns: list[tuple[str, int]] = []
-
-    # Locate stub date phrases (June 30, YYYY -> Q1FY{yy+1}, Sep 30 -> H1, Dec 31 -> 9M).
-    stub_matches: list[tuple[int, str, int]] = []
-    for m in re.finditer(
-        r"(?:ended|as\s+at|period\s+ended)\s+(June\s+30|September\s+30|December\s+31),?\s*(\d{4})",
-        compact,
-        re.I,
-    ):
-        mon_phrase = m.group(1).lower()
-        yr = int(m.group(2))
-        next_yy = (yr + 1) % 100
-        if "june" in mon_phrase:
-            label, months = f"Q1FY{next_yy:02d}", 3
-        elif "september" in mon_phrase:
-            label, months = f"H1FY{next_yy:02d}", 6
+    """Keep the physical header order and retain repeated entity periods."""
+    compact = " ".join(header_text.split())
+    dates = list(_PERIOD_DAY.finditer(compact))
+    columns = []
+    shared = []
+    previous_month = None
+    previous_end = 0
+    duration = None
+    for i, date in enumerate(dates):
+        month = _MONTHS[(date["month"] or date["month_last"]).lower()]
+        day = int(date["day"] or date["day_first"])
+        cue = compact[previous_end:date.start()]
+        stated = _DURATION.search(cue)
+        if stated:
+            duration = _DURATION_MONTHS.get((stated[1] or "three").lower())
+        elif month != previous_month:
+            duration = None
+        nominal = _period_column(month, day, 2000)
+        if nominal is None or (duration and duration != nominal[1]):
+            return []
+        previous_month, previous_end = month, date.end()
+        end = dates[i + 1].start() if i + 1 < len(dates) else len(compact)
+        tail = re.sub(r"\(\s*(?:Consolidated|Standalone)\s*\)", " ", compact[date.end():end], flags=re.I)
+        years = re.match(r"\s*((?:(?:19|20)\d{2}[*^#]?(?:[,;]?\s+|[,;]?$))+)", tail)
+        if years:
+            year_list = [int(y) for y in _YEAR.findall(years[1])]
+            if shared:
+                # A shared date line can label two groups followed by a single year row.
+                # There must be one unambiguous reset per known date group.
+                groups: list[list[int]] = [[]]
+                for year in year_list:
+                    if groups[-1] and year >= groups[-1][-1]:
+                        groups.append([])
+                    groups[-1].append(year)
+                if len(groups) != len(shared) + 1:
+                    return []
+                for (group_month, group_day), group in zip([*shared, (month, day)], groups):
+                    columns.extend(_period_column(group_month, group_day, y) for y in group)
+                shared.clear()
+            else:
+                columns.extend(_period_column(month, day, y) for y in year_list)
         else:
-            label, months = f"9MFY{next_yy:02d}", 9
-        stub_matches.append((m.start(), label, months))
+            shared.append((month, day))
+    if shared:
+        return []
+    if not dates:
+        for match in re.finditer(r"\b(?:Fiscal\s*((?:19|20)\d{2})|FY\s*(\d{4}|\d{2}))\b", compact, re.I):
+            columns.append(_period_column(3, 31, int(match[1] or match[2])))
+    return [col for col in columns if col] if all(columns) else []
 
-    # Locate March 31 fiscal year headers (either "March 31, 2026 2025 2024" or repeated "March 31, 2026 ... March 31, 2025").
-    fy_matches: list[tuple[int, str, int]] = []
-    march_block = re.search(
-        r"March\s+31,?\s*((?:20\d{2}\s*){1,4})",
-        compact,
-        re.I,
-    )
-    if march_block:
-        years = re.findall(r"20\d{2}", march_block.group(1))
-        if len(years) >= 2:
-            for idx, yr_s in enumerate(years):
-                fy_matches.append((march_block.start() + idx, f"FY{int(yr_s) % 100:02d}", 12))
-    if not fy_matches:
-        for m in re.finditer(r"March\s+31,?\s*(20\d{2})", compact, re.I):
-            fy_matches.append((m.start(), f"FY{int(m.group(1)) % 100:02d}", 12))
-    if not fy_matches:
-        for m in re.finditer(r"\bFiscal\s*(20\d{2})\b|\bFY\s*(\d{2,4})\b", compact, re.I):
-            raw_yr = m.group(1) or m.group(2)
-            yy = int(raw_yr) % 100
-            fy_matches.append((m.start(), f"FY{yy:02d}", 12))
 
-    merged = sorted(stub_matches + fy_matches, key=lambda item: item[0])
-    seen: set[str] = set()
-    for _, label, months in merged:
-        if label not in seen:
-            seen.add(label)
-            columns.append((label, months))
-    return columns
+def _cell_tokens(tail: str) -> list[str] | None:
+    """Parse whole cells. Keep missing placeholders in their original positions."""
+    cells = []
+    tail = tail.strip()
+    while tail:
+        match = _CELL.match(tail)
+        if not match or (match.end() < len(tail) and not tail[match.end()].isspace()):
+            return None
+        cells.append(match[0])
+        tail = tail[match.end():].lstrip()
+    return cells
+
+
+def _row_tail(text: str) -> str:
+    text = re.sub(r"^\((?:not\s+annualised|in\s+INR)\)\s*", "", text.strip(), flags=re.I)
+    text = _ROW_ANNOTATION.sub("", text)
+    return re.sub(r"^\(\d+\)(?=\s+\((?:" + _UNIT_EXPRESSION + r"|%))\s*", "", text, flags=re.I)
+
+
+def _bind_row(
+    lines: list[str], index: int, label_end: int, expected: int, note_column: bool,
+) -> tuple[list[str], str] | None:
+    label = _ROW_PREFIX.sub("", lines[index])
+    tail = _row_tail(label[label_end:])
+    for end in range(index, min(index + 5, len(lines))):
+        if end > index:
+            continuation = _ROW_WRAP.sub("", lines[end], count=1)
+            if not tail and re.fullmatch(r"\([1-9]\d?\)", continuation) and end + 1 < len(lines):
+                if len(_cell_tokens(lines[end + 1]) or []) == expected:
+                    continue
+            tail = _row_tail(f"{tail} {continuation}")
+        cells = _cell_tokens(tail)
+        # A note column is a known slot, not permission to drop an arbitrary number.
+        if note_column:
+            noted = re.match(rf"^{_NOTE_REF}\s+(.+)$", tail, re.I)
+            if noted:
+                with_note = _cell_tokens(noted[1])
+                if with_note and len(with_note) == expected:
+                    cells = with_note
+                elif cells and end == index and len(cells) == expected:
+                    return None
+            elif re.fullmatch(_NOTE_REF, tail, re.I) and expected > 1:
+                continue
+        if cells and len(cells) == expected:
+            return cells, " ".join(lines[index:end + 1])
+        if cells is None or (cells and len(cells) > expected):
+            return None
+        if end > index and continuation == lines[end] and not cells and continuation:
+            return None
+    return None
 
 
 def _extract_numeric_row_values(
-    text: str, row_regex: re.Pattern[str], expected_cols: int
+    text: str, row_regex: re.Pattern[str], expected_cols: int,
 ) -> tuple[list[str], str] | None:
-    """Locate a row matching ``row_regex`` in multi-line text and extract its trailing numeric/dash tokens."""
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    num_token_re = re.compile(
-        r"\(\d[\d,]*(?:\.\d+)?%?\)|[-\u2212]?\d[\d,]*(?:\.\d+)?%?|(?<!\w)-(?!\w)|NA|N\.A\.", re.I
-    )
-
-    for idx, ln in enumerate(lines):
-        if not row_regex.search(ln):
-            continue
-        # Remove the label prefix so numbers embedded in labels like "face value of ₹ 2 each" are ignored.
-        m = row_regex.search(ln)
-        tail = ln[m.end() :] if m else ln
-        # Strip parenthetical notes like "(face value of ₹ 2 each) (in ₹)" or "(5)" from KPI labels.
-        tail = re.sub(r"\((?:face\s+value[^)]*|in\s*₹[^)]*|\d+)\)", " ", tail, flags=re.I)
-        tail = re.sub(r"₹\s*million|₹\s*crore|₹\s*lakh", " ", tail, flags=re.I)
-        toks = num_token_re.findall(tail)
-        excerpt = ln
-        # Some labels wrap onto the next line with numbers on line idx+1.
-        if len(toks) < expected_cols and idx + 1 < len(lines):
-            next_ln = lines[idx + 1]
-            if re.fullmatch(r"(?:period|year)(?:/period|/year)?", next_ln, re.I) and idx + 2 < len(lines):
-                next_ln += " " + lines[idx + 2]
-                excerpt = f"{ln} {next_ln}"
-            next_toks = num_token_re.findall(next_ln)
-            if len(next_toks) >= expected_cols and not re.search(
-                r"[A-Za-z]", re.sub(r"^(?:period|year)(?:/period|/year)?\s+", "", next_ln, flags=re.I)
-            ):
-                toks = next_toks
-                excerpt = f"{ln} {next_ln}"
-            elif len(toks) + len(next_toks) >= expected_cols and not re.search(
-                r"[A-Za-z]", re.sub(r"^(?:period|year)(?:/period|/year)?\s+", "", next_ln, flags=re.I)
-            ):
-                toks = toks + next_toks
-                excerpt = f"{ln} {next_ln}"
-        if len(toks) >= expected_cols:
-            return toks[-expected_cols:], excerpt
+    """Find an exact-cardinality row, with explicit handling of labelled note columns."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    note_column = any(re.match(r"^Particulars\s+Notes?\b", line, re.I) for line in lines)
+    for idx, line in enumerate(lines):
+        match = row_regex.search(_ROW_PREFIX.sub("", line))
+        if match:
+            bound = _bind_row(lines, idx, match.end(), expected_cols, note_column)
+            if bound:
+                return bound
     return None
+
+
+_FINANCIAL_ROWS = {
+    "revenue": r"(?:Total\s+)?Revenue\s+from\s+Operations\b",
+    "total_income": r"Total\s+Income\b",
+    "pat": r"(?:Restated\s+)?Profit(?:\s*/\s*\(?loss\)?)?(?:\s+after\s+tax)?"
+           r"\s+for\b(?:\s+the\b)?(?:\s+(?:year|period)(?:\s*/\s*(?:year|period))?)?",
+    "pat_label": r"(?:Restated\s+)?Profit\s+after\s+tax\b",
+    "net_worth": r"Net\s+Worth\b",
+    "total_equity": r"Total\s+Equity(?!\s+and\s+Liabilities)\b",
+    "total_debt": r"Total\s+(?:Borrowings|Debt)\b",
+    "long_borrowings": r"(?:Non[-\s]+Current|Long[-\s]+Term)\s+Borrowings\b",
+    "short_borrowings": r"(?:Current|Short[-\s]+Term)\s+Borrowings\b",
+    "debt_securities": r"Debt\s+Securities\b",
+    "other_borrowings": r"Borrowings\s+\(other\s+than\s+debt\s+securities\)",
+    "cash_equivalents": r"Cash\s+and\s+Cash\s+Equivalents\b",
+    "closing_cash": r"Cash\s+and\s+Cash\s+Equivalents\s+at\s+(?:the\s+)?end\s+of"
+                    r"(?:\s+the)?(?:\s+(?:year|period)(?:\s*/\s*(?:year|period))?)?\b",
+    "diluted_eps": r"Diluted(?:\s+(?:earnings|profit\s*/\s*\(?loss\)?)(?:\s+per\s+(?:equity\s+)?share)?|\s+EPS)?\b",
+    "ebitda": r"EBITDA\b",
+    "ronw": r"Return\s+on\s+(?:Average\s+)?Net\s+Worth\b",
+    "nav_per_share": r"Net\s+Asset\s+Value\s+per\s+(?:Equity\s+)?Share\b",
+    "contingent_legal_claim": r"Legal\s+claims?\s+contingenc(?:y|ies)\b",
+    "contingent_indirect_tax": r"Indirect\s+tax\s+contingenc(?:y|ies)\b",
+    "contingent_liabilities": r"Total(?:\s+Contingent\s+Liabilities)?\b",
+}
+_FINANCIAL_ROWS = {key: re.compile(r"^" + pattern, re.I) for key, pattern in _FINANCIAL_ROWS.items()}
+_STATEMENT = re.compile(
+    r"\b(?P<pl>profits?\s+(?:and|&)\s+loss)|"
+    r"\b(?P<bs>assets\s+and\s+liabilities|balance\s+sheet)|"
+    r"\b(?P<cf>cash\s+flows?)",
+    re.I,
+)
+_HEADER = re.compile(r"^(?:Particulars|Key\s+Performance\s+Indicators)\b", re.I)
+_HEADER_LINE = re.compile(
+    rf"^(?:(?:on\s+)?{_MONTH}\b|\d{{1,2}}\s+{_MONTH}\b|as\s+(?:at|of)\b|for\s+the\b|"
+    r"ended\b|period\s+ended\b|months?(?:\s+period)?(?:\s+ended)?$|financial\s+year\b|"
+    r"year\s+ended\b|(?:standalone|consolidated)\b|\((?:standalone|consolidated)\)|"
+    r"(?:fiscal|FY)\s*\d|(?:19|20)\d{2}\b|\d{1,2},\s*\d{4}|(?:notes?|units?|annexure\s+[ivxlcdm]+)\b)",
+    re.I,
+)
+_NOTE_HEADING = re.compile(r"^(?:Notes?\s*[:.]|Notes?\s+to\s+(?:the\s+)?(?:restated|summary))", re.I)
+_DEBT_GROUP = re.compile(r"^(Non\s*[-–]?\s*current|Current)\s+liabilities\s*$", re.I)
+_BASIS = re.compile(r"\b(standalone|consolidated)\b", re.I)
+_PEER = re.compile(r"\b(?:listed\s+(?:industry\s+)?peers?|peer\s+(?:group|comparison|companies))\b", re.I)
+
+
+@dataclass
+class _FinancialTable:
+    header: str
+    rows: list[str]
+    columns: list[tuple[str, int]]
+    issuer_columns: list[int]
+    unit: str | None
+    unit_inherited: bool
+    note_column: bool
+    kind: str
+    basis: str
+    scope: tuple[int, int] = (0, 0)
+
+
+@dataclass
+class _FinancialFact:
+    value: Decimal
+    token: str
+    excerpt: str
+    page: int
+    section: str
+    unit: str
+    basis: str
+    priority: int = 0
+    inherited: bool = False
+    caveat: str | None = None
+    binding: str = "0.85"
+    method: str = "labelled_row"
+    scope: tuple[int, int] = (0, 0)
+
+
+def _issuer_columns(columns: list[tuple[str, int]], header: str, title: str) -> list[int]:
+    periods = {period for period, _ in columns}
+    entity_row = next((line for line in header.splitlines() if re.search(r"\bOur Company\b", line, re.I)), "")
+    comparable = bool(_PEER.search(title) or re.search(r"\b(?:peer|Limited|Ltd\.?)\b", entity_row, re.I))
+    if len(periods) == len(columns) and not comparable:
+        return list(range(len(columns)))
+    # A peer grid is usable only if an explicit entity row and complete equal
+    # period blocks establish the position of the issuer among the peers.
+    entity_starts = list(re.finditer(r"\bOur Company\b|(?:\bLimited\b|\bLtd\.?)", entity_row, re.I))
+    issuer = [i for i, entity in enumerate(entity_starts) if entity[0].lower() == "our company"]
+    size = len(periods)
+    if size == 0 or len(issuer) != 1 or len(entity_starts) < 2 or len(entity_starts) * size != len(columns):
+        return []
+    if any(columns[i:i + size] != columns[:size] for i in range(0, len(columns), size)):
+        return []
+    return list(range(issuer[0] * size, (issuer[0] + 1) * size))
+
+
+def _financial_tables(text: str, family: str, previous: _FinancialTable | None, page: int = 0) -> list[_FinancialTable]:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return []
+    starts = [i for i, line in enumerate(lines) if _HEADER.match(line)]
+    if not starts:
+        starts = [next((i for i, line in enumerate(lines[:22]) if _HEADER_LINE.match(line)), 0)]
+    tables = []
+    for pos, start in enumerate(starts):
+        end = starts[pos + 1] if pos + 1 < len(starts) else len(lines)
+        prefix = lines[starts[pos - 1] if pos else 0:start]
+        title = " ".join(prefix[-4:])
+        block = lines[start:end]
+        header_end = int(bool(block and _HEADER.match(block[0])))
+        for line in block[header_end:header_end + 32]:
+            if not (
+                _HEADER_LINE.match(line) or re.match(rf"^\(?(?:All amounts are\s+)?{_UNIT_EXPRESSION}", line, re.I)
+                or re.search(r"\bOur Company\b.*\b(?:Limited|Ltd\.?)\b", line, re.I)
+            ):
+                # Month/day-first dates can wrap with only the day and month on separate lines.
+                if not (re.fullmatch(r"\d{1,2},?", line) and header_end > 0
+                        and _HEADER_LINE.match(block[header_end - 1])):
+                    break
+            header_end += 1
+        header = "\n".join(block[:header_end])
+        # An explicit grid of repeated full dates takes precedence over the
+        # prose date range that sometimes introduces the entity groups.
+        header_rows = header.splitlines()
+        peer_grid = next((line for line in reversed(header_rows) if len(list(_PERIOD_DAY.finditer(line))) >= 2
+                          and len(set(_parse_financial_columns(line))) < len(_parse_financial_columns(line))), None)
+        cols = _parse_financial_columns(peer_grid or header)
+        kind_match = next((_STATEMENT.search(line) for line in reversed(prefix[-12:])
+                           if re.search(r"^(?:summary|restated|consolidated|standalone|statement|annexure|balance sheet|cash flow)", line, re.I)
+                           and _STATEMENT.search(line)), None)
+        kind = kind_match.lastgroup if kind_match else ""
+        basis_match = _BASIS.search(title)
+        basis = basis_match[1].lower() if basis_match else ""
+        if family == "contingent":
+            kind = "contingent"
+        if not kind and re.search(r"\b(?:other financial information|key performance indicators|reconciliation of EBITDA)\b", title, re.I):
+            kind = "kpi"
+        rows = block[header_end:]
+        head_rows = "\n".join(rows[:18])
+        if not kind and re.search(r"(?im)^(?:\(?[a-z]\)?[.)]?\s+)?(?:Total\s+)?Revenue\s+from\s+Operations\b", head_rows):
+            kind = "pl" if family == "statements" else "kpi"
+        if not kind and re.search(r"(?im)^(?:assets|financial assets|equity and liabilities)\s*$", head_rows):
+            kind = "bs"
+        if not kind and re.search(r"(?im)^Cash and cash equivalents at the (?:end|beginning)\b", head_rows):
+            kind = "cf"
+        if not kind and family == "valuation":
+            kind = "kpi"
+        unit_header = "\n".join([*prefix[-5:], header])
+        explicit = _detect_unit_from_header(unit_header)
+        conflicting_unit = explicit is None and bool(re.search(_UNIT_EXPRESSION, unit_header, re.I))
+        continuation = (
+            previous is not None and previous.kind in {"pl", "bs", "cf"} and not conflicting_unit
+            and (not kind or previous.kind == kind) and (not basis or basis == previous.basis)
+            and (not explicit or not previous.unit or explicit == previous.unit)
+            and (cols == previous.columns or (
+                not cols and not header.strip()
+                and re.search(r"\b(?:continued|diluted|current liabilities)\b", "\n".join(lines[:14]), re.I)
+            ))
+            and not re.search(r"(?im)^(?:Annexure|Notes? to|(?:Restated )?(?:(?:Consolidated|Standalone) )?(?:Balance Sheet|Statements? of))\b", "\n".join(prefix[-8:]))
+        )
+        if continuation and previous:
+            cols = cols or previous.columns
+            kind, basis = previous.kind, previous.basis
+        if not cols:
+            continue
+        selected = _issuer_columns(cols, header, title)
+        inherited = bool(continuation and previous and not explicit and previous.unit)
+        scope = previous.scope if continuation and previous else (page, pos)
+        tables.append(_FinancialTable(
+            header, rows, cols, selected, explicit or (previous.unit if inherited and previous else None),
+            inherited, bool(re.search(r"(?im)^(?:Particulars[ \t]+Notes?\b|Note(?:s|\s+No\.?)?\s*$)", header)), kind, basis, scope,
+        ))
+    return tables
+
+
+_MONEY_METRICS = {
+    "revenue", "total_income", "pat", "pat_label", "net_worth", "total_equity",
+    "total_debt", "long_borrowings", "short_borrowings", "debt_securities", "other_borrowings",
+    "cash_equivalents", "closing_cash", "ebitda", "contingent_liabilities",
+    "contingent_legal_claim", "contingent_indirect_tax",
+}
+_PER_SHARE_METRICS = {"diluted_eps", "nav_per_share"}
+_STATEMENT_METRICS = {
+    "bs": ("net_worth", "total_equity", "total_debt", "long_borrowings", "short_borrowings",
+           "debt_securities", "other_borrowings", "cash_equivalents"),
+    "pl": ("revenue", "total_income", "pat", "pat_label", "diluted_eps"),
+    "cf": ("closing_cash",),
+    "kpi": ("net_worth", "ebitda", "ronw", "nav_per_share", "diluted_eps"),
+    "contingent": ("contingent_liabilities", "contingent_legal_claim", "contingent_indirect_tax"),
+}
+
+
+def _statement_observations(table: _FinancialTable, page: int, section: str, debt_group: str):
+    if not table.issuer_columns:
+        return
+    metrics = _STATEMENT_METRICS.get(table.kind, ())
+    if not metrics:
+        return
+    contingent_comparison = table.kind == "contingent" and len(table.columns) == 1 and bool(re.match(
+        r"(?is)^Net Worth as of\b.*?As a % of Net Worth\b", "\n".join(table.rows[:4])
+    ))
+    for i, line in enumerate(table.rows):
+        if _NOTE_HEADING.match(line):
+            break
+        label = _ROW_PREFIX.sub("", line)
+        group = _DEBT_GROUP.fullmatch(label)
+        if table.kind == "bs" and group:
+            debt_group = "long_borrowings" if group[1].lower().startswith("non") else "short_borrowings"
+        for metric in metrics:
+            match = _FINANCIAL_ROWS[metric].match(label)
+            if not match and metric == debt_group:
+                match = re.match(r"^Borrowings\b(?!\s*\(other\s+than)", label, re.I)
+            if not match:
+                continue
+            row = _bind_row(table.rows, i, match.end(), len(table.columns), table.note_column)
+            # A KPI footnote before a row's explicit percent or currency unit
+            # is metadata. For a bare parenthesized integer require a matching note.
+            if not row and table.kind == "kpi" and not table.note_column:
+                marker = re.match(r"^\s*\(([1-9]\d?)\)\s+", label[match.end():])
+                if marker and any(re.match(rf"^\({marker[1]}\)\s+{re.escape(match[0])}\b", note, re.I)
+                                  for note in table.rows[i + 1:]):
+                    row = _bind_row(table.rows, i, match.end() + marker.end(), len(table.columns), False)
+            if not row and contingent_comparison:
+                cells = _cell_tokens(label[match.end():])
+                if cells and len(cells) in {2, 3} and "%" in cells[-1] and "%" not in cells[0]:
+                    row = (cells[:1], line)
+            if not row:
+                continue
+            tokens, excerpt = row
+            unit = _detect_unit_from_header(excerpt) or table.unit if metric in _MONEY_METRICS else None
+            if metric in _MONEY_METRICS and unit is None:
+                continue
+            row_unit = _detect_unit_from_header(excerpt) if metric in _MONEY_METRICS else None
+            for col in table.issuer_columns:
+                token = tokens[col]
+                value = parse_indian_number(token, dash_is_zero=metric in {
+                    "long_borrowings", "short_borrowings", "debt_securities", "other_borrowings",
+                })
+                if value is None or (unit and "%" in token):
+                    continue
+                period, months = table.columns[col]
+                priority = 1 if metric == "pat" and re.search(r"\bafter\s+tax\b", excerpt, re.I) else 0
+                caveat = "Return on average net worth as defined by the issuer" if metric == "ronw" and "average" in label.lower() else None
+                yield (metric, period, months), _FinancialFact(
+                    normalize_to_crores(value, unit) if unit else value,
+                    token, excerpt, page, section,
+                    "INR_CR" if unit else "INR" if metric in _PER_SHARE_METRICS else "PCT",
+                    table.basis, priority, bool(table.unit_inherited and not row_unit),
+                    caveat=caveat,
+                    binding="1" if len(table.issuer_columns) < len(table.columns) else "0.85", scope=table.scope,
+                )
+
+
+def _valuation_observations(text: str, page: int):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    metric = ""
+    weighted_years: set[str] = set()
+    average_definition = False
+    pro_forma = False
+    for i, line in enumerate(lines):
+        if re.match(r"^[A-Z]\.\s+", line):
+            pro_forma = bool(re.search(r"\bpro\s+forma\b", " ".join(lines[i:i + 2]), re.I))
+        if re.search(r"\bBasic\s+EPS\b.*\bDiluted\s+EPS\b", line, re.I):
+            metric = "diluted_eps"
+        elif re.search(r"^(?:[A-Z]\.\s*)?Return\s+on\s+(?:Average\s+)?Net\s+Worth\b", line, re.I):
+            metric = "ronw"
+            average_definition = "average" in line.lower()
+            weighted_years.clear()
+        elif re.search(r"^(?:[A-Z]\.\s*)?Net\s+Asset\s+Value\b.*\b(?:Per\s+Share|NAV)\b", line, re.I):
+            metric = "nav_per_share"
+        elif _NOTE_HEADING.match(line) or re.match(r"^[A-Z]\.\s+", line):
+            metric = ""
+        if not metric or pro_forma:
+            continue
+        date = re.match(rf"(?:(?:As\s+(?:at|of)|(?:For the )?(?:three|six|nine)[-\s]+months?(?:\s+period)?\s+ended)\s+)?({_DATE_TOKEN})[*^#]?", line, re.I)
+        if date:
+            cols = _parse_financial_columns(date[1])
+            tokens = _cell_tokens(line[date.end():])
+            if not cols or not tokens:
+                continue
+            period, months = cols[0]
+            if metric == "diluted_eps":
+                token = tokens[1] if len(tokens) in {2, 3} else None
+            else:
+                token = tokens[0] if len(tokens) in ({1, 2} if metric == "ronw" else {1}) else None
+            if metric == "ronw" and months == 12:
+                weighted_years.add(period)
+        elif metric == "ronw" and re.match(r"^Weighted\s+Average\b", line, re.I):
+            value_line = i + 1
+            if value_line < len(lines) and re.match(r"^(?:three\s+)?Financial\s+Years\b", lines[value_line], re.I):
+                line += " " + lines[value_line]
+                value_line += 1
+            full = re.match(r"^Weighted\s+Average(?:\s+for\s+the\s+above\s+three\s+Financial\s+Years)?[*#^]*\s*(.*)$", line, re.I)
+            if not full or (len(weighted_years) != 3 and "three" not in full[0].lower()):
+                continue
+            tokens = _cell_tokens(full[1] or (lines[value_line] if value_line < len(lines) else ""))
+            token = tokens[0] if tokens and len(tokens) == 1 else None
+            period, months = "3YR_WEIGHTED", 36
+            if not full[1] and token:
+                line += " " + token
+        else:
+            continue
+        value = parse_indian_number(token)
+        if value is not None:
+            key = "weighted_avg_ronw_3yr" if period == "3YR_WEIGHTED" else metric
+            yield (key, period, months), _FinancialFact(
+                value, token, line, page, "Basis for Offer Price",
+                "INR" if metric in _PER_SHARE_METRICS else "PCT", "",
+                caveat="Return on average net worth as defined by the issuer" if metric == "ronw" and average_definition else None,
+            )
+
+
+def _collect_rhp_financials(index: dict[str, dict[str, Any]], total_pages: int, page_text):
+    observations: dict[tuple[str, str, int], list[_FinancialFact]] = {}
+    covered = set()
+    stub_columns: dict[str, set[tuple[str, int]]] = {"revenue": set(), "pat": set(), "ebitda": set()}
+    for key, family, section in (
+        ("summary_financials", "statements", "Summary Financial Information"),
+        ("restated_financials", "statements", "Restated Financial Statements"),
+        ("profit_and_loss", "statements", "Statement of Profit and Loss"),
+        ("basis_for_offer_price", "valuation", "Basis for Offer Price"),
+        ("contingent_liabilities", "contingent", "Summary of Contingent Liabilities"),
+    ):
+        route = index.get(key)
+        if not route:
+            continue
+        previous = None
+        debt_group = ""
+        for page in range(route["physical_start"], route["physical_end"] + 1):
+            if page in covered and family != "contingent":
+                continue
+            covered.add(page)
+            text = page_text(page)
+            tables = _financial_tables(text, family, previous, page)
+            if family == "valuation":
+                for fact_key, fact in _valuation_observations(text, page):
+                    observations.setdefault(fact_key, []).append(fact)
+            for table in tables:
+                eligible = ("revenue", "pat") if table.kind == "pl" else ("ebitda",) if table.kind == "kpi" else ()
+                for metric in eligible:
+                    if any(_FINANCIAL_ROWS[metric].match(_ROW_PREFIX.sub("", line)) for line in table.rows):
+                        stub_columns[metric].update(table.columns[col] for col in table.issuer_columns)
+                carried = debt_group if previous and previous.scope == table.scope and table.kind == "bs" else ""
+                for fact_key, fact in _statement_observations(table, page, section, carried):
+                    observations.setdefault(fact_key, []).append(fact)
+                groups = [_DEBT_GROUP.fullmatch(_ROW_PREFIX.sub("", line)) for line in table.rows]
+                groups = [g for g in groups if g]
+                if groups:
+                    debt_group = "long_borrowings" if groups[-1][1].lower().startswith("non") else "short_borrowings"
+                elif not carried:
+                    debt_group = ""
+            previous = tables[-1] if tables else None
+
+    # Schedule VI financial ratios can sit immediately after the financial
+    # chapter or in a dedicated reconciliation after MD&A.
+    standalone_heading = re.compile(r"(?im)^\s*(?:Other Financial Information|Reconciliation of EBITDA)\s*$")
+    for page in range(1, total_pages + 1):
+        if page in covered:
+            continue
+        text = page_text(page)
+        if not standalone_heading.search(text):
+            continue
+        for table in _financial_tables(text, "valuation", None, page):
+            for key, fact in _statement_observations(table, page, "Other Financial Information", ""):
+                observations.setdefault(key, []).append(fact)
+    return observations, stub_columns
+
+
+def _rhp_financial_fields(observations, stub_columns):
+    periods = {(period, months) for _, period, months in observations}
+    aliases = {
+        "net_worth": ("total_equity",),
+        "cash_equivalents": ("closing_cash",),
+        "revenue": ("total_income",),
+        "pat": ("pat_label",),
+    }
+    for metric, alternatives in aliases.items():
+        for period, months in periods:
+            key = (metric, period, months)
+            if key in observations:
+                continue
+            for alternate in alternatives:
+                candidates = observations.get((alternate, period, months), [])
+                if not candidates:
+                    continue
+                if alternate == "total_equity":
+                    for fact in candidates:
+                        fact.caveat = "Derived from Balance Sheet Total Equity; verify against disclosed Net Worth definition"
+                        fact.binding = "0.65"
+                if alternate == "total_income":
+                    for fact in candidates:
+                        fact.caveat = "Total Income proxy; operating revenue was unavailable. Review the measure before use."
+                        fact.binding = "0.40"
+                if alternate == "closing_cash":
+                    for fact in candidates:
+                        fact.caveat = "Cash flow closing balance; the definition may include bank overdrafts"
+                observations[key] = candidates
+                break
+
+    for period, months in periods:
+        debt_key = ("total_debt", period, months)
+        if debt_key in observations:
+            continue
+        for left, right in (("long_borrowings", "short_borrowings"), ("debt_securities", "other_borrowings")):
+            for first in observations.get((left, period, months), []):
+                for second in observations.get((right, period, months), []):
+                    if first.scope != second.scope or abs(first.page - second.page) > 1:
+                        continue
+                    same_page = first.page == second.page
+                    caveat = "[CALCULATED] Sum of the two disclosed borrowings components. See the component records for both source rows."
+                    if not same_page:
+                        caveat += f" Physical pages {first.page} and {second.page}."
+                    observations.setdefault(debt_key, []).append(_FinancialFact(
+                        first.value + second.value, first.token,
+                        first.excerpt,
+                        first.page, first.section, first.unit, first.basis,
+                        inherited=first.inherited or second.inherited, caveat=caveat,
+                        binding="0.85" if same_page else "0.65",
+                    ))
+
+    hidden = {"total_income", "pat_label", "total_equity", "closing_cash"}
+    titles = {
+        "revenue": "Revenue from Operations", "pat": "Profit After Tax",
+        "net_worth": "Net Worth", "total_debt": "Total Borrowings", "cash_equivalents": "Cash and Cash Equivalents",
+        "diluted_eps": "Diluted EPS", "ebitda": "EBITDA", "ronw": "Return on Net Worth",
+        "nav_per_share": "Net Asset Value per Share", "contingent_liabilities": "Contingent Liabilities",
+        "weighted_avg_ronw_3yr": "Weighted Average RoNW (3 Years)",
+    }
+    latest_stubs = {}
+    for metric, columns in stub_columns.items():
+        periods_for_metric = columns | {(period, months) for key, period, months in observations if key == metric}
+        latest_stubs[metric] = max(
+            ((period, months) for period, months in periods_for_metric if months in {3, 6, 9}),
+            key=lambda column: (int(column[0][-2:]), column[1]), default=None,
+        )
+    for (metric, period, months), facts in sorted(observations.items()):
+        if metric in hidden:
+            continue
+        # Prefer consolidated for legacy keys that cannot distinguish accounting basis.
+        # Unknown basis stays eligible for conflict review.
+        basis = "consolidated" if any(f.basis == "consolidated" for f in facts) else "standalone"
+        facts = [f for f in facts if f.basis in {basis, ""}]
+        priority = max((f.priority for f in facts), default=0)
+        facts = [f for f in facts if f.priority == priority]
+        if not facts:
+            continue
+        by_value = {f.value: f for f in reversed(facts)}
+        conflict = len(by_value) > 1
+        stub = metric in {"revenue", "pat", "ebitda"} and latest_stubs.get(metric) == (period, months)
+        key = metric if metric == "weighted_avg_ronw_3yr" else f"{metric}_{'stub' if stub else period.lower()}"
+        category = "risk" if metric.startswith("contingent_") else (
+            "valuation" if metric in {"nav_per_share", "ronw", "weighted_avg_ronw_3yr"} else "financial"
+        )
+        for fact in by_value.values():
+            # Statement summary and detail may corroborate. Repeats on one page may not.
+            sections = {f.section for f in facts if f.value == fact.value}
+            corroboration = "0" if conflict else "0.75" if len(sections) > 1 else "0.50"
+            name = titles.get(metric, metric.replace("_", " ").title())
+            yield key, name, category, fact, period, months, corroboration
+
+
+def _parse_peer_rows_without_basis(text: str, page: int) -> list[PeerCompanyRow]:
+    marker = re.search(r"(?im)^\s*Listed\s+(?:Industry\s+)?Peers\s*$", text)
+    if not marker:
+        return []
+    header = " ".join(text[:marker.start()].split())
+    issuer = re.search(r"\bOur Company\b(?=\s+[\d(])", header, re.I)
+    if not issuer:
+        return []
+    labels = list(re.finditer(
+        r"(?P<income>\bTotal\s+Income\b|\bRevenue\s+from\s+Operations\b)|(?P<face_value>\bFace\s+Value\b)|"
+        r"(?P<price>\bClosing\s+Price\b)|(?P<mcap>\bMarket\s+Capital(?:i[sz]ation|isation)\b)|"
+        r"(?P<pe_ratio>\bP/E\b)|(?P<pb>\bP/B\b)|(?P<basic>\bEPS\s*\(Basic\))|"
+        r"(?P<eps_diluted>\bEPS\s*\(Diluted\))|(?P<ronw_pct>\bRoNW\b)|(?P<nav_per_share>\bNAV\s+per\b)",
+        header[:issuer.start()], re.I,
+    ))
+    columns = [label.lastgroup for label in labels]
+    if len(columns) != len(set(columns)) or not {"face_value", "eps_diluted", "pe_ratio"}.issubset(columns):
+        return []
+    if len(_cell_tokens(header[issuer.end():]) or []) != len(columns):
+        return []
+    peers = []
+    company: list[str] = []
+    for line in text[marker.end():].splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if _NOTE_HEADING.match(line):
+            break
+        for start in re.finditer(r"(?<!\S)(?=[\d(])", line):
+            tokens = _cell_tokens(line[start.start():])
+            if len(tokens or []) == len(columns):
+                name = " ".join([*company, line[:start.start()].strip()]).strip()
+                if name and tokens:
+                    values = {}
+                    for key, token in zip(columns, tokens):
+                        if key in {"face_value", "eps_diluted", "pe_ratio", "ronw_pct", "nav_per_share"}:
+                            number = parse_indian_number(token)
+                            values[key] = fmt_decimal(number) if number is not None else None
+                    peers.append(PeerCompanyRow(company_name=name, page_number=page, **values))
+                company.clear()
+                break
+        else:
+            if re.search(r"\d", line) and _cell_tokens(line):
+                return []
+            company.append(line)
+    return peers
 
 
 def _parse_peer_table_from_basis(
@@ -689,7 +1292,7 @@ def _parse_peer_table_from_basis(
             assigned: dict[str, str] = {}
             for w in data_words:
                 tok = w["text"].strip()
-                if not re.match(r"^(?:\(?\d[\d,]*(?:\.\d+)?\)?|NA|N\.A\.|-)$", tok, re.I):
+                if not _CELL.fullmatch(tok):
                     continue
                 wcx = (float(w["x0"]) + float(w["x1"])) / 2.0
                 nearest_key = min(value_col_keys, key=lambda k: abs(col_centers[k] - wcx))
@@ -787,6 +1390,75 @@ def _extract_brlm_and_registrar(cover_text: str) -> tuple[str | None, str | None
     return (", ".join(brlms) if brlms else None), registrar
 
 
+def _complete_sentences(text: str, limit: int) -> str:
+    compact = " ".join(text.split())
+    endings = r"(?<!\b[A-Z])(?<!\bRs)(?<!\bMr)(?<!\bMs)(?<!\bDr)[.!?](?=\s+[A-Z]|\s*$)"
+    matches = list(re.finditer(endings, compact))
+    return compact[:matches[min(limit, len(matches)) - 1].end()] if matches else ""
+
+
+def _fresh_objects(pages: range, page_text) -> list[tuple[int, str]]:
+    heading = re.compile(
+        r"^\s*(?:Requirement\s+of\s+Funds\s+and\s+)?Utili[sz]ation\s+of\s+(?:the\s+)?Net\s+Proceeds\b"
+        r"|Net\s+Proceeds.{0,120}(?:utili[sz]ed|used)\s+in\s+(?:the\s+)?(?:following|manner)",
+        re.I,
+    )
+    objective = re.compile(
+        r"^(?:repay(?:ment|ing)|prepay(?:ment|ing)|investment\b|investing\b|augment(?:ing|ation)|"
+        r"fund(?:ing)?\b|financing\b|capital expenditure\b|working capital\b|"
+        r"brand awareness\b|marketing\b|research and development\b|"
+        r"general corporate purposes\b|acquisition\b|purchase\b|setting up\b|expansion\b)",
+        re.I,
+    )
+    stop = re.compile(
+        r"^(?:Details\s+of\s+the\s+Objects|Offer\s+related\s+expenses|The fund requirements|"
+        r"Proposed schedule|In addition|\(?referred to|Total\b|Net Proceeds\s+(?:\[|[0-9]))",
+        re.I,
+    )
+    active = False
+    items = []
+    seen = set()
+    for page in pages:
+        lines = [line.strip() for line in page_text(page).splitlines() if line.strip()]
+        starts: list[int] = []
+        table = False
+        for i, line in enumerate(lines):
+            joined = " ".join(lines[max(0, i - 1):i + 1])
+            if heading.search(line) or (i > 0 and not heading.search(lines[i - 1]) and heading.search(joined)):
+                active = True
+                if re.match(r"^(?:Requirement.+?)?Utili[sz]ation\b", line, re.I):
+                    starts.clear()
+            elif active and re.match(r"^Particulars\s+Amount\b", line, re.I):
+                table = True
+                header = i
+                starts.clear()
+            elif active and stop.match(line):
+                active = False
+                if starts and table:
+                    break
+            elif active and objective.match(_ROW_PREFIX.sub("", line)):
+                starts.append(i)
+        if not starts:
+            continue
+        start = starts[0]
+        end = starts[-1] + 1
+        while end < min(starts[-1] + 4, len(lines)):
+            if (
+                re.search(r"[.;]$|\b(?:and)$|[\d]\.\d{2}$|\[●\](?:\(\d+\))*$", lines[end - 1])
+                or stop.match(lines[end]) or re.match(r"^(?:\(\d+\)|Notes?:)", lines[end], re.I)
+            ):
+                break
+            end += 1
+        excerpt = " ".join(lines[start:end])
+        if table and start > header and len(starts) > 1:
+            return [(page, " ".join(lines[header:end]))]
+        description = re.sub(r"\[●\]|\s+", " ", _ROW_PREFIX.sub("", excerpt)).strip()
+        if description not in seen:
+            items.append((page, excerpt))
+            seen.add(description)
+    return items
+
+
 def parse_rhp(
     doc: DocumentRecord,
     pdf_path: Path | str,
@@ -806,10 +1478,16 @@ def parse_rhp(
     pdf = pdfium.PdfDocument(str(path))
     plumber = pdfplumber.open(str(path))
     try:
-        total_pages = len(pdf)
+        total_pages = min(len(pdf), doc.page_count or len(pdf))
+        page_cache: dict[int, str] = {}
 
-        def cite_crop(pno: int, needle: str) -> tuple[list[float] | None, str | None]:
-            bbox = _find_line_bbox_pdfplumber(plumber, pno, needle)
+        def page_text(page: int) -> str:
+            if page not in page_cache:
+                page_cache[page] = _pdf_page_text(pdf, page)
+            return page_cache[page]
+
+        def cite_crop(pno: int, needle: str, value_token: str | None) -> tuple[list[float] | None, str | None]:
+            bbox = _find_line_bbox_pdfplumber(plumber, pno, needle, value_token)
             cache_key = (pno, str(bbox or "full"))
             if cache_key not in page_crop_cache:
                 page_crop_cache[cache_key] = render_page_crop(path, pno, bbox, crops, scale=1.8)
@@ -831,8 +1509,14 @@ def parse_rhp(
             period_months: int | None = None,
             is_mandatory: bool = True,
             criticality: Any = "CRITICAL",
+            method: str = "anchored_prose",
+            binding: str = "0.85",
+            unit_certainty: str = "1",
+            corroboration: str = "0.50",
+            caveat: str | None = None,
+            evidence_token: str | None = None,
         ) -> None:
-            bbox, crop_path = cite_crop(pno, needle or excerpt[:60])
+            bbox, crop_path = cite_crop(pno, needle or excerpt[:60], raw_value if method == "labelled_row" else None)
             fields.append(
                 _make_field(
                     doc=doc,
@@ -850,7 +1534,13 @@ def parse_rhp(
                     bbox=bbox,
                     crop_image_path=crop_path,
                     ocr_engine="pypdfium2",
-                    confidence=0.98,
+                    page_text=page_text(pno),
+                    method=method,
+                    binding=binding,
+                    unit_certainty=unit_certainty,
+                    corroboration=corroboration,
+                    caveat=caveat,
+                    evidence_token=evidence_token if evidence_token is not None else raw_value,
                     is_mandatory=is_mandatory,
                     criticality=criticality,
                 )
@@ -859,21 +1549,23 @@ def parse_rhp(
             fields[-1].citation.excerpt = re.sub(r"\s+", " ", excerpt).strip()
 
         # ---- A. Cover Pages (physical 1..3) ----
-        cover_end = min(3, total_pages)
-        cover_texts = {pno: _pdf_page_text(pdf, pno) for pno in range(1, cover_end + 1)}
+        cover_end = min(chapter_index.get("cover", {}).get("physical_end", 3), total_pages)
+        cover_texts = {pno: page_text(pno) for pno in range(1, cover_end + 1)}
         p1_text = cover_texts.get(1, "")
-        p3_text = cover_texts.get(3, "") or p1_text
-        primary_cover_pg = 3 if 3 in cover_texts and len(cover_texts[3]) > len(p1_text) else 1
+        primary_cover_pg = max(
+            list(cover_texts)[:3], key=lambda page: (bool(re.search(r"\bINITIAL\s+PUBLIC\s+OFFER", cover_texts[page], re.I)), page)
+        )
+        p3_text = cover_texts[primary_cover_pg]
 
         # Issuer name
         issuer_m = re.search(
-            r"(?:100%\s*Book\s*Built\s*(?:Offer|Issue)|Fixed\s*Price\s*(?:Offer|Issue)|RED\s*HERRING\s*PROSPECTUS)[^\n]*\n\s*([A-Z][A-Z0-9\s&.,\-]+?(?:LIMITED|LTD\.?))\s*\n",
+            r"(?:100%\s*Book\s*Built\s*(?:Offer|Issue)|Fixed\s*Price\s*(?:Offer|Issue)|RED\s*HERRING\s*PROSPECTUS)[^\n]*\n\s*([A-Z][A-Z0-9\s&.,()\'’\-]+?(?:LIMITED|LTD\.?))\s*\n",
             p1_text,
             re.I,
         )
         if not issuer_m:
             issuer_m = re.search(
-                r"OF\s+([A-Z][A-Z0-9\s&.,\-]+?LIMITED)\s*\([“\"]?OUR\s+COMPANY",
+                r"OF\s+([A-Z][A-Z0-9\s&.,()\'’\-]+?LIMITED)\s*\([“\"]?OUR\s+COMPANY",
                 p3_text,
                 re.I,
             )
@@ -887,7 +1579,7 @@ def parse_rhp(
                 norm_issuer,
                 raw_issuer,
                 "TEXT",
-                1,
+                1 if raw_issuer in p1_text else primary_cover_pg,
                 "Cover Page",
                 raw_issuer,
                 needle=raw_issuer,
@@ -913,71 +1605,54 @@ def parse_rhp(
                 needle=cin_m.group(1),
             )
 
-        # Registered Office
-        reg_m = re.search(
-            r"Registered\s+(?:and\s+Corporate\s+)?Office:\s*(.+?)(?=\r?\n\s*(?:Tel|Telephone|Website|E-mail|Corporate\s+Office)\b|$)",
-            p3_text,
-            re.I | re.S,
-        )
-        if reg_m:
-            reg_addr = re.sub(r"\s+", " ", reg_m.group(1)).strip()
-            add_rhp_field(
-                "registered_office",
-                "Registered Office Address",
-                "issuer",
-                reg_addr,
-                reg_m.group(0),
-                "TEXT",
-                primary_cover_pg,
-                "Cover Page",
-                reg_m.group(0),
-                needle="Registered Office",
-                criticality="NON_CRITICAL",
+        # First label-bound office address on a cover page.
+        for pno in dict.fromkeys((primary_cover_pg, *cover_texts)):
+            reg_m = re.search(
+                r"Registered\s+(?:and\s+Corporate\s+)?Office:\s*(.+?)"
+                r"(?=\s+(?:Contact\s+Person|Tel(?:ephone)?\.?|Website|E-?mail|Corporate\s+Office)\s*[:.]"
+                r"|\r?\n\s*(?:Telephone|Website|E-?mail)\b|$)",
+                cover_texts[pno], re.I | re.S,
             )
-
-        # Promoters
-        prom_m = re.search(r"OUR\s+PROMOTERS?:\s*(.+?)(?:\r?\n)", p1_text + "\n" + p3_text, re.I)
-        if prom_m:
-            raw_prom = re.sub(r"\s+", " ", prom_m.group(1)).strip()
-            norm_prom = (
-                re.sub(
-                    r"\b([A-Za-z])([’'])([a-z])",
-                    lambda mm: f"{mm.group(1)}{mm.group(2)}{mm.group(3).upper()}",
-                    raw_prom.title().replace(" And ", " and "),
+            if reg_m:
+                reg_addr = " ".join(reg_m[1].split())
+                add_rhp_field(
+                    "registered_office", "Registered Office Address", "issuer", reg_addr, reg_addr,
+                    "TEXT", pno, "Cover Page", reg_m[0], needle="Registered Office", criticality="NON_CRITICAL",
                 )
-                if raw_prom.isupper()
-                else raw_prom
-            )
-            add_rhp_field(
-                "promoters",
-                "Promoters",
-                "governance",
-                norm_prom,
-                raw_prom,
-                "TEXT",
-                1 if prom_m.group(1) in p1_text else primary_cover_pg,
-                "Cover Page",
-                prom_m.group(0),
-                needle="OUR PROMOTERS",
-            )
+                break
 
-        no_promoter = re.search(
-            r"OUR\s+COMPANY\s+IS\s+A\s+PROFESSIONALLY\s+MANAGED\s+COMPANY\s+AND\s+DOES\s+NOT\s+HAVE\s+AN\s+IDENTIFIABLE\s+PROMOTER",
-            p1_text,
-            re.I,
-        )
-        if no_promoter and not prom_m:
-            add_rhp_field(
-                "promoters",
-                "Promoter disclosure",
-                "governance",
-                "NO_IDENTIFIABLE_PROMOTER",
-                no_promoter.group(0),
-                "TEXT",
-                1,
-                "Cover Page",
-                no_promoter.group(0),
+        promoter_pages = list(cover_texts)
+        promoter_route = chapter_index.get("promoters")
+        if promoter_route:
+            start = promoter_route["physical_start"]
+            promoter_pages.extend(range(start, min(promoter_route["physical_end"], start + 2) + 1))
+        for pno in promoter_pages:
+            text = page_text(pno)
+            none = re.search(
+                r"\b(?:does not have (?:an? (?:identifiable )?|any )promoters?|has no identifiable promoter)\b",
+                text, re.I,
             )
+            named = re.search(
+                r"(?:^|\n)\s*(?:(?:Our\s+Promoters?|(?:The\s+)?Promoters?\s+of\s+our\s+Company)"
+                r"\s*(?::\s*|(?:are|is)\s+))([^\n]+(?:\n[^\n]+)?)",
+                text, re.I,
+            )
+            named_value = named[1].splitlines()[0].strip() if named else ""
+            if named_value.endswith((",", " and", " AND")) and len(named[1].splitlines()) > 1:
+                named_value = " ".join(named[1].split())
+            if re.match(r"(?i)(?:interested|also|entitled|responsible|identified|not)\b", named_value):
+                named = None
+            if none or named:
+                token = none[0] if none else named_value.rstrip(".")
+                value = "NO_IDENTIFIABLE_PROMOTER" if none else (
+                    token.title().replace(" And ", " and ") if token.isupper() else token
+                )
+                add_rhp_field(
+                    "promoters", "Promoter Disclosure", "governance", value, token,
+                    "TEXT", pno, "Cover Page" if pno in cover_texts else "Our Promoters",
+                    (none or named)[0], needle=token,
+                )
+                break
 
         # Incorporation year
         inc_m = re.search(
@@ -996,7 +1671,7 @@ def parse_rhp(
                 "TEXT",
                 primary_cover_pg,
                 "Cover Page",
-                inc_m.group(0)[:240],
+                inc_m.group(0),
                 needle="originally incorporated",
             )
 
@@ -1010,9 +1685,9 @@ def parse_rhp(
                     "Face Value per Equity Share",
                     "issue",
                     fmt_decimal(fv_dec),
-                    fv_m.group(0),
+                    fv_m.group(1),
                     "INR",
-                    1,
+                    1 if " ".join(fv_m.group(0).split()) in " ".join(p1_text.split()) else primary_cover_pg,
                     "Cover Page",
                     fv_m.group(0),
                     needle="face value of",
@@ -1021,17 +1696,17 @@ def parse_rhp(
         # Offer structure, Fresh Issue, OFS, Total Offer Shares, Employee Reservation
         p3_flat = re.sub(r"\s+", " ", p3_text)
         total_m = re.search(
-            r"INITIAL\s+PUBLIC\s+(?:OFFER|ISSUE)\s+OF\s+UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES",
+            r"INITIAL\s+PUBLIC\s+(?:OFFER(?:ING)?|ISSUE)\s+OF\s+(?:UP\s+TO\s+)?([\d,]+)[*^#]*\s+EQUITY\s+SHARES",
             p3_flat,
             re.I,
         )
         fresh_m = re.search(
-            r"FRESH\s+ISSUE\s+OF\s+UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES",
+            r"FRESH\s+ISSUE\s+OF\s+(?:UP\s+TO\s+)?([\d,]+)[*^#]*\s+EQUITY\s+SHARES",
             p3_flat,
             re.I,
         )
         ofs_m = re.search(
-            r"(?:THROUGH\s+AN\s+|COMPRISING\s+AN?\s+)?OFFER\s+FOR\s+SALE\s*(?:\([^)]*\))?\s*OF\s+UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES",
+            r"(?:THROUGH\s+AN\s+|COMPRISING\s+AN?\s+)?OFFER\s+FOR\s+SALE\s*(?:\([^)]*\))?\s*OF\s+(?:UP\s+TO\s+)?([\d,]+)[*^#]*\s+EQUITY\s+SHARES",
             p3_flat,
             re.I,
         )
@@ -1047,7 +1722,7 @@ def parse_rhp(
         ofs_shares_dec = parse_indian_number(ofs_m.group(1)) if ofs_m else None
 
         fresh_amount_m = re.search(
-            r"FRESH\s+ISSUE\s+OF\s+(?:UP\s+TO\s+)?(?:\[\u25cf\]|[\d,]+)\s+EQUITY\s+SHARES(?:(?!OFFER\s+FOR\s+SALE).)*?AGGREGATING\s+UP\s+TO\s*(?:\u20b9|Rs\.?)\s*([\d,.]+)\s*(MILLION|CRORE|LAKH)S?",
+            r"FRESH\s+ISSUE\s+OF\s+(?:UP\s+TO\s+)?(?:\[\u25cf\]|[\d,]+)[*^#]*\s+EQUITY\s+SHARES(?:(?!OFFER\s+FOR\s+SALE).){0,300}?AGGREGATING\s+(?:UP\s+)?TO\s*(?:\u20b9|Rs\.?)\s*([\d,.]+)[*^#]*\s*(MILLION|CRORE|LAKH)S?",
             p3_flat,
             re.I,
         )
@@ -1058,7 +1733,9 @@ def parse_rhp(
                 re.I,
             )
         )
-        if has_fresh and re.search(r"OFFER\s+FOR\s+SALE", p3_flat, re.I):
+        offer_ofs = re.search(r"Offer\s+for\s+Sale(?:\s*\([^)]*\))?\s+of\s+(?:up\s+to\s+)?(?:[\d,]+|\[●\])", p3_flat, re.I)
+        has_fresh = has_fresh or bool(fresh_m or fresh_amount_m or re.search(r"\bFresh\s+Issue\s+of\s+up\s+to\b", p3_flat, re.I))
+        if has_fresh and (offer_ofs or re.search(r"\bFresh\s+Issue\s+and\s+Offer\s+for\s+Sale\b", p1_flat, re.I)):
             offer_struct = "MIXED_FRESH_AND_OFS"
         elif p1_ofs_only or (
             total_shares_dec
@@ -1067,39 +1744,38 @@ def parse_rhp(
         ):
             offer_struct = "OFS_ONLY"
             fresh_shares_dec = Decimal("0")
-            ofs_shares_dec = total_shares_dec
+            ofs_shares_dec = total_shares_dec if total_shares_dec is not None else ofs_shares_dec
         elif fresh_shares_dec and ofs_shares_dec and fresh_shares_dec > 0 and ofs_shares_dec > 0:
             offer_struct = "MIXED_FRESH_AND_OFS"
-        elif fresh_shares_dec and fresh_shares_dec > 0:
+        elif has_fresh or (
+            re.search(r"(?im)^\s*Fresh Issue\s*$", p1_text) and not offer_ofs and total_m
+        ):
             offer_struct = "FRESH_ISSUE"
         else:
             offer_struct = "OFS_ONLY" if ofs_shares_dec else None
 
+        cover_offer = re.search(
+            r"(?:\bCOMPRISING\s+A\s+FRESH\s+ISSUE\b|\bTHROUGH\s+AN\s+OFFER\s+FOR\s+SALE\b|"
+            r"\bFRESH\s+ISSUE(?:\s+OF|\s+AND)|\bOFFER\s+FOR\s+SALE\b)",
+            p3_flat, re.I,
+        )
+        offer_excerpt = p3_flat[cover_offer.start():cover_offer.start() + 700] if cover_offer else p3_flat[:350]
         add_rhp_field(
-            "offer_structure",
-            "Offer Structure",
-            "issue",
-            offer_struct,
-            "Offer for Sale (Not applicable Fresh Issue)" if offer_struct == "OFS_ONLY" else offer_struct,
-            "TEXT",
-            3 if 3 in cover_texts else 1,
-            "Cover Page - Details of Offer",
-            p3_flat[: p3_flat.upper().find("RISKS IN RELATION")]
-            if "RISKS IN RELATION" in p3_flat.upper()
-            else p3_flat,
-            needle="DETAILS OF THE OFFER",
+            "offer_structure", "Offer Structure", "issue", offer_struct,
+            cover_offer[0] if cover_offer else None, "TEXT", primary_cover_pg,
+            "Cover Page - Details of Offer", offer_excerpt, needle=cover_offer[0] if cover_offer else None,
         )
         if fresh_amount_m:
             amount = parse_indian_number(fresh_amount_m.group(1))
             if amount is not None:
                 add_rhp_field(
                     "fresh_issue_cr",
-                    "Fresh Issue Amount",
+                    "Fresh Issue Amount (Disclosed Maximum)" if "UP TO" in fresh_amount_m[0].upper() else "Fresh Issue Amount",
                     "issue",
                     fmt_decimal(normalize_to_crores(amount, fresh_amount_m.group(2))),
                     fresh_amount_m.group(1),
                     "INR_CR",
-                    3 if 3 in cover_texts else 1,
+                    primary_cover_pg,
                     "Cover Page - Fresh Issue",
                     fresh_amount_m.group(0),
                 )
@@ -1109,7 +1785,7 @@ def parse_rhp(
                 "Fresh Issue Equity Shares",
                 "issue",
                 fmt_decimal(fresh_shares_dec),
-                "Not applicable" if fresh_shares_dec == 0 else fmt_decimal(fresh_shares_dec),
+                "Not applicable" if fresh_shares_dec == 0 else (fresh_m[1] if fresh_m else None),
                 "SHARES",
                 1 if offer_struct == "OFS_ONLY" else primary_cover_pg,
                 "Cover Page - Details of Offer",
@@ -1121,14 +1797,14 @@ def parse_rhp(
         if ofs_shares_dec is not None:
             add_rhp_field(
                 "ofs_shares",
-                "Offer for Sale (OFS) Equity Shares",
+                "OFS Equity Shares (Disclosed Maximum)" if ofs_m and "UP TO" in ofs_m[0].upper() else "OFS Equity Shares",
                 "issue",
                 fmt_decimal(ofs_shares_dec),
-                ofs_m.group(1) if ofs_m else total_m.group(1),
+                ofs_m.group(1) if ofs_m else (total_m[1] if total_m else fmt_decimal(ofs_shares_dec)),
                 "SHARES",
-                3 if 3 in cover_texts else 1,
+                primary_cover_pg,
                 "Cover Page - Details of Offer",
-                ofs_m.group(0) if ofs_m else total_m.group(0),
+                ofs_m.group(0) if ofs_m else (total_m[0] if total_m else offer_excerpt),
                 needle=total_m.group(1) if total_m else "Offer for Sale",
             )
         if total_shares_dec is not None:
@@ -1146,7 +1822,7 @@ def parse_rhp(
             )
 
         emp_m = re.search(
-            r"RESERVATION\s+OF\s+UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES.*?ELIGIBLE\s+EMPLOYEES",
+            r"RESERVATION\s+OF\s+(?:UP\s+TO\s+)?([\d,]+)[*^#]*\s+EQUITY\s+SHARES.*?ELIGIBLE\s+EMPLOYEES",
             p3_flat,
             re.I,
         )
@@ -1168,48 +1844,26 @@ def parse_rhp(
                     criticality="NON_CRITICAL",
                 )
 
-        # Listing exchanges & designated exchange
-        exch_m = re.search(
-            r"in-principle\s+approvals?\s+from\s+(BSE\s+and\s+NSE|NSE\s+and\s+BSE|NSE\s+Emerge|BSE\s+SME|NSE|BSE)",
-            p3_flat,
-            re.I,
-        )
-        if exch_m:
-            raw_ex = exch_m.group(1)
-            ex_list = [e for e in ("BSE", "NSE") if e in raw_ex.upper()]
-            norm_ex = ", ".join(ex_list) if ex_list else raw_ex
-            add_rhp_field(
-                "listing_exchanges",
-                "Proposed Listing Exchanges",
-                "issue",
-                norm_ex,
-                raw_ex,
-                "TEXT",
-                primary_cover_pg,
-                "Cover Page - Listing",
-                exch_m.group(0),
-                needle="in-principle approvals",
-            )
-        desig_m = re.search(
-            r"(NSE|BSE|National\s+Stock\s+Exchange|BSE\s+Limited)\s+shall\s+be\s+the\s+Designated\s+Stock\s+Exchange",
-            p3_flat,
-            re.I,
-        )
-        if desig_m:
-            desig_raw = desig_m.group(1)
-            desig_norm = "NSE" if "nse" in desig_raw.lower() or "national" in desig_raw.lower() else "BSE"
-            add_rhp_field(
-                "designated_exchange",
-                "Designated Stock Exchange",
-                "issue",
-                desig_norm,
-                desig_m.group(0),
-                "TEXT",
-                primary_cover_pg,
-                "Cover Page - Listing",
-                desig_m.group(0),
-                needle="Designated Stock Exchange",
-            )
+        # Listing terms may first appear in either the cover summary or full cover.
+        for key, name, pattern in (
+            ("listing_exchanges", "Proposed Listing Exchanges",
+             r"""[“"‘']?in[-–]principle[”"’']?\s+approvals?\s+(?:from|of)\s+"""
+             r"((?:BSE|NSE)(?:\s+(?:Limited|Emerge|SME))?(?:\s+(?:and|&)\s+(?:BSE|NSE)(?:\s+Limited)?)?)"),
+            ("designated_exchange", "Designated Stock Exchange",
+             r"((?:NSE|BSE|National\s+Stock\s+Exchange)(?:\s+Limited)?)\s+(?:shall\s+be|is)\s+the\s+Designated\s+Stock\s+Exchange"),
+            ("designated_exchange", "Designated Stock Exchange",
+             r"Designated\s+Stock\s+Exchange\s+(?:shall\s+be|will\s+be|is)\s+((?:NSE|BSE|National\s+Stock\s+Exchange(?:\s+of\s+India)?)(?:\s+Limited)?)"),
+        ):
+            if any(field.field_key == key for field in fields):
+                continue
+            for pno in dict.fromkeys((primary_cover_pg, *cover_texts)):
+                match = re.search(pattern, " ".join(cover_texts[pno].split()), re.I)
+                if match:
+                    raw = match[1]
+                    listed = [ex for ex in ("BSE", "NSE") if re.search(rf"\b{ex}\b", raw, re.I)]
+                    value = ", ".join(listed) if listed else "NSE"
+                    add_rhp_field(key, name, "issue", value, raw, "TEXT", pno, "Cover Page - Listing", match[0])
+                    break
 
         # BRLMs & Registrar
         intermediary_page = (
@@ -1227,7 +1881,8 @@ def parse_rhp(
                 "TEXT",
                 intermediary_page,
                 "Cover Page - Intermediaries",
-                intermediary_text[intermediary_text.upper().find("BOOK RUNNING LEAD MANAGERS") :],
+                re.split(r"REGISTRAR\s+TO\s+THE\s+(?:OFFER|ISSUE)", intermediary_text, maxsplit=1, flags=re.I)[0],
+                evidence_token=brlms.split(",")[0].strip(),
                 needle=brlms.split(",")[0].strip(),
             )
         if registrar:
@@ -1245,809 +1900,260 @@ def parse_rhp(
             )
 
         # Bid/Offer Programme Dates
-        prog_m = re.search(r"BID/OFFER\s+PROGRAMME.*", p3_flat, re.I)
-        prog_blob = prog_m.group(0) if prog_m else p3_flat
-        for key, label, pat in [
-            (
-                "anchor_date",
-                "Anchor Investor Bidding Date",
-                r"Anchor\s+Investor\s+Bidding\s+Date\s*[:\-]?\s*(?:[A-Za-z]+,\s*)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})",
-            ),
-            (
-                "issue_open_date",
-                "Bid / Offer Opening Date",
-                r"(?:Bid\s*/\s*Offer|Issue)\s+opens?\s+on\s*[:\-]?\s*(?:[A-Za-z]+,\s*)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})",
-            ),
-            (
-                "issue_close_date",
-                "Bid / Offer Closing Date",
-                r"(?:Bid\s*/\s*Offer|Issue)\s+closes?\s+on(?:\(\d+\))?\s*[:\-]?\s*(?:[A-Za-z]+,\s*)?([A-Za-z]+\s+\d{1,2},?\s+\d{4})",
-            ),
-        ]:
-            dm = re.search(pat, prog_blob, re.I)
-            if dm:
-                iso = parse_date_iso(dm.group(1))
+        weekdays = r"(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+)?"
+        timetable_pages = list(dict.fromkeys((primary_cover_pg, *cover_texts)))
+        offer_route = chapter_index.get("the_offer")
+        if offer_route:
+            timetable_pages.extend(range(offer_route["physical_start"], offer_route["physical_end"] + 1))
+        for key, label, date_label in (
+            ("anchor_date", "Anchor Investor Bidding Date",
+             r"Anchor\s+Investor\s+(?:Bidding\s+Date|Bid\s*/\s*Offer\s+Period)"),
+            ("issue_open_date", "Bid / Offer Opening Date",
+             r"(?:Bid\s*/\s*Offer|Issue)\s+(?:(?:opens?|opened)\s+on|opening\s+date)"),
+            ("issue_close_date", "Bid / Offer Closing Date",
+             r"(?:Bid\s*/\s*Offer|Issue)\s+(?:(?:closes?|closed)\s+on|closing\s+date)"),
+        ):
+            for pno in timetable_pages:
+                text = " ".join(page_text(pno).split())
+                dm = re.search(
+                    rf"\b{date_label}(?:\(\d+\)|[*^#])?\s*[:\-]?\s*{weekdays}({_DATE_TOKEN})\b[*^#]?",
+                    text, re.I,
+                )
+                iso = parse_date_iso(dm[1]) if dm else None
                 if iso:
                     add_rhp_field(
-                        key,
-                        label,
-                        "issue",
-                        iso,
-                        dm.group(1),
-                        "DATE",
-                        primary_cover_pg,
-                        "Cover Page - Bid/Offer Programme",
-                        dm.group(0),
-                        needle=dm.group(1),
+                        key, label, "issue", iso, dm[1], "DATE", pno,
+                        "Bid/Offer Programme", dm[0], needle=dm[1],
                     )
+                    break
 
         # ---- B. Capital Structure & Shareholding ----
         cap_info = chapter_index.get("capital_structure")
         offer_info = chapter_index.get("the_offer")
-        pre_shares_dec: Decimal | None = None
-        post_shares_dec: Decimal | None = None
-
-        if cap_info:
-            cap_p1 = cap_info["physical_start"]
-            cap_text = _pdf_page_text(pdf, cap_p1)
-            cap_flat = re.sub(r"\s+", " ", cap_text)
-            pre_m = re.search(
-                r"PAID-UP\s+(?:EQUITY\s+)?SHARE\s+CAPITAL\s+BEFORE\s+THE\s+(?:OFFER|ISSUE).*?([\d,]+)\s+Equity\s+Shares",
-                cap_flat,
-                re.I,
-            )
-            post_m = re.search(
-                r"PAID-UP\s+(?:EQUITY\s+)?SHARE\s+CAPITAL\s+AFTER\s+THE\s+(?:OFFER|ISSUE).*?([\d,]+)\s+Equity\s+Shares",
-                cap_flat,
-                re.I,
-            )
-            if pre_m:
-                pre_shares_dec = parse_indian_number(pre_m.group(1))
-                if pre_shares_dec is not None:
+        share_pages = []
+        for info, section in ((cap_info, "Capital Structure"), (offer_info, "The Offer")):
+            if info:
+                share_pages.extend((page, section) for page in range(info["physical_start"], info["physical_end"] + 1))
+        share_token = r"(\[●\]|[\d,]+)"
+        share_timing = {
+            "pre": r"(?:before|prior\s+to(?:\s+and\s+after)?)",
+            "post": r"(?:after|prior\s+to\s+and\s+after)",
+        }
+        for timing, qualifier in share_timing.items():
+            for pno, section in share_pages:
+                lines = page_text(pno)
+                match = re.search(
+                    rf"(?:Paid[-\s]+Up\s+(?:Equity\s+)?Share\s+Capital|Equity\s+Shares\s+Outstanding)"
+                    rf"\s*\(?{qualifier}\s+the\s+(?:Offer|Issue)\)?[^\S\n]*(?:[*^#]|\([^)]{{1,100}}\))*\s*"
+                    rf"{share_token}\s+Equity\s+Shares\b",
+                    lines, re.I,
+                )
+                if match:
+                    value = parse_indian_number(match[1])
                     add_rhp_field(
-                        "pre_issue_shares",
-                        "Pre-Issue Paid-Up Equity Shares",
-                        "issue",
-                        fmt_decimal(pre_shares_dec),
-                        pre_m.group(1),
-                        "SHARES",
-                        cap_p1,
-                        "Capital Structure",
-                        pre_m.group(0)[:200],
-                        needle=pre_m.group(1),
+                        f"{timing}_issue_shares", f"{timing.title()}-Issue Paid-Up Equity Shares", "issue",
+                        fmt_decimal(value) if value is not None else None,
+                        match[1], "SHARES", pno, section, match[0], needle=match[1],
                     )
-            if post_m:
-                post_shares_dec = parse_indian_number(post_m.group(1))
-                if post_shares_dec is not None:
-                    add_rhp_field(
-                        "post_issue_shares",
-                        "Post-Issue Paid-Up Equity Shares",
-                        "issue",
-                        fmt_decimal(post_shares_dec),
-                        post_m.group(1),
-                        "SHARES",
-                        cap_p1,
-                        "Capital Structure",
-                        post_m.group(0)[:200],
-                        needle="AFTER THE OFFER",
-                    )
-
-        if pre_shares_dec is None and offer_info:
-            off_p1 = offer_info["physical_start"]
-            off_flat = re.sub(r"\s+", " ", _pdf_page_text(pdf, off_p1))
-            eq_m = re.search(
-                r"Equity\s+Shares\s+outstanding\s+prior\s+to\s+and\s+after\s+the\s+Offer.*?([\d,]+)\s+Equity\s+Shares",
-                off_flat,
-                re.I,
-            )
-            if eq_m:
-                val_dec = parse_indian_number(eq_m.group(1))
-                if val_dec is not None:
-                    pre_shares_dec = val_dec
-                    post_shares_dec = val_dec
-                    add_rhp_field(
-                        "pre_issue_shares",
-                        "Pre-Issue Paid-Up Equity Shares",
-                        "issue",
-                        fmt_decimal(val_dec),
-                        eq_m.group(1),
-                        "SHARES",
-                        off_p1,
-                        "The Offer",
-                        eq_m.group(0),
-                        needle=eq_m.group(1),
-                    )
-                    add_rhp_field(
-                        "post_issue_shares",
-                        "Post-Issue Paid-Up Equity Shares",
-                        "issue",
-                        fmt_decimal(val_dec),
-                        eq_m.group(1),
-                        "SHARES",
-                        off_p1,
-                        "The Offer",
-                        eq_m.group(0),
-                        needle=eq_m.group(1),
-                    )
-
-        # Shareholding pattern (Promoter & Promoter Group vs Public)
-        if cap_info:
-            for phys in range(
-                cap_info["physical_start"], min(cap_info["physical_end"], cap_info["physical_start"] + 30) + 1
-            ):
-                txt = _pdf_page_text(pdf, phys)
-                flat = re.sub(r"\s+", " ", txt)
-                if "shareholding pattern" in flat.lower() and "promoters and promoter group" in flat.lower():
-                    prom_sh_m = re.search(
-                        r"\(A\)\s*Promoters?\s+and\s+Promoter\s+Group\s+\d+\s+([\d,]+)", flat, re.I
-                    )
-                    pub_sh_m = re.search(r"\(B\)\s*Public\s+\d+\s+([\d,]+)", flat, re.I)
-                    emp_trust_m = re.search(
-                        r"\(C2\)\s*Shares\s+held\s+by\s+Employee\s+Trusts?\s+\d+\s+([\d,]+)", flat, re.I
-                    )
-                    prom_pre = parse_indian_number(prom_sh_m.group(1)) if prom_sh_m else None
-                    pub_b = parse_indian_number(pub_sh_m.group(1)) if pub_sh_m else None
-                    emp_c2 = parse_indian_number(emp_trust_m.group(1)) if emp_trust_m else Decimal("0")
-                    if prom_pre is not None:
-                        add_rhp_field(
-                            "promoter_shares_pre",
-                            "Promoter & Promoter Group Pre-Issue Shares",
-                            "governance",
-                            fmt_decimal(prom_pre),
-                            prom_sh_m.group(1),
-                            "SHARES",
-                            phys,
-                            "Capital Structure - Shareholding Pattern",
-                            prom_sh_m.group(0),
-                            needle="Promoters and Promoter Group",
-                        )
-                        # Compute non-promoter (Public + Employee Trust) pre-issue shares cleanly.
-                        pub_pre = (
-                            (pre_shares_dec - prom_pre)
-                            if pre_shares_dec is not None
-                            else ((pub_b + (emp_c2 or Decimal("0"))) if pub_b is not None else None)
-                        )
-                        if pub_pre is not None:
-                            add_rhp_field(
-                                "public_shares_pre",
-                                "Public & Non-Promoter Pre-Issue Shares",
-                                "governance",
-                                fmt_decimal(pub_pre),
-                                f"Public {pub_sh_m.group(1) if pub_sh_m else fmt_decimal(pub_pre)} + Non-Promoter",
-                                "SHARES",
-                                phys,
-                                "Capital Structure - Shareholding Pattern",
-                                f"(B) Public + (C2) Employee Trust = {fmt_decimal(pub_pre)} shares",
-                                needle="Public",
-                            )
-
-                        # Determine Promoter & Promoter Group OFS shares sold from Cover Page 3 verbatim disclosure!
-                        prom_ofs_total = Decimal("0")
-                        # Promoter selling shareholders block: "... UP TO X ... (COLLECTIVELY REFERRED TO AS THE 'PROMOTER SELLING SHAREHOLDERS')"
-                        prom_ofs_block = re.search(
-                            r"OFFER\s+FOR\s+SALE.*?PROMOTER\s+SELLING\s+SHAREHOLDERS?[”\"]?\)",
-                            p3_flat,
-                            re.I,
-                        )
-                        if prom_ofs_block:
-                            for sm in re.finditer(
-                                r"UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES", prom_ofs_block.group(0), re.I
-                            ):
-                                d = parse_indian_number(sm.group(1))
-                                if d is not None:
-                                    prom_ofs_total += d
-                        # Promoter Group selling shareholder(s) right after Promoter Selling Shareholders.
-                        pg_ofs_block = re.search(
-                            r"PROMOTER\s+SELLING\s+SHAREHOLDERS?[”\"]?\).*?PROMOTER\s+GROUP\s+SELLING\s+SHAREHOLDERS?[”\"]?\)",
-                            p3_flat,
-                            re.I,
-                        )
-                        if pg_ofs_block:
-                            for sm in re.finditer(
-                                r"UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES", pg_ofs_block.group(0), re.I
-                            ):
-                                d = parse_indian_number(sm.group(1))
-                                if d is not None:
-                                    prom_ofs_total += d
-
-                        prom_post = prom_pre - prom_ofs_total
-                        add_rhp_field(
-                            "promoter_shares_post",
-                            "Promoter & Promoter Group Post-Issue Shares",
-                            "governance",
-                            fmt_decimal(prom_post),
-                            f"{fmt_decimal(prom_pre)} - {fmt_decimal(prom_ofs_total)} (Promoter/Group OFS)",
-                            "SHARES",
-                            phys,
-                            "Capital Structure - Shareholding Pattern",
-                            f"Pre-Offer Promoter & Group ({fmt_decimal(prom_pre)}) less Promoter & Group OFS ({fmt_decimal(prom_ofs_total)}) = {fmt_decimal(prom_post)}",
-                            needle="Promoters and Promoter Group",
-                        )
-                        if post_shares_dec is not None:
-                            pub_post = post_shares_dec - prom_post
-                            add_rhp_field(
-                                "public_shares_post",
-                                "Public & Non-Promoter Post-Issue Shares",
-                                "governance",
-                                fmt_decimal(pub_post),
-                                f"{fmt_decimal(post_shares_dec)} - {fmt_decimal(prom_post)}",
-                                "SHARES",
-                                phys,
-                                "Capital Structure - Shareholding Pattern",
-                                f"Post-Offer Total ({fmt_decimal(post_shares_dec)}) less Promoter & Group Post ({fmt_decimal(prom_post)}) = {fmt_decimal(pub_post)}",
-                                needle="Public",
-                            )
                     break
+
+        for pno, section in share_pages:
+            if section != "Capital Structure":
+                break
+            text = page_text(pno)
+            if not re.search(r"\bPre[-\s]Offer\b", text, re.I):
+                continue
+            flat = " ".join(text.split())
+            categories = re.search(
+                r"(?im)^\s*Promoters\s*$[\s\S]*?^\s*Total\s+\([A-Z]\)\s+([\d,]+)[^\n]*"
+                r"\n\s*Promoter\s+Group\s*$[\s\S]*?^\s*Total\s+\([A-Z]\)\s+([\d,]+)[^\n]*",
+                text,
+            )
+            promoter = re.search(r"\(A\)\s*Promoters?\s+and\s+Promoter\s+Group\s+\d+\s+([\d,]+)", flat, re.I)
+            public = re.search(r"\(B\)\s*Public\s+\d+\s+([\d,]+)", flat, re.I)
+            if categories:
+                left, right = (parse_indian_number(categories[i]) for i in (1, 2))
+                if left is not None and right is not None:
+                    add_rhp_field(
+                        "promoter_shares_pre", "Promoter & Promoter Group Pre-Issue Shares", "governance",
+                        fmt_decimal(left + right), categories[1], "SHARES", pno, section, categories[0],
+                        caveat="[CALCULATED] Sum of the disclosed Promoters and Promoter Group subtotals",
+                    )
+                    public_subtotals = re.search(
+                        r"(?im)^\s*Additional\s+top\s+\d+\s+Shareholders\s*$[\s\S]*?"
+                        r"^\s*Total\s+\([A-Z]\)\s+([\d,]+)[^\n]*\n\s*Other\s+public\s+Shareholders\s*$"
+                        r"[\s\S]*?^\s*Total\s+\([A-Z]\)\s+([\d,]+)[^\n]*", text,
+                    )
+                    if public_subtotals:
+                        components = [parse_indian_number(public_subtotals[i]) for i in (1, 2)]
+                        if all(component is not None for component in components):
+                            total = sum(components, Decimal(0))
+                            add_rhp_field(
+                                "public_shares_pre", "Public Pre-Issue Shares", "governance",
+                                fmt_decimal(total), public_subtotals[1], "SHARES", pno, section,
+                                public_subtotals[0], caveat="[CALCULATED] Sum of the two disclosed public shareholding subtotals",
+                            )
+                        break
+                    if re.search(r"(?im)^\s*Additional\s+top\s+\d+\s+Shareholders", text):
+                        break
+                    # Prefer a schedule that also provides the public categories.
+                    fields.pop()
+            if promoter:
+                for key, title, match in (
+                    ("promoter_shares_pre", "Promoter & Promoter Group Pre-Issue Shares", promoter),
+                    ("public_shares_pre", "Public Pre-Issue Shares", public),
+                ):
+                    value = parse_indian_number(match[1]) if match else None
+                    if value is not None:
+                        add_rhp_field(key, title, "governance", fmt_decimal(value), match[1], "SHARES",
+                                      pno, section, match[0])
+                break
+
+        # An employee amount and allocation bounds are different fields from share counts.
+        for pno, section in share_pages:
+            if section != "The Offer":
+                continue
+            text = " ".join(page_text(pno).split())
+            amount = re.search(
+                rf"Employee\s+Reservation\s+Portion(?:\(\d+\)|[*^#])*"
+                rf"[^.;]{{0,125}}?\baggregating\s+up\s+to\s*{_CURRENCY}\s*({_TABLE_NUMBER})\s*({_MONEY_SCALE})",
+                text, re.I,
+            )
+            if amount:
+                value = parse_indian_number(amount[1])
+                if value is not None:
+                    add_rhp_field(
+                        "employee_reservation_cr", "Employee Reservation (Disclosed Maximum)", "issue",
+                        fmt_decimal(normalize_to_crores(value, amount[2])), amount[1], "INR_CR",
+                        pno, section, amount[0], is_mandatory=False, criticality="NON_CRITICAL",
+                    )
+                break
+        allocation_page = " ".join(page_text(primary_cover_pg).split())
+        for match in re.finditer(
+            r"(?P<bound>not\s+(?:less|more)\s+than|at\s+least|up\s+to)\s+"
+            r"(?P<pct>\d+(?:\.\d+)?)\s*%\s+of\s+the\s+Net\s+(?:Offer|Issue)\s+"
+            r"(?:shall|will)\s+be\s+available\s+for\s+(?:allocation|Allotment)\s+"
+            r"(?:(?:on\s+a\s+proportionate\s+basis|on\s+a\s+proportionate\s+basis\s+only)\s+)?to\s+"
+            r"(?P<category>Qualified\s+Institutional\s+Buyers|QIBs|Non[-\s]Institutional\s+(?:Investors|Bidders)|"
+            r"Retail\s+Individual\s+(?:Investors|Bidders))",
+            allocation_page, re.I,
+        ):
+            token = match["pct"]
+            category = match["category"].lower()
+            category = "qib" if category.startswith(("qualified", "qib")) else "nib" if category.startswith("non") else "retail"
+            bound = "min" if re.search(r"less|least", match["bound"], re.I) else "max"
+            add_rhp_field(
+                f"{category}_allocation_{bound}_pct", f"{category.upper()} Net Offer Allocation ({bound})",
+                "issue", token, token, "PCT", primary_cover_pg, "Cover Page - Offer Allocation", match[0],
+                is_mandatory=False, criticality="NON_CRITICAL",
+            )
 
         # ---- C. Objects of the Offer ----
         obj_info = chapter_index.get("objects_of_offer")
-        if obj_info:
-            obj_p1 = obj_info["physical_start"]
-            obj_txt = _pdf_page_text(pdf, obj_p1)
-            obj_lines = [
-                ln.strip()
-                for ln in obj_txt.splitlines()
-                if ln.strip() and not re.fullmatch(r"\d{1,4}", ln.strip())
-            ]
-            body = " ".join(obj_lines)
-            body = re.sub(r"^OBJECTS\s+OF\s+THE\s+(?:OFFER|ISSUE)\s*", "", body, flags=re.I)
-            sentences = re.split(r"(?<=[.!?])\s+", body)
-            summary_obj = " ".join(sentences[:2]).strip()
-            if (
-                "will not receive any proceeds" in body.lower()
-                and "will not receive any proceeds" not in summary_obj.lower()
-            ):
-                no_proc_m = re.search(
-                    r"Our\s+Company\s+will\s+not\s+receive\s+any\s+proceeds[^.]+\.", body, re.I
-                )
-                if no_proc_m:
-                    summary_obj = f"{no_proc_m.group(0)} {summary_obj}"
+        if obj_info and offer_struct:
+            object_pages = range(obj_info["physical_start"], obj_info["physical_end"] + 1)
+            if offer_struct == "OFS_ONLY":
+                for pno in object_pages:
+                    text = " ".join(page_text(pno).split())
+                    disclaimer = re.search(
+                        r"\bOur Company will not receive any proceeds from the Offer for Sale\b[^.]*\.",
+                        text, re.I,
+                    )
+                    if disclaimer:
+                        add_rhp_field(
+                            "objects_of_issue", "Objects of the Offer / Utilisation of Proceeds", "objects",
+                            disclaimer[0], disclaimer[0], "TEXT", pno, "Objects of the Offer", disclaimer[0],
+                        )
+                        break
+            else:
+                for part, (pno, excerpt) in enumerate(_fresh_objects(object_pages, page_text), 1):
+                    key = "objects_of_issue" if part == 1 else f"objects_of_issue_part_{part}"
+                    add_rhp_field(
+                        key, "Fresh Issue Net Proceeds Utilisation", "objects", excerpt, excerpt,
+                        "TEXT", pno, "Objects of the Offer - Utilisation of Net Proceeds", excerpt,
+                    )
+
+        # ---- D. Restated Statements and Basis for Offer Price ----
+        observations, stub_columns = _collect_rhp_financials(chapter_index, total_pages, page_text)
+        for key, name, category, fact, period, months, corroboration in _rhp_financial_fields(observations, stub_columns):
             add_rhp_field(
-                "objects_of_issue",
-                "Objects of the Offer / Utilisation of Proceeds",
-                "objects",
-                _clean_excerpt(summary_obj, 500),
-                _clean_excerpt(summary_obj, 500),
-                "TEXT",
-                obj_p1,
-                "Objects of the Offer",
-                body,
-                needle="The objects of the Offer",
+                key, f"{name} ({period})", category, fmt_decimal(fact.value), fact.token,
+                fact.unit, fact.page, fact.section, fact.excerpt, needle=fact.excerpt,
+                period=period, period_months=months, binding=fact.binding, method=fact.method,
+                unit_certainty="0.80" if fact.inherited else "1",
+                corroboration=corroboration, caveat=fact.caveat,
+                is_mandatory=category != "risk",
+                criticality="NON_CRITICAL" if category == "risk" else "CRITICAL",
             )
 
-        # ---- D. Summary Restated Financials (Balance Sheet, P&L, Cash Flow) ----
-        fin_info = chapter_index.get("summary_financials") or chapter_index.get("restated_financials")
-        latest_fy_suffix = "fy26"  # Dynamically overwritten by actual latest FY column in the RHP!
-        latest_fy_label = "FY26"
-        bs_cols: list[tuple[str, int]] = []
-        pl_cols: list[tuple[str, int]] = []
-        lt_borrow_fy_latest: Decimal | None = None
-        st_borrow_fy_latest: Decimal | None = None
-        debt_page: int | None = None
-        debt_excerpt = ""
-        cash_from_cf_found = False
-
-        if fin_info:
-            fin_start = fin_info["physical_start"]
-            fin_end = min(fin_info["physical_end"], fin_start + 12)
-            for phys in range(fin_start, fin_end + 1):
-                txt = _pdf_page_text(pdf, phys)
-                low = txt.lower()
-                src_unit = _detect_unit_from_header(txt[:600])
-
-                # 1) Restated Statement of Profit and Loss
-                if "profit and loss" in low and any(
-                    label in low for label in ("revenue from operations", "total income")
-                ):
-                    pl_cols = _parse_financial_columns(txt[:650])
-                    full_fys = [lbl for lbl, mths in pl_cols if mths == 12]
-                    if full_fys:
-                        latest_fy_label = sorted(full_fys, key=lambda x: int(x[2:]))[-1]
-                        latest_fy_suffix = latest_fy_label.lower()
-
-                    if pl_cols:
-                        # Revenue from Operations
-                        rev_res = None
-                        for revenue_label in (
-                            r"^Total\s+revenue\s+from\s+operations\b",
-                            r"^Revenue\s+from\s+operations\b",
-                            r"^Total\s+income\b",
-                        ):
-                            rev_res = _extract_numeric_row_values(
-                                txt, re.compile(revenue_label, re.I), len(pl_cols)
-                            )
-                            if rev_res:
-                                break
-                        if rev_res:
-                            toks, ex = rev_res
-                            for (lbl, mths), tok in zip(pl_cols, toks):
-                                dec = parse_indian_number(tok)
-                                if dec is None:
-                                    continue
-                                cr_val = fmt_decimal(normalize_to_crores(dec, src_unit))
-                                fkey = f"revenue_{lbl.lower()}"
-                                if mths < 12 and lbl == max(
-                                    (p for p, n in pl_cols if n < 12), key=lambda p: int(p[-2:])
-                                ):
-                                    fkey = "revenue_stub"
-                                add_rhp_field(
-                                    fkey,
-                                    f"Revenue from Operations ({lbl})",
-                                    "financial",
-                                    cr_val,
-                                    f"{tok} ({src_unit})",
-                                    "INR_CR",
-                                    phys,
-                                    "Summary Restated P&L",
-                                    ex,
-                                    needle="Revenue from Operations",
-                                    period=lbl,
-                                    period_months=mths,
-                                )
-
-                        # Restated Profit for the year/period, net of Tax (PAT)
-                        pat_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(
-                                r"(?:Restated\s+)?Profit(?:\s*/\s*\(Loss\))?\s+for\s+the\s+(?:year|period)(?:\s*/\s*(?:year|period))?[^0-9(]*",
-                                re.I,
-                            ),
-                            len(pl_cols),
-                        )
-                        if pat_res:
-                            toks, ex = pat_res
-                            for (lbl, mths), tok in zip(pl_cols, toks):
-                                dec = parse_indian_number(tok)
-                                if dec is None:
-                                    continue
-                                cr_val = fmt_decimal(normalize_to_crores(dec, src_unit))
-                                fkey = f"pat_{lbl.lower()}"
-                                if mths < 12 and lbl == max(
-                                    (p for p, n in pl_cols if n < 12), key=lambda p: int(p[-2:])
-                                ):
-                                    fkey = "pat_stub"
-                                add_rhp_field(
-                                    fkey,
-                                    f"Restated PAT ({lbl})",
-                                    "financial",
-                                    cr_val,
-                                    f"{tok} ({src_unit})",
-                                    "INR_CR",
-                                    phys,
-                                    "Summary Restated P&L",
-                                    ex,
-                                    needle="Restated Profit",
-                                    period=lbl,
-                                    period_months=mths,
-                                )
-
-                        # Diluted EPS (latest full FY)
-                        eps_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(r"Diluted\s+earnings?\s+per\s+(?:equity\s+)?share[^0-9(]*", re.I),
-                            len(pl_cols),
-                        )
-                        if eps_res:
-                            toks, ex = eps_res
-                            for (lbl, mths), tok in zip(pl_cols, toks):
-                                if lbl == latest_fy_label:
-                                    dec = parse_indian_number(tok)
-                                    if dec is not None:
-                                        add_rhp_field(
-                                            f"diluted_eps_{latest_fy_suffix}",
-                                            f"Diluted EPS ({latest_fy_label})",
-                                            "valuation",
-                                            fmt_decimal(dec),
-                                            tok,
-                                            "INR",
-                                            phys,
-                                            "Summary Restated P&L",
-                                            ex,
-                                            needle="Diluted earnings per share",
-                                            period=latest_fy_label,
-                                            period_months=12,
-                                        )
-
-                # 2) Restated Balance Sheet (Assets & Liabilities)
-                if (
-                    "assets and liabilities" in low
-                    or ("total equity" in low and "borrowings" in low)
-                    or "net worth" in low
-                ):
-                    bs_cols = _parse_financial_columns(txt[:650]) or pl_cols
-                    if bs_cols:
-                        full_fys = [lbl for lbl, mths in bs_cols if mths == 12]
-                        if full_fys:
-                            latest_fy_label = sorted(full_fys, key=lambda x: int(x[2:]))[-1]
-                            latest_fy_suffix = latest_fy_label.lower()
-
-                        # Total Equity -> Net Worth
-                        nw_res = _extract_numeric_row_values(
-                            txt, re.compile(r"^(?:Total\s+Equity|Net\s+Worth)\b", re.I), len(bs_cols)
-                        )
-                        if nw_res:
-                            toks, ex = nw_res
-                            for (lbl, _), tok in zip(bs_cols, toks):
-                                if lbl == latest_fy_label:
-                                    dec = parse_indian_number(tok)
-                                    if dec is not None:
-                                        add_rhp_field(
-                                            f"net_worth_{latest_fy_suffix}",
-                                            f"Net Worth / Total Equity ({latest_fy_label})",
-                                            "financial",
-                                            fmt_decimal(normalize_to_crores(dec, src_unit)),
-                                            f"{tok} ({src_unit})",
-                                            "INR_CR",
-                                            phys,
-                                            "Summary Restated Balance Sheet",
-                                            ex,
-                                            needle="Total Equity",
-                                            period=latest_fy_label,
-                                            period_months=12,
-                                        )
-
-                        # Long-Term & Short-Term Borrowings -> Total Debt
-                        lt_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(r"Long\s*Term\s+Borrowings|Non-?Current\s+Borrowings", re.I),
-                            len(bs_cols),
-                        )
-                        st_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(r"Short\s*Term\s+Borrowings|Current\s+Borrowings", re.I),
-                            len(bs_cols),
-                        )
-                        if lt_res:
-                            for (lbl, _), tok in zip(bs_cols, lt_res[0]):
-                                if lbl == latest_fy_label:
-                                    lt_borrow_fy_latest = parse_indian_number(tok, dash_is_zero=True)
-                                    debt_page = phys
-                                    debt_excerpt = lt_res[1]
-                        if st_res:
-                            for (lbl, _), tok in zip(bs_cols, st_res[0]):
-                                if lbl == latest_fy_label:
-                                    st_borrow_fy_latest = parse_indian_number(tok, dash_is_zero=True)
-                                    debt_page = phys
-                                    debt_excerpt = f"{debt_excerpt}; {st_res[1]}".strip("; ")
-
-                        if (lt_borrow_fy_latest is not None or st_borrow_fy_latest is not None) and debt_page:
-                            total_debt_src = (lt_borrow_fy_latest or Decimal("0")) + (
-                                st_borrow_fy_latest or Decimal("0")
-                            )
-                            add_rhp_field(
-                                f"total_debt_{latest_fy_suffix}",
-                                f"Total Borrowings ({latest_fy_label})",
-                                "financial",
-                                fmt_decimal(normalize_to_crores(total_debt_src, src_unit)),
-                                f"{fmt_decimal(total_debt_src)} ({src_unit})",
-                                "INR_CR",
-                                debt_page,
-                                "Summary Restated Balance Sheet",
-                                debt_excerpt,
-                                needle="Short Term Borrowings",
-                                period=latest_fy_label,
-                                period_months=12,
-                            )
-
-                # 3) Cash & Cash Equivalents from Summary Cash Flow closing balance
-                if "cash and cash equivalents at the end" in low:
-                    cf_cols = _parse_financial_columns(txt[:500]) or pl_cols or bs_cols
-                    cf_unit = (
-                        _detect_unit_from_header(txt[:400])
-                        if ("million" in low or "lakh" in low or "crore" in low)
-                        else "INR_MILLION"
-                    )
-                    if cf_cols:
-                        cf_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(r"Cash\s+and\s+cash\s+equivalents\s+at\s+the\s+end", re.I),
-                            len(cf_cols),
-                        )
-                        if cf_res:
-                            toks, ex = cf_res
-                            for (lbl, _), tok in zip(cf_cols, toks):
-                                if lbl == latest_fy_label:
-                                    dec = parse_indian_number(tok)
-                                    if dec is not None:
-                                        add_rhp_field(
-                                            f"cash_equivalents_{latest_fy_suffix}",
-                                            f"Cash & Cash Equivalents ({latest_fy_label})",
-                                            "financial",
-                                            fmt_decimal(normalize_to_crores(dec, cf_unit)),
-                                            f"{tok} ({cf_unit})",
-                                            "INR_CR",
-                                            phys,
-                                            "Summary Restated Cash Flows",
-                                            ex,
-                                            needle="Cash and cash equivalents",
-                                            period=latest_fy_label,
-                                            period_months=12,
-                                        )
-                                        cash_from_cf_found = True
-
-        # Fallback for cash_equivalents from Balance Sheet Cash + Other Bank Balances if Cash Flow summary lacked it.
-        if not cash_from_cf_found and fin_info and bs_cols:
-            for phys in range(
-                fin_info["physical_start"], min(fin_info["physical_end"], fin_info["physical_start"] + 6) + 1
-            ):
-                txt = _pdf_page_text(pdf, phys)
-                if "cash and bank balances" in txt.lower():
-                    src_unit = _detect_unit_from_header(txt[:600])
-                    c1 = _extract_numeric_row_values(
-                        txt,
-                        re.compile(r"Cash\s+and\s+(?:Bank\s+Balances|Cash\s+Equivalents)", re.I),
-                        len(bs_cols),
-                    )
-                    c2 = _extract_numeric_row_values(
-                        txt, re.compile(r"Other\s+Bank\s+Balances", re.I), len(bs_cols)
-                    )
-                    v1 = Decimal("0")
-                    v2 = Decimal("0")
-                    got = False
-                    if c1:
-                        for (lbl, _), tok in zip(bs_cols, c1[0]):
-                            if lbl == latest_fy_label and parse_indian_number(tok) is not None:
-                                v1 = parse_indian_number(tok) or Decimal("0")
-                                got = True
-                    if c2:
-                        for (lbl, _), tok in zip(bs_cols, c2[0]):
-                            if lbl == latest_fy_label and parse_indian_number(tok) is not None:
-                                v2 = parse_indian_number(tok) or Decimal("0")
-                    if got:
-                        add_rhp_field(
-                            f"cash_equivalents_{latest_fy_suffix}",
-                            f"Cash & Bank Balances ({latest_fy_label})",
-                            "financial",
-                            fmt_decimal(normalize_to_crores(v1 + v2, src_unit)),
-                            f"{fmt_decimal(v1 + v2)} ({src_unit})",
-                            "INR_CR",
-                            phys,
-                            "Summary Restated Balance Sheet",
-                            f"{c1[1] if c1 else ''}; {c2[1] if c2 else ''}",
-                            needle="Cash and Bank Balances",
-                            period=latest_fy_label,
-                            period_months=12,
-                        )
-                    break
-
-        # ---- E. Contingent Liabilities ----
-        cl_info = chapter_index.get("contingent_liabilities")
-        if cl_info:
-            cl_p1 = cl_info["physical_start"]
-            cl_txt = _pdf_page_text(pdf, cl_p1)
-            cl_unit = _detect_unit_from_header(cl_txt[:500])
-            tot_m = re.search(r"\bTotal\s+([\d,]+(?:\.\d+)?)", cl_txt, re.I)
-            if tot_m:
-                cl_dec = parse_indian_number(tot_m.group(1))
-                if cl_dec is not None:
-                    # Include GST/tax contingent disputes summary in excerpt for full reviewer visibility.
-                    ex_lines = [
-                        ln.strip()
-                        for ln in cl_txt.splitlines()
-                        if "total" in ln.lower()
-                        or "bank guarantee" in ln.lower()
-                        or "goods and services tax" in ln.lower()
-                    ]
-                    add_rhp_field(
-                        f"contingent_liabilities_{latest_fy_suffix}",
-                        "Contingent Liabilities (Total Disclosed)",
-                        "risk",
-                        fmt_decimal(normalize_to_crores(cl_dec, cl_unit)),
-                        f"{tot_m.group(1)} ({cl_unit})",
-                        "INR_CR",
-                        cl_p1,
-                        "Summary of Contingent Liabilities",
-                        " | ".join(ex_lines[:4]) or tot_m.group(0),
-                        needle="Bank Guarantee",
-                        period=latest_fy_label,
-                        is_mandatory=False,
-                        criticality="NON_CRITICAL",
-                    )
-
-        # ---- F. Basis for Offer Price (RoNW, Weighted Avg RoNW, NAV, EBITDA KPIs, Listed Peers) ----
         basis_info = chapter_index.get("basis_for_offer_price")
         if basis_info:
-            b_start = basis_info["physical_start"]
-            b_end = min(basis_info["physical_end"], b_start + 16)
+            peers, _ = _parse_peer_table_from_basis(
+                plumber, basis_info["physical_start"], basis_info["physical_end"]
+            )
+            if not peers:
+                for page in range(basis_info["physical_start"], basis_info["physical_end"] + 1):
+                    peers = _parse_peer_rows_without_basis(page_text(page), page)
+                    if peers:
+                        break
 
-            # 1) Listed Industry Peers via coordinate-aligned column binding!
-            peers, issuer_peer_meta = _parse_peer_table_from_basis(plumber, b_start, b_end)
-
-            ronw_found = False
-            wavg_ronw_found = False
-            nav_found = False
-            ebitda_found = False
-
-            for phys in range(b_start, b_end + 1):
-                txt = _pdf_page_text(pdf, phys)
-                low = txt.lower()
-
-                # RoNW table
-                if "return on net worth" in low and not wavg_ronw_found:
-                    ronw_block_m = re.search(r"Return\s+on\s+Net\s+Worth.*?(?:Notes?:|$)", txt, re.I | re.S)
-                    if ronw_block_m:
-                        rb = ronw_block_m.group(0)
-                        fy_yr_full = f"20{latest_fy_label[2:]}"
-                        r_fy_m = re.search(rf"March\s+31,\s*{fy_yr_full}\s+([\d.]+)", rb, re.I)
-                        if r_fy_m and not ronw_found:
-                            d = parse_indian_number(r_fy_m.group(1))
-                            if d is not None:
-                                add_rhp_field(
-                                    f"ronw_{latest_fy_suffix}",
-                                    f"Return on Net Worth ({latest_fy_label})",
-                                    "valuation",
-                                    fmt_decimal(d),
-                                    f"{r_fy_m.group(1)}%",
-                                    "PCT",
-                                    phys,
-                                    "Basis for Offer Price - RoNW",
-                                    r_fy_m.group(0),
-                                    needle=f"March 31, {fy_yr_full}",
-                                    period=latest_fy_label,
-                                    period_months=12,
-                                )
-                                ronw_found = True
-                        wa_m = re.search(r"Weighted\s+Average\s+([\d.]+)", rb, re.I)
-                        if wa_m:
-                            d = parse_indian_number(wa_m.group(1))
-                            if d is not None:
-                                add_rhp_field(
-                                    "weighted_avg_ronw_3yr",
-                                    "Weighted Average RoNW (3 Years)",
-                                    "valuation",
-                                    fmt_decimal(d),
-                                    f"{wa_m.group(1)}%",
-                                    "PCT",
-                                    phys,
-                                    "Basis for Offer Price - RoNW",
-                                    wa_m.group(0),
-                                    needle="Weighted Average",
-                                    period="3YR_WEIGHTED",
-                                )
-                                wavg_ronw_found = True
-
-                # KPI Table -> EBITDA across FYs + stub
-                if (
-                    not ebitda_found
-                    and "key performance indicators" in low
-                    and "ebitda" in low
-                    and "revenue from operations" in low
-                ):
-                    kpi_cols = _parse_financial_columns(txt[:900])
-                    if kpi_cols:
-                        eb_res = _extract_numeric_row_values(
-                            txt,
-                            re.compile(r"\bEBITDA\s*(?:\(\d+\))?", re.I),
-                            len(kpi_cols),
-                        )
-                        if eb_res:
-                            toks, ex = eb_res
-                            kpi_unit = (
-                                _detect_unit_from_header(ex)
-                                if ("million" in ex.lower() or "lakh" in ex.lower() or "crore" in ex.lower())
-                                else "INR_MILLION"
-                            )
-                            for (lbl, mths), tok in zip(kpi_cols, toks):
-                                dec = parse_indian_number(tok)
-                                if dec is None:
-                                    continue
-                                fkey = "ebitda_stub" if mths < 12 else f"ebitda_{lbl.lower()}"
-                                add_rhp_field(
-                                    fkey,
-                                    f"EBITDA ({lbl})",
-                                    "financial",
-                                    fmt_decimal(normalize_to_crores(dec, kpi_unit)),
-                                    f"{tok} ({kpi_unit})",
-                                    "INR_CR",
-                                    phys,
-                                    "Basis for Offer Price - KPIs",
-                                    ex,
-                                    needle="EBITDA",
-                                    period=lbl,
-                                    period_months=mths,
-                                )
-                            ebitda_found = True
-
-            # NAV per share from issuer row in Peer Comparison table (verified against Basis for Offer Price).
-            if issuer_peer_meta.get("nav_per_share") and not nav_found:
-                add_rhp_field(
-                    f"nav_per_share_{latest_fy_suffix}",
-                    f"Net Asset Value (NAV) per Share ({latest_fy_label})",
-                    "valuation",
-                    issuer_peer_meta["nav_per_share"],
-                    issuer_peer_meta["nav_per_share"],
-                    "INR",
-                    issuer_peer_meta["page_number"],
-                    "Basis for Offer Price - Peer Comparison",
-                    issuer_peer_meta["excerpt"],
-                    needle="Our Company",
-                    period=latest_fy_label,
-                    period_months=12,
-                )
-                nav_found = True
-            if not ronw_found and issuer_peer_meta.get("ronw_pct"):
-                add_rhp_field(
-                    f"ronw_{latest_fy_suffix}",
-                    f"Return on Net Worth ({latest_fy_label})",
-                    "valuation",
-                    issuer_peer_meta["ronw_pct"],
-                    issuer_peer_meta["ronw_pct"],
-                    "PCT",
-                    issuer_peer_meta["page_number"],
-                    "Basis for Offer Price - Peer Comparison",
-                    issuer_peer_meta["excerpt"],
-                    needle="Our Company",
-                    period=latest_fy_label,
-                    period_months=12,
-                )
-
-        # ---- G. Business Overview (Our Business) ----
+        # ---- G. Business Overview ----
         biz_info = chapter_index.get("our_business")
         if biz_info:
-            for phys in range(
-                biz_info["physical_start"], min(biz_info["physical_end"], biz_info["physical_start"] + 3) + 1
-            ):
-                txt = _pdf_page_text(pdf, phys)
-                ov_m = re.search(r"\bOverview\b\s*\r?\n(.+)", txt, re.I | re.S)
-                if ov_m:
-                    paras = [
-                        p.strip() for p in re.split(r"\r?\n\s*\r?\n", ov_m.group(1)) if len(p.strip()) > 60
-                    ]
-                    raw_ov = re.sub(r"\s+", " ", paras[0] if paras else ov_m.group(1)[:600]).strip()
-                    sents = re.split(r"(?<=[.!?])\s+", raw_ov)
-                    concise_ov = " ".join(sents[:3]).strip()
+            for phys in range(biz_info["physical_start"], min(biz_info["physical_end"], biz_info["physical_start"] + 3) + 1):
+                text = page_text(phys)
+                overview = re.search(r"(?im)^\s*Overview\s*$\n(?:\s*Who we are\s*$\n)?", text)
+                if not overview:
+                    continue
+                text_body = text[overview.end():]
+                body = re.split(r"(?m)^\s*(?:\d{1,2}|\(\d+\)|[*†])\s+(?=[A-Z])|\n\s*\n", text_body, maxsplit=1)[0]
+                source = _complete_sentences(body, 3)
+                if not source and body != text_body and "," in body:
+                    # A page-foot note can interrupt the opening paragraph. Keep
+                    # the complete clauses before its trailing subordinate phrase.
+                    source = " ".join(body.rsplit(",", 1)[0].split())
+                if source:
+                    markers = set(re.findall(r"(?m)^\s*(\d{1,2})\s+(?=[A-Z])", text_body[len(body):]))
+                    cleaned = re.sub(
+                        r"(?<=[A-Za-z”’])\s*(\d{1,2})(?=\s|[),.;])",
+                        lambda m: "" if m[1] in markers else m[0], source,
+                    ).strip()
+                    cleaned = re.sub(r"\s+([,;.)])", r"\1", cleaned)
+                    if source[-1] not in ".!?":
+                        cleaned += "."
                     add_rhp_field(
-                        "business_overview",
-                        "Business Overview",
-                        "issuer",
-                        _clean_excerpt(concise_ov, 520),
-                        _clean_excerpt(concise_ov, 520),
-                        "TEXT",
-                        phys,
-                        "Our Business - Overview",
-                        concise_ov,
-                        needle="Overview",
-                        criticality="NON_CRITICAL",
+                        "business_overview", "Business Overview", "issuer", cleaned, source,
+                        "TEXT", phys, "Our Business - Overview", source,
+                        needle=source[:75], criticality="NON_CRITICAL",
                     )
                     break
 
         # ---- H. Top Risk Factors ----
         rf_info = chapter_index.get("risk_factors")
         if rf_info:
-            rf_snippets: list[str] = []
-            rf_page = rf_info["physical_start"]
-            for phys in range(
-                rf_info["physical_start"], min(rf_info["physical_end"], rf_info["physical_start"] + 5) + 1
-            ):
-                if rf_snippets and phys != rf_page:
-                    break  # One citation cannot support risk headings from other physical pages.
-                txt = _pdf_page_text(pdf, phys)
-                # Numbered risk headings: "1. Our business..." / "2. ..."
-                for m in re.finditer(r"(?:^|\n)\s*([1-5])\.\s+([A-Z][^\n]{25,220}(?:\n[^\n]{10,160})?)", txt):
-                    num_idx = int(m.group(1))
-                    if len(rf_snippets) + 1 == num_idx:
-                        if num_idx == 1:
-                            rf_page = phys
-                        clean_rf = re.sub(r"\s+", " ", m.group(2)).strip()
-                        first_sent = re.split(r"(?<=[.!?])\s+", clean_rf)[0]
-                        rf_snippets.append(f"{num_idx}. {first_sent}")
-                if len(rf_snippets) >= 5:
+            expected = 1
+            for phys in range(rf_info["physical_start"], min(rf_info["physical_end"], rf_info["physical_start"] + 10) + 1):
+                text = page_text(phys)
+                matches = list(re.finditer(r"(?m)^\s*([1-9]\d?)\.\s+(?=[A-Z])", text))
+                for pos, match in enumerate(matches):
+                    if int(match[1]) != expected:
+                        continue
+                    end = matches[pos + 1].start() if pos + 1 < len(matches) else len(text)
+                    body = _complete_sentences(text[match.end():end], 1)
+                    if not body or len(body) < 26:
+                        continue
+                    key = "top_risks" if expected == 1 else f"top_risk_{expected}"
+                    excerpt = f"{expected}. {body}"
+                    add_rhp_field(
+                        key, f"Disclosed Risk Factor {expected}", "risk", excerpt, excerpt,
+                        "TEXT", phys, "Risk Factors", excerpt,
+                        needle=excerpt[:75], criticality="NON_CRITICAL",
+                    )
+                    expected += 1
+                    if expected > 5:
+                        break
+                if expected > 5:
                     break
-            if rf_snippets:
-                joined_risks = " | ".join(rf_snippets)
-                add_rhp_field(
-                    "top_risks",
-                    "Top Disclosed Risk Factors",
-                    "risk",
-                    _clean_excerpt(joined_risks, 650),
-                    _clean_excerpt(joined_risks, 650),
-                    "TEXT",
-                    rf_page,
-                    "Risk Factors",
-                    _pdf_page_text(pdf, rf_page),
-                    needle=rf_snippets[0][:40],
-                    criticality="NON_CRITICAL",
-                )
 
         return fields, peers
     finally:
@@ -2120,7 +2226,9 @@ def parse_price_band_ad(
                 bbox=bb,
                 crop_image_path=crop_cache[ck],
                 ocr_engine=ocr_engine,
-                confidence=float(line["confidence"]),
+                method="ocr_line",
+                page_text=line["text"],
+                ocr_score=float(line["confidence"]),
                 validation_status="NEEDS_REVIEW" if is_low else "EXTRACTED",
                 is_mandatory=is_mandatory,
                 criticality=criticality,
@@ -2482,6 +2590,8 @@ def parse_anchor_letter(
     main_total_inr: Decimal | None = None
     main_total_page = 1
     main_total_excerpt = ""
+    total_shares_token = total_inr_token = None
+    main_total_text = ""
 
     with pdfplumber.open(str(path)) as pdf:
         # Step 1: Parse Page 1 preamble for anchor shares & anchor price.
@@ -2511,6 +2621,7 @@ def parse_anchor_letter(
                         "Anchor Allocation Summary",
                         alloc_m.group(0),
                         crop_image_path=p1_crop,
+                        page_text=p1_text,
                         ocr_engine="pdfplumber",
                     )
                 )
@@ -2528,6 +2639,7 @@ def parse_anchor_letter(
                         "Anchor Allocation Summary",
                         alloc_m.group(0),
                         crop_image_path=p1_crop,
+                        page_text=p1_text,
                         ocr_engine="pdfplumber",
                     )
                 )
@@ -2567,6 +2679,7 @@ def parse_anchor_letter(
                                 mf_m.group(0),
                                 bbox=bb_mf,
                                 crop_image_path=mf_crop,
+                                page_text=page_text,
                                 ocr_engine="pdfplumber",
                             )
                         )
@@ -2585,6 +2698,7 @@ def parse_anchor_letter(
                                 mf_m.group(0),
                                 bbox=bb_mf,
                                 crop_image_path=mf_crop,
+                                page_text=page_text,
                                 ocr_engine="pdfplumber",
                             )
                         )
@@ -2603,6 +2717,7 @@ def parse_anchor_letter(
                                 mf_m.group(0),
                                 bbox=bb_mf,
                                 crop_image_path=mf_crop,
+                                page_text=page_text,
                                 ocr_engine="pdfplumber",
                                 is_mandatory=False,
                                 criticality="NON_CRITICAL",
@@ -2623,6 +2738,7 @@ def parse_anchor_letter(
                                 mf_m.group(0),
                                 bbox=bb_mf,
                                 crop_image_path=mf_crop,
+                                page_text=page_text,
                                 ocr_engine="pdfplumber",
                                 is_mandatory=False,
                                 criticality="NON_CRITICAL",
@@ -2653,7 +2769,9 @@ def parse_anchor_letter(
                             main_total_shares = parse_indian_number(c2)
                             main_total_inr = parse_indian_number(c5)
                             main_total_page = pno
-                            main_total_excerpt = f"TOTAL: {c2} shares ({c3}) = ₹{c5}"
+                            main_total_excerpt = " ".join(cell for cell in cells if cell)
+                            main_total_text = page_text
+                            total_shares_token, total_inr_token = c2, c5
                             section_mode = "POST_MAIN"
                         continue
 
@@ -2699,11 +2817,12 @@ def parse_anchor_letter(
                     "Total Anchor Book Amount (INR)",
                     "anchor",
                     fmt_decimal(main_total_inr),
-                    fmt_decimal(main_total_inr),
+                    total_inr_token,
                     "INR",
                     main_total_page,
                     "Anchor Allocation Table - Total",
                     main_total_excerpt,
+                    page_text=main_total_text,
                     bbox=bb_tot,
                     crop_image_path=tot_crop,
                     ocr_engine="pdfplumber",
@@ -2717,11 +2836,12 @@ def parse_anchor_letter(
                     "Anchor Investor Portion (Shares)",
                     "anchor",
                     fmt_decimal(main_total_shares),
-                    fmt_decimal(main_total_shares),
+                    total_shares_token,
                     "SHARES",
                     main_total_page,
                     "Anchor Allocation Table - Total",
                     main_total_excerpt,
+                    page_text=main_total_text,
                     ocr_engine="pdfplumber",
                 )
             )
@@ -2795,6 +2915,7 @@ def parse_nse_post_anchor(
                     pno,
                     section,
                     excerpt,
+                    page_text=text,
                     bbox=bb,
                     crop_image_path=crop_cache[ck],
                     ocr_engine="pdfplumber",
@@ -3218,8 +3339,9 @@ def parse_rating_rationale(
                     "TEXT",
                     1,
                     "Rating Action",
-                    f"Agency: {agency}",
+                    agency,
                     crop_image_path=p1_crop,
+                    page_text=p1_text,
                     ocr_engine="pdfplumber",
                 )
             )
@@ -3241,6 +3363,7 @@ def parse_rating_rationale(
                     "Rating Header",
                     top_lines[:120],
                     crop_image_path=p1_crop,
+                    page_text=p1_text,
                     ocr_engine="pdfplumber",
                 )
             )
@@ -3274,6 +3397,7 @@ def parse_rating_rationale(
                         "Rating Action",
                         fac_m.group(0),
                         crop_image_path=p1_crop,
+                        page_text=p1_text,
                         ocr_engine="pdfplumber",
                         is_mandatory=False,
                         criticality="NON_CRITICAL",
@@ -3311,6 +3435,7 @@ def parse_rating_rationale(
                     lt_m.group(0),
                     bbox=bb_lt,
                     crop_image_path=lt_crop,
+                    page_text=p1_text,
                     ocr_engine="pdfplumber",
                 )
             )
@@ -3331,6 +3456,7 @@ def parse_rating_rationale(
                         lt_m.group(0),
                         bbox=bb_lt,
                         crop_image_path=lt_crop,
+                        page_text=p1_text,
                         ocr_engine="pdfplumber",
                     )
                 )
@@ -3356,6 +3482,7 @@ def parse_rating_rationale(
                         lt_m.group(0),
                         bbox=bb_lt,
                         crop_image_path=lt_crop,
+                        page_text=p1_text,
                         ocr_engine="pdfplumber",
                     )
                 )
@@ -3381,6 +3508,7 @@ def parse_rating_rationale(
                     "Rating Action",
                     st_m.group(0),
                     crop_image_path=p1_crop,
+                    page_text=p1_text,
                     ocr_engine="pdfplumber",
                     is_mandatory=False,
                     criticality="NON_CRITICAL",
@@ -3408,6 +3536,7 @@ def parse_rating_rationale(
                     "Detailed Rationale",
                     summary,
                     crop_image_path=p1_crop,
+                    page_text=p1_text,
                     ocr_engine="pdfplumber",
                     is_mandatory=False,
                     criticality="NON_CRITICAL",
@@ -3428,6 +3557,7 @@ def parse_rating_rationale(
                         2,
                         "Outlook",
                         om.group(1),
+                        page_text=p2_text,
                         ocr_engine="pdfplumber",
                         is_mandatory=False,
                         criticality="NON_CRITICAL",
@@ -3488,7 +3618,10 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                                     "PCT",
                                     slide_idx,
                                     sec,
-                                    f"{rows[0][reg_col]}: {data_row[reg_col]}",
+                                    row_blob,
+                                    page_text=row_blob,
+                                    method="table_cell",
+                                    binding="1",
                                     ocr_engine="python_pptx",
                                 )
                             )
@@ -3511,7 +3644,10 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                                     "PCT",
                                     slide_idx,
                                     sec,
-                                    f"{rows[0][int_col]}: {data_row[int_col]}",
+                                    row_blob,
+                                    page_text=row_blob,
+                                    method="table_cell",
+                                    binding="1",
                                     ocr_engine="python_pptx",
                                 )
                             )
@@ -3534,7 +3670,10 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                                     "PCT",
                                     slide_idx,
                                     sec,
-                                    f"{rows[0][util_col]}: {data_row[util_col]}",
+                                    row_blob,
+                                    page_text=row_blob,
+                                    method="table_cell",
+                                    binding="1",
                                     ocr_engine="python_pptx",
                                 )
                             )
@@ -3550,10 +3689,10 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                 exp_m = re.search(r"([\d,.]+)\s*(Crore|Cr\.?)", joined, re.I)
             if exp_m:
                 if exp_m.lastindex and exp_m.lastindex >= 3:
-                    dt_str = parse_date_iso(exp_m.group(1))
+                    dt_str = _exposure_as_of(exp_m.group(1))
                     amt = parse_indian_number(exp_m.group(2))
                 else:
-                    dt_str = parse_date_iso(joined)
+                    dt_str = _exposure_as_of(joined)
                     amt = parse_indian_number(exp_m.group(1))
                 if amt is not None:
                     seen.add("cme_existing_exposure_cr")
@@ -3571,6 +3710,7 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                             exp_m.group(0),
                             period=f"AS_ON_{dt_str}" if dt_str else "ISSUE",
                             ocr_engine="python_pptx",
+                            page_text=joined,
                         )
                     )
                 if dt_str and "cme_as_on_date" not in seen:
@@ -3588,11 +3728,12 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                             sec,
                             exp_m.group(0),
                             ocr_engine="python_pptx",
+                            page_text=joined,
                         )
                     )
 
         if "cme_as_on_date" not in seen:
-            dt_fallback = parse_date_iso(joined)
+            dt_fallback = _exposure_as_of(joined)
             if dt_fallback:
                 seen.add("cme_as_on_date")
                 fields.append(
@@ -3608,6 +3749,7 @@ def parse_cme_pptx(doc: DocumentRecord, pptx_path: Path | str) -> list[Extracted
                         sec,
                         joined[:160],
                         ocr_engine="python_pptx",
+                        page_text=joined,
                     )
                 )
 
@@ -3642,7 +3784,8 @@ def parse_public_snapshot(doc: DocumentRecord, path: Path | str) -> list[Extract
     payload: dict[str, Any] = {}
 
     if suffix == ".json":
-        payload = json.loads(src.read_text(encoding="utf-8"))
+        raw_text = src.read_text(encoding="utf-8")
+        payload = json.loads(raw_text, parse_float=Decimal)
         if retrieved_ts is None and payload.get("retrieved_at"):
             try:
                 parsed_ts = datetime.fromisoformat(str(payload["retrieved_at"]).replace("Z", "+00:00"))
@@ -3651,7 +3794,6 @@ def parse_public_snapshot(doc: DocumentRecord, path: Path | str) -> list[Extract
                 retrieved_ts = parsed_ts
             except ValueError:
                 retrieved_ts = None
-        raw_text = json.dumps(payload, ensure_ascii=False)
     elif suffix in {".html", ".htm"}:
         parser = _SimpleHTMLTextExtractor()
         parser.feed(src.read_text(encoding="utf-8", errors="ignore"))
@@ -3685,6 +3827,7 @@ def parse_public_snapshot(doc: DocumentRecord, path: Path | str) -> list[Extract
         excerpt: str,
         *,
         is_gmp: bool = False,
+        evidence_token: str | None = None,
     ) -> None:
         cav: str | None = None
         if is_gmp:
@@ -3704,7 +3847,10 @@ def parse_public_snapshot(doc: DocumentRecord, path: Path | str) -> list[Extract
                 "Public Market Snapshot",
                 excerpt,
                 ocr_engine="manual",
-                confidence=0.90 if not is_stale else 0.70,
+                method="labelled_row" if payload else "regex_scoped",
+                page_text=raw_text,
+                binding="0.85" if payload else "0.65",
+                evidence_token=evidence_token,
                 validation_status=val_status,
                 is_mandatory=False,
                 criticality="NON_CRITICAL",
@@ -3722,17 +3868,21 @@ def parse_public_snapshot(doc: DocumentRecord, path: Path | str) -> list[Extract
             ("retail_subscription_x", "retail_subscription_x", "Retail Subscription Multiple", "X", False),
             ("total_subscription_x", "total_subscription_x", "Total Subscription Multiple", "X", False),
         ]:
-            if payload.get(jkey) is not None:
-                d = parse_indian_number(str(payload[jkey]))
-                if d is not None:
+            value = payload.get(jkey)
+            if value is not None:
+                d = value if isinstance(value, Decimal) else parse_indian_number(str(value))
+                entry = re.finditer(rf'{re.escape(json.dumps(jkey))}\s*:\s*("(?:\\.|[^"\\])*"|[-+\d.eE]+)', raw_text)
+                matches = [m for m in entry if json.loads(m[1], parse_float=Decimal) == value]
+                if d is not None and d.is_finite() and len(matches) == 1:
                     emit_market(
                         fkey,
                         fname,
                         fmt_decimal(d),
-                        str(payload[jkey]),
+                        str(value),
                         unit,
-                        f"{jkey}={payload[jkey]}",
+                        matches[0][0],
                         is_gmp=is_gmp,
+                        evidence_token=matches[0][1],
                     )
     else:
         # Regex extraction on HTML / text / DOCX snapshots
