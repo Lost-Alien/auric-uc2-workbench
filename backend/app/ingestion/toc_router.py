@@ -25,7 +25,7 @@ CHAPTER_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("the_offer", re.compile(r"^THE\s+(?:OFFER|ISSUE)$", re.I)),
     (
         "summary_financials",
-        re.compile(r"\bSUMMARY\s+(?:OF\s+)?FINANCIAL\s+INFORMATION\b", re.I),
+        re.compile(r"\bSUMMARY\s+(?:OF\s+)?(?:RESTATED\s+(?:CONSOLIDATED\s+|STANDALONE\s+)?)?FINANCIAL\s+INFORMATION\b", re.I),
     ),
     (
         "contingent_liabilities",
@@ -44,14 +44,22 @@ CHAPTER_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "restated_financials",
         re.compile(
-            r"\bRESTATED\s+(?:CONSOLIDATED\s+|STANDALONE\s+)?FINANCIAL\s+(?:STATEMENTS|INFORMATION)|\bRESTATED\s+SUMMARY\s+STATEMENTS\b\b",
+            r"\bRESTATED\s+(?:CONSOLIDATED\s+|STANDALONE\s+)?(?:FINANCIAL\s+(?:STATEMENTS|INFORMATION)|SUMMARY\s+STATEMENTS)\b",
+            re.I,
+        ),
+    ),
+    (
+        "profit_and_loss",
+        re.compile(
+            r"^(?:(?:SUMMARY|RESTATED|CONSOLIDATED|STANDALONE|STATEMENTS?\s+OF)\s+)*PROFITS?\s+(?:AND|&)\s+LOSS$",
             re.I,
         ),
     ),
     (
         "mdna",
         re.compile(
-            r"\bMANAGEMENT['’]?S?\s+DISCUSSION\s+AND\s+ANALYSIS\b",
+            r"\bMANAGEMENT['’]?S?\s+DISCUSSION\s+AND\s+ANALYSIS"
+            r"(?:\s+OF\s+(?:OUR\s+)?FINANCIAL\s+CONDITION\s+AND\s+RESULTS\s+OF\s+OPERATIONS)?\b",
             re.I,
         ),
     ),
@@ -98,7 +106,7 @@ def _parse_bookmarks(doc: pdfium.PdfDocument, total_pages: int) -> dict[str, dic
     raw_entries: list[tuple[str, int]] = []
     try:
         for item in doc.get_toc():
-            if item.page_index is None or item.page_index < 0:
+            if item.page_index is None or not 0 <= item.page_index < total_pages:
                 continue
             title = _normalize_title(item.title or "")
             if title:
@@ -115,10 +123,7 @@ def _parse_bookmarks(doc: pdfium.PdfDocument, total_pages: int) -> dict[str, dic
         if key and key not in mapped:
             mapped[key] = (title, phys_page)
 
-    if len(mapped) < 5:
-        return {}
-
-    sorted_phys = sorted({p for _, p in raw_entries})
+    sorted_phys = sorted({p for _, p in mapped.values()})
     result: dict[str, dict[str, Any]] = {}
     for key, (title, start_p) in mapped.items():
         next_pages = [p for p in sorted_phys if p > start_p]
@@ -162,7 +167,7 @@ def _parse_printed_toc(doc: pdfium.PdfDocument, total_pages: int) -> tuple[list[
                     continue
                 candidate = f"{pending} {ln}".strip() if pending else ln
                 m = _TOC_LINE_RE.match(candidate)
-                if not m and "." in candidate:
+                if not m:
                     m = _TRAILING_PAGE_RE.match(candidate)
                 if m:
                     title = _normalize_title(m.group("title"))
@@ -254,55 +259,25 @@ def _calibrate_page_offset(
     return best_offset
 
 
+def _heading_lines(text: str) -> list[str]:
+    lines = [_SECTION_PREFIX_RE.sub("", _normalize_title(line)) for line in text.splitlines() if line.strip()]
+    top = lines[:12]
+    if any("TABLE OF CONTENTS" in line.upper() or re.search(r"\.{3,}\s*\d+$", line) for line in top):
+        return []
+    return top + [f"{first} {second}" for first, second in zip(top, top[1:])]
+
+
 def _fallback_header_scan(doc: pdfium.PdfDocument, total_pages: int) -> dict[str, dict[str, Any]]:
     """Full-document regex header fallback for unseen RHPs lacking a parseable TOC."""
     found: dict[str, tuple[str, int]] = {}
-    strict_headers: list[tuple[str, re.Pattern[str]]] = [
-        ("risk_factors", re.compile(r"^\s*(?:SECTION\s+II\s*[\-–—:]\s*)?RISK\s+FACTORS\s*$", re.M)),
-        ("the_offer", re.compile(r"^\s*THE\s+(?:OFFER|ISSUE)\s*$", re.M)),
-        (
-            "summary_financials",
-            re.compile(r"^\s*SUMMARY\s+(?:OF\s+)?FINANCIAL\s+INFORMATION\s*$", re.M),
-        ),
-        (
-            "contingent_liabilities",
-            re.compile(r"^\s*(?:SUMMARY\s+OF\s+)?CONTINGENT\s+LIABILITIES\s*$", re.M),
-        ),
-        ("capital_structure", re.compile(r"^\s*CAPITAL\s+STRUCTURE\s*$", re.M)),
-        ("objects_of_offer", re.compile(r"^\s*OBJECTS\s+OF\s+THE\s+(?:OFFER|ISSUE)\s*$", re.M)),
-        (
-            "basis_for_offer_price",
-            re.compile(r"^\s*BASIS\s+FOR\s+(?:THE\s+)?(?:OFFER|ISSUE)\s+PRICE\s*$", re.M),
-        ),
-        ("industry_overview", re.compile(r"^\s*INDUSTRY\s+OVERVIEW\s*$", re.M)),
-        ("our_business", re.compile(r"^\s*OUR\s+BUSINESS\s*$", re.M)),
-        ("management", re.compile(r"^\s*(?:OUR\s+)?MANAGEMENT\s*$", re.M)),
-        ("promoters", re.compile(r"^\s*(?:OUR\s+)?PROMOTERS(?:\s+AND\s+PROMOTER\s+GROUP)?\s*$", re.M)),
-        (
-            "restated_financials",
-            re.compile(
-                r"^\s*RESTATED\s+(?:CONSOLIDATED\s+|STANDALONE\s+)?FINANCIAL\s+(?:STATEMENTS|INFORMATION)|\bRESTATED\s+SUMMARY\s+STATEMENTS\b\s*$",
-                re.M,
-            ),
-        ),
-        (
-            "mdna",
-            re.compile(r"^\s*MANAGEMENT['’]?S?\s+DISCUSSION\s+AND\s+ANALYSIS", re.M),
-        ),
-        ("offer_structure", re.compile(r"^\s*(?:OFFER|ISSUE)\s+STRUCTURE\s*$", re.M)),
-    ]
-
     for phys in range(1, total_pages + 1):
-        txt = _extract_page_text(doc, phys)
-        top_block = "\n".join(txt.splitlines()[:10])
-        if "TABLE OF CONTENTS" in top_block.upper():
-            continue
-        for key, pat in strict_headers:
-            if key not in found and pat.search(top_block):
-                m = pat.search(top_block)
-                found[key] = (_normalize_title(m.group(0)) if m else key, phys)
+        for line in _heading_lines(_extract_page_text(doc, phys)):
+            for key, pattern in CHAPTER_PATTERNS:
+                if key not in found and pattern.fullmatch(line):
+                    found[key] = (line, phys)
 
-    sorted_starts = sorted({p for _, p in found.values()})
+    sorted_starts = sorted({p for key, (_, p) in found.items()
+                            if key not in {"profit_and_loss", "contingent_liabilities"}})
     result: dict[str, dict[str, Any]] = {}
     for key, (title, start_p) in found.items():
         next_pages = [p for p in sorted_starts if p > start_p]
@@ -338,43 +313,54 @@ def build_rhp_chapter_index(pdf_path: Path) -> dict[str, dict[str, Any]]:
         if total_pages == 0:
             return {}
 
-        # 1) Try native bookmarks first.
-        index = _parse_bookmarks(doc, total_pages)
-        offset = 0
+        patterns = dict(CHAPTER_PATTERNS)
+        heading_cache: dict[int, list[str]] = {}
 
-        # 2) Printed Table of Contents parser (pages 1..15) + offset calibration.
-        if not index:
-            toc_entries, last_toc_page = _parse_printed_toc(doc, total_pages)
-            if toc_entries:
-                offset = _calibrate_page_offset(doc, toc_entries, last_toc_page, total_pages)
-                sorted_printed = sorted({pg for _, pg in toc_entries})
+        def matches(key: str, page: int) -> bool:
+            if not 1 <= page <= total_pages:
+                return False
+            if page not in heading_cache:
+                heading_cache[page] = _heading_lines(_extract_page_text(doc, page))
+            return any(patterns[key].fullmatch(line) for line in heading_cache[page])
 
-                for title, printed_pg in toc_entries:
-                    key = _match_canonical_key(title)
-                    if not key or key in index:
-                        continue
-                    phys_start = min(max(1, printed_pg + offset), total_pages)
-                    next_printed = [pg for pg in sorted_printed if pg > printed_pg]
-                    if next_printed:
-                        phys_end = min(max(phys_start, next_printed[0] + offset - 1), total_pages)
-                    else:
-                        phys_end = total_pages
-                    index[key] = {
-                        "title": title,
-                        "printed_start": printed_pg,
-                        "physical_start": phys_start,
-                        "physical_end": phys_end,
-                        "offset": offset,
-                        "method": "printed_toc",
-                        "total_pages": total_pages,
-                    }
+        index = {
+            key: info for key, info in _parse_bookmarks(doc, total_pages).items()
+            if matches(key, info["physical_start"])
+        }
+        toc_entries, last_toc_page = _parse_printed_toc(doc, total_pages)
+        offset = _calibrate_page_offset(doc, toc_entries, last_toc_page, total_pages) if toc_entries else 0
+        sorted_printed = sorted({page for _, page in toc_entries})
+        for title, printed in toc_entries:
+            key = _match_canonical_key(title)
+            if not key:
+                continue
+            nearby = (0, 1, -1, 2, -2, 3, -3, 4, -4)
+            page = next((printed + offset + delta for delta in nearby if matches(key, printed + offset + delta)), None)
+            if page is None or (key in index and index[key]["physical_start"] < page):
+                continue
+            local_offset = page - printed
+            following = next((p for p in sorted_printed if p > printed), None)
+            end = min(total_pages, following + local_offset - 1) if following else total_pages
+            index[key] = {
+                "title": title,
+                "printed_start": printed,
+                "physical_start": page,
+                "physical_end": end,
+                "offset": local_offset,
+                "method": "printed_toc",
+                "total_pages": total_pages,
+            }
 
-        # 3) Full-document regex fallback if TOC had fewer than 4 chapters.
-        if len(index) < 4:
-            fallback = _fallback_header_scan(doc, total_pages)
-            for key, info in fallback.items():
-                if key not in index:
-                    index[key] = info
+        if patterns.keys() - index.keys() - {"profit_and_loss"}:
+            for key, info in _fallback_header_scan(doc, total_pages).items():
+                index.setdefault(key, info)
+
+        # A recognized sibling heading bounds a route even when the TOC omits it.
+        siblings = {info["physical_start"] for key, info in index.items()
+                    if key not in {"contingent_liabilities", "profit_and_loss"}}
+        for info in index.values():
+            following = min((page for page in siblings if page > info["physical_start"]), default=total_pages + 1)
+            info["physical_end"] = min(info["physical_end"], following - 1)
 
         # Always register Cover Pages (physical pages 1..min(3, offset or 3)).
         cover_end = min(total_pages, max(1, min(offset, 4) if offset > 0 else 3))
