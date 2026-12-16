@@ -1,0 +1,173 @@
+[
+  {
+    "slug": "atomberg-technologies",
+    "issuer": "Atomberg Technologies Limited",
+    "segment": "MAINBOARD",
+    "sector": "Consumer appliances",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796617177892.pdf",
+    "filename": "atomberg-technologies-rhp.pdf"
+  },
+  {
+    "slug": "veritas-finance",
+    "issuer": "Veritas Finance Limited",
+    "segment": "MAINBOARD",
+    "sector": "Non-bank lending",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796963161800.pdf",
+    "filename": "veritas-finance-rhp.pdf"
+  },
+  {
+    "slug": "hyundai-motor-india",
+    "issuer": "Hyundai Motor India Limited",
+    "segment": "MAINBOARD",
+    "sector": "Automotive manufacturing",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/oct-2024/hyundai-motor-india-limited-rhp_87531.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2024/1728898802128.PDF",
+    "filename": "hyundai-motor-india-rhp.pdf"
+  },
+  {
+    "slug": "swiggy",
+    "issuer": "Swiggy Limited",
+    "segment": "MAINBOARD",
+    "sector": "Food delivery and quick commerce",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/oct-2024/swiggy-limited-rhp_88045.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2024/1730179002038.pdf",
+    "filename": "swiggy-rhp.pdf"
+  },
+  {
+    "slug": "bajaj-housing-finance",
+    "issuer": "Bajaj Housing Finance Limited",
+    "segment": "MAINBOARD",
+    "sector": "Housing finance",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/aug-2024/bajaj-housing-finance-limited-rhp_86381.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2024/1725261096059.pdf",
+    "filename": "bajaj-housing-finance-rhp.pdf"
+  },
+  {
+    "slug": "senores-pharmaceuticals",
+    "issuer": "Senores Pharmaceuticals Limited",
+    "segment": "MAINBOARD",
+    "sector": "Pharmaceutical formulations",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/dec-2024/senores-pharmaceuticals-limited-rhp_89951.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2024/1734324745337.PDF",
+    "filename": "senores-pharmaceuticals-rhp.pdf"
+  },
+  {
+    "slug": "sar-televenture",
+    "issuer": "SAR Televenture Limited",
+    "segment": "SME",
+    "sector": "Telecommunications infrastructure",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://nsearchives.nseindia.com/emerge/corporates/content/SAR_Televenture_RHP.pdf",
+    "filename": "sar-televenture-rhp.pdf"
+  },
+  {
+    "slug": "ganesh-green-bharat",
+    "issuer": "Ganesh Green Bharat Limited",
+    "segment": "SME",
+    "sector": "Solar equipment and electrical contracting",
+    "split": "dev",
+    "filing_type": "RHP",
+    "source_url": "https://ganeshgreen.com/media/ewdikqym/rhp.pdf",
+    "filename": "ganesh-green-bharat-rhp.pdf"
+  },
+  {
+    "slug": "concord-biotech",
+    "issuer": "Concord Biotech Limited",
+    "segment": "MAINBOARD",
+    "sector": "Fermentation-based pharmaceutical ingredients",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/jul-2023/concord-biotech-limited-rhp_74629.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2023/1690775995930.pdf",
+    "filename": "concord-biotech-rhp.pdf"
+  },
+  {
+    "slug": "ntpc-green-energy",
+    "issuer": "NTPC Green Energy Limited",
+    "segment": "MAINBOARD",
+    "sector": "Renewable power generation",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/nov-2024/ntpc-green-energy-limited-rhp_88431.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1731472004028.PDF",
+    "filename": "ntpc-green-energy-rhp.pdf"
+  },
+  {
+    "slug": "tata-technologies",
+    "issuer": "Tata Technologies Limited",
+    "segment": "MAINBOARD",
+    "sector": "Engineering and product development services",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/nov-2023/tata-technologies-limited-rhp_79133.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2023/1700031801352.pdf",
+    "filename": "tata-technologies-rhp.pdf"
+  },
+  {
+    "slug": "turtlemint-fintech",
+    "issuer": "Turtlemint Fintech Solutions Limited",
+    "segment": "MAINBOARD",
+    "sector": "Insurance distribution technology",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/jun-2026/turtlemint-fintech-solutions-limited-rhp_102389.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2026/1782360046043.pdf",
+    "filename": "turtlemint-fintech-rhp.pdf"
+  },
+  {
+    "slug": "encube-ethicals",
+    "issuer": "Encube Ethicals Limited",
+    "segment": "MAINBOARD",
+    "sector": "Topical pharmaceutical manufacturing",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2026/1796012913005.pdf",
+    "filename": "encube-ethicals-rhp.pdf"
+  },
+  {
+    "slug": "swara-baby-products",
+    "issuer": "Swara Baby Products Limited",
+    "segment": "MAINBOARD",
+    "sector": "Infant hygiene products",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.sebi.gov.in/filings/public-issues/nov-2026/swara-baby-products-limited-rhp_103317.html",
+    "pdf_url": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2026/1796010336388.pdf",
+    "filename": "swara-baby-products-rhp.pdf"
+  },
+  {
+    "slug": "baweja-studios",
+    "issuer": "Baweja Studios Limited",
+    "segment": "SME",
+    "sector": "Film and media production",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.bawejastudios.com/uploads/1705651538.pdf",
+    "filename": "baweja-studios-rhp.pdf"
+  },
+  {
+    "slug": "three-m-paper-boards",
+    "issuer": "Three M Paper Boards Limited",
+    "segment": "SME",
+    "sector": "Recycled paperboard manufacturing",
+    "split": "holdout",
+    "filing_type": "RHP",
+    "source_url": "https://www.bseindia.com/corporates/download/385518/SME_IPO%20Open/RHP%20THREE%20M%20PAPER%20-%20FINAL_20240706192031.pdf",
+    "pdf_url": "https://www.threempaper.com/pdf/RHP_Final_ThreeMPaper.pdf",
+    "filename": "three-m-paper-boards-rhp.pdf"
+  }
+]
