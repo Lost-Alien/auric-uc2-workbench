@@ -123,12 +123,12 @@ function ConflictResolverCard({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-3 rounded-lg bg-[#FAF7F2] border border-[#D4C9B8] p-3.5 space-y-3"
+      className="mt-3 rounded-lg bg-[#F7F6F2] border border-[#D6D1C7] p-3.5 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B185F]">
-          <GitMerge className="w-4 h-4 text-[#E5621B]" aria-hidden="true" />
-          Inline Conflict Resolution Drawer (Human Selection Required — Never Auto-Resolved)
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B185F]">
+          <GitMerge className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
+          Inline Conflict Resolution Drawer (Human Selection Required; Never Auto-Resolved)
         </div>
         <span className="font-mono text-[10.5px] text-stone-600">
           Target: {exc.target_key}
@@ -137,7 +137,7 @@ function ConflictResolverCard({
 
       {/* Side-by-side Tier Candidates */}
       <fieldset className="space-y-2">
-        <legend className="text-[11px] font-semibold text-[#180B29] mb-1">
+        <legend className="text-[11px] font-semibold text-[#15121C] mb-1">
           Select Authoritative Source Value (Side-by-Side Comparison)
         </legend>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -160,7 +160,7 @@ function ConflictResolverCard({
                 className={`rounded-lg border p-3 transition-all ${
                   isChecked
                     ? "bg-[#F3EFFA] border-[#3B185F] ring-1 ring-[#3B185F]"
-                    : "bg-white border-[#E3DACB] hover:border-[#3B185F]/40"
+                    : "bg-white border-[#E4E0D8] hover:border-[#3B185F]/40"
                 }`}
               >
                 <label className="flex items-start gap-2.5 cursor-pointer">
@@ -177,11 +177,11 @@ function ConflictResolverCard({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-[#180B29] text-white font-mono text-[10px] font-bold px-1.5 py-0.5">
+                      <span className="rounded bg-[#F1EFE9] text-[#5A5566] font-mono text-[10px] font-semibold px-1.5 py-0.5">
                         Tier {cand.source_tier ?? "?"}
                       </span>
                       {isSuggested && (
-                        <span className="rounded bg-amber-100 border border-amber-300 text-[#9A3412] text-[10px] font-bold px-1.5 py-0.5">
+                        <span className="rounded bg-amber-50/70 border border-amber-200/80 text-[#9A3412] text-[10px] font-semibold px-1.5 py-0.5">
                           Precedence Hint (Not Auto-Applied)
                         </span>
                       )}
@@ -192,7 +192,7 @@ function ConflictResolverCard({
                       )}
                     </div>
 
-                    <div className="font-mono text-base font-bold text-[#180B29] mt-1.5 tabular-nums">
+                    <div className="font-mono text-base font-semibold text-[#15121C] mt-1.5 tabular-nums">
                       {formatExactFieldValue(
                         cand.value !== undefined && cand.value !== null
                           ? String(cand.value)
@@ -208,14 +208,14 @@ function ConflictResolverCard({
                         : ""}
                     </div>
                     {cand.section && (
-                      <div className="text-[10.5px] text-stone-500 truncate">
+                      <div className="text-[10.5px] text-stone-500 break-words">
                         Section: {cand.section}
                       </div>
                     )}
                   </div>
                 </label>
 
-                <div className="mt-2 pt-2 border-t border-[#EFE9DD] flex justify-end">
+                <div className="mt-2 pt-2 border-t border-[#E4E0D8] flex justify-end">
                   <button
                     type="button"
                     onClick={() => onInspectCandidate(cand, exc, matchedField)}
@@ -245,7 +245,7 @@ function ConflictResolverCard({
         <div className="sm:col-span-2">
           <label
             htmlFor={`rationale-${exc.exception_id}`}
-            className="block text-[11px] font-semibold text-[#180B29] mb-1"
+            className="block text-[11px] font-semibold text-[#15121C] mb-1"
           >
             Mandatory Human Resolution Rationale <span aria-hidden="true">*</span>
           </label>
@@ -256,7 +256,7 @@ function ConflictResolverCard({
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
             placeholder="Document why this source takes precedence (e.g., Tier 1 RHP audited restated table supersedes public portal snapshot)."
-            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#180B29] disabled:bg-stone-100"
+            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
           />
         </div>
 
@@ -264,7 +264,7 @@ function ConflictResolverCard({
           <div>
             <label
               htmlFor={`actor-${exc.exception_id}`}
-              className="block text-[11px] font-semibold text-[#180B29] mb-1"
+              className="block text-[11px] font-semibold text-[#15121C] mb-1"
             >
               Approving Reviewer
             </label>
@@ -274,14 +274,14 @@ function ConflictResolverCard({
               disabled={isAuditor || isHistoricalView}
               value={actor}
               onChange={(e) => setActor(e.target.value)}
-              className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#180B29] disabled:bg-stone-100"
+              className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || isAuditor || isHistoricalView}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#E5621B] hover:bg-[#cf5413] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             {isAuditor && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
             {submitting
@@ -365,14 +365,14 @@ function ManualExceptionResolverCard({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-3 rounded-lg bg-[#FAF7F2] border border-[#D4C9B8] p-3.5 space-y-3"
+      className="mt-3 rounded-lg bg-[#F7F6F2] border border-[#D6D1C7] p-3.5 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B185F]">
-          <Edit3 className="w-4 h-4 text-[#E5621B]" aria-hidden="true" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B185F]">
+          <Edit3 className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
           {isMissing
-            ? "Inline Human Resolution — Supply Verified Missing Field"
-            : "Inline Human Resolution — Verify or Correct Low-Confidence OCR Value"}
+            ? "Inline Human Resolution; Supply Verified Missing Field"
+            : "Inline Human Resolution; Verify or Correct Low-Confidence OCR Value"}
         </div>
         <span className="font-mono text-[10.5px] text-stone-600">
           Target: {exc.target_key}
@@ -393,7 +393,7 @@ function ManualExceptionResolverCard({
         <div>
           <label
             htmlFor={`manual-val-${exc.exception_id}`}
-            className="block text-[11px] font-semibold text-[#180B29] mb-1"
+            className="block text-[11px] font-semibold text-[#15121C] mb-1"
           >
             {isMissing ? "Verified Value" : "Confirmed / Corrected Value"}{" "}
             <span aria-hidden="true">*</span>
@@ -412,14 +412,14 @@ function ManualExceptionResolverCard({
                 ? `Enter verified value for ${exc.target_key} (never guessed)`
                 : "Confirm or correct OCR extraction"
             }
-            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 font-mono text-xs text-[#180B29] disabled:bg-stone-100"
+            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 font-mono text-xs text-[#15121C] disabled:bg-stone-100"
           />
         </div>
 
         <div>
           <label
             htmlFor={`manual-src-${exc.exception_id}`}
-            className="block text-[11px] font-semibold text-[#180B29] mb-1"
+            className="block text-[11px] font-semibold text-[#15121C] mb-1"
           >
             Authoritative Source Reference
           </label>
@@ -430,7 +430,7 @@ function ManualExceptionResolverCard({
             value={sourceRef}
             onChange={(e) => setSourceRef(e.target.value)}
             placeholder="e.g., RHP p. 142 / CARE Rating Letter / NSE Filing"
-            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#180B29] disabled:bg-stone-100"
+            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
           />
         </div>
       </div>
@@ -439,7 +439,7 @@ function ManualExceptionResolverCard({
         <div className="sm:col-span-2">
           <label
             htmlFor={`manual-rationale-${exc.exception_id}`}
-            className="block text-[11px] font-semibold text-[#180B29] mb-1"
+            className="block text-[11px] font-semibold text-[#15121C] mb-1"
           >
             Mandatory Human Resolution Rationale <span aria-hidden="true">*</span>
           </label>
@@ -454,7 +454,7 @@ function ManualExceptionResolverCard({
                 ? "Document where this value was confirmed (e.g., verified against BRLM confirmation email & RHP addendum)."
                 : "Confirm visual check of 300-DPI OCR crop in Right Rail and state why value is accepted or amended."
             }
-            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#180B29] disabled:bg-stone-100"
+            className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
           />
         </div>
 
@@ -462,7 +462,7 @@ function ManualExceptionResolverCard({
           <div>
             <label
               htmlFor={`manual-actor-${exc.exception_id}`}
-              className="block text-[11px] font-semibold text-[#180B29] mb-1"
+              className="block text-[11px] font-semibold text-[#15121C] mb-1"
             >
               Approving Reviewer
             </label>
@@ -472,7 +472,7 @@ function ManualExceptionResolverCard({
               disabled={isAuditor || isHistoricalView}
               value={actor}
               onChange={(e) => setActor(e.target.value)}
-              className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#180B29] disabled:bg-stone-100"
+              className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
             />
           </div>
 
@@ -486,7 +486,7 @@ function ManualExceptionResolverCard({
                 ? "Switch to latest revision to resolve exceptions"
                 : undefined
             }
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#E5621B] hover:bg-[#cf5413] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             {isAuditor && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
             {submitting
@@ -543,11 +543,11 @@ export default function ExceptionsTab({
   return (
     <div className="space-y-3">
       {/* Filters */}
-      <div className="rounded-lg bg-white border border-[#E3DACB] p-3 space-y-2.5 shadow-xs">
+      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 space-y-2.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#E5621B]" aria-hidden="true" />
-            <h2 className="font-serif-display text-sm font-bold text-[#180B29]">
+            <AlertTriangle className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
+            <h2 className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
               Exceptions &amp; Conflict Resolution Gate
             </h2>
           </div>
@@ -566,8 +566,8 @@ export default function ExceptionsTab({
                 onClick={() => setStatusFilter(s.id)}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                   statusFilter === s.id
-                    ? "bg-[#180B29] text-white"
-                    : "bg-[#F6F2EB] text-stone-700 hover:bg-[#ECE4D7] border border-[#E3DACB]"
+                    ? "bg-[#F1EFE9] text-[#5A5566]"
+                    : "bg-[#F7F6F2] text-stone-700 hover:bg-[#F1EFE9] border border-[#E4E0D8]"
                 }`}
               >
                 {s.label}
@@ -580,10 +580,10 @@ export default function ExceptionsTab({
           <button
             type="button"
             onClick={() => setCatFilter("ALL")}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
               catFilter === "ALL"
-                ? "bg-[#3B185F] text-white"
-                : "bg-[#F6F2EB] text-stone-700 hover:bg-[#ECE4D7] border border-[#E3DACB]"
+                ? "bg-[#F3EFFA] text-[#3B185F]"
+                : "bg-[#F7F6F2] text-stone-700 hover:bg-[#F1EFE9] border border-[#E4E0D8]"
             }`}
           >
             All Categories ({exceptions.length})
@@ -596,11 +596,11 @@ export default function ExceptionsTab({
                 key={cat}
                 type="button"
                 onClick={() => setCatFilter(cat)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#3B185F] text-white"
+                    ? "bg-[#F3EFFA] text-[#3B185F]"
                     : count > 0
-                    ? "bg-[#F6F2EB] text-[#1D1528] hover:bg-[#ECE4D7] border border-[#E3DACB]"
+                    ? "bg-[#F7F6F2] text-[#15121C] hover:bg-[#F1EFE9] border border-[#E4E0D8]"
                     : "bg-stone-50 text-stone-400 border border-stone-200"
                 }`}
               >
@@ -614,7 +614,7 @@ export default function ExceptionsTab({
       {/* Exception Cards */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
-          <div className="rounded-lg bg-white border border-[#E3DACB] p-8 text-center text-xs text-stone-500">
+          <div className="rounded-lg bg-white border border-[#E4E0D8] p-8 text-center text-xs text-stone-500">
             No exceptions match your active filter.
           </div>
         ) : (
@@ -631,15 +631,15 @@ export default function ExceptionsTab({
                 className={`rounded-xl bg-white border p-4 shadow-xs ${
                   exc.status === "OPEN"
                     ? exc.severity === "CRITICAL" || exc.severity === "HIGH"
-                      ? "border-rose-300"
-                      : "border-amber-300"
+                      ? "border-rose-200/80"
+                      : "border-amber-200/80"
                     : "border-emerald-200"
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${severityBadgeStyle(
+                      className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${severityBadgeStyle(
                         exc.severity
                       )}`}
                     >
@@ -648,15 +648,15 @@ export default function ExceptionsTab({
                     <span className="rounded bg-[#F3EFFA] border border-[#3B185F]/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#3B185F]">
                       {exc.category}
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#180B29]">
+                    <span className="font-mono text-xs font-semibold text-[#15121C]">
                       {exc.target_key}
                     </span>
                   </div>
 
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[10.5px] font-semibold ${
                       exc.status === "OPEN"
-                        ? "bg-amber-100 text-[#B45309] border border-amber-300"
+                        ? "bg-amber-50/70 text-[#B45309] border border-amber-200/80"
                         : "bg-emerald-50 text-[#0D6E4F] border border-emerald-200"
                     }`}
                   >
@@ -667,7 +667,7 @@ export default function ExceptionsTab({
                   </span>
                 </div>
 
-                <p className="mt-2 text-xs text-[#1D1528] leading-relaxed">
+                <p className="mt-2 text-xs text-[#15121C] leading-relaxed">
                   {exc.summary}
                 </p>
 
@@ -683,12 +683,12 @@ export default function ExceptionsTab({
                           key={idx}
                           type="button"
                           onClick={() => onInspectCandidate(cand, exc, matched)}
-                          className="inline-flex items-center gap-1.5 rounded bg-[#FAF7F2] hover:bg-[#F3EFFA] border border-[#E3DACB] px-2 py-1 text-[11px] text-[#180B29] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded bg-[#F7F6F2] hover:bg-[#F3EFFA] border border-[#E4E0D8] px-2 py-1 text-[11px] text-[#15121C] cursor-pointer"
                         >
                           <Eye className="w-3 h-3 text-[#3B185F]" aria-hidden="true" />
                           <span>{cand.file_name || cand.doc_id || "Source"}</span>
                           {cand.value !== undefined && cand.value !== null && (
-                            <span className="font-mono font-bold text-[#3B185F]">
+                            <span className="font-mono font-semibold text-[#3B185F]">
                               = {String(cand.value)}
                             </span>
                           )}
@@ -725,15 +725,15 @@ export default function ExceptionsTab({
                 {/* Resolved Human Audit Summary */}
                 {exc.status !== "OPEN" && (
                   <div className="mt-3 rounded-lg bg-emerald-50/70 border border-emerald-200 p-3 text-xs text-[#0D6E4F] space-y-1">
-                    <div className="font-bold flex flex-wrap items-center gap-2">
-                      <span>Resolved Value: {exc.selected_value ?? "—"}</span>
+                    <div className="font-semibold flex flex-wrap items-center gap-2">
+                      <span>Resolved Value: {exc.selected_value ?? "Unavailable"}</span>
                       <span className="font-normal text-stone-600">·</span>
                       <span className="font-mono text-[11px]">
-                        Source: {exc.selected_source ?? "—"}
+                        Source: {exc.selected_source ?? "Unavailable"}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#1D1528]">
-                      Rationale: {exc.resolution_rationale || "—"}
+                    <div className="text-[11px] text-[#15121C]">
+                      Rationale: {exc.resolution_rationale || "Unavailable"}
                     </div>
                     <div className="text-[10.5px] text-stone-600">
                       Approved by <span className="font-semibold">{exc.resolved_by || "Reviewer"}</span>{" "}

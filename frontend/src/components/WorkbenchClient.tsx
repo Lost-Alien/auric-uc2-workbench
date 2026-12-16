@@ -6,7 +6,6 @@ import {
   BookOpen,
   Calculator,
   Database,
-  FileSearch,
   GitCompare,
   History,
   Lock,
@@ -44,6 +43,7 @@ import type {
   DealBundle,
   DealSummary,
   DocumentRecord,
+  DocType,
   EvidenceSelection,
   ExceptionCandidate,
   ExceptionRecord,
@@ -63,7 +63,7 @@ import EvidenceRail from "./EvidenceRail";
 import TopHeaderBar from "./TopHeaderBar";
 import ImageLightboxModal from "./modals/ImageLightboxModal";
 import NewDealModal from "./modals/NewDealModal";
-import OverrideDrawerModal from "./modals/OverrideDrawerModal";
+import OverrideDrawerModal, { type OverrideTarget } from "./modals/OverrideDrawerModal";
 import AuditTrailTab from "./tabs/AuditTrailTab";
 import ExceptionsTab from "./tabs/ExceptionsTab";
 import ExtractedFactsTab from "./tabs/ExtractedFactsTab";
@@ -130,13 +130,42 @@ export default function WorkbenchClient() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
 
+  const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
+  const [rightRailCollapsed, setRightRailCollapsed] = useState(false);
+  const [uploadRequest, setUploadRequest] = useState(0);
+  const [uploadDocType, setUploadDocType] = useState<DocType>("RHP");
+  function openUpload(docType: DocType = "RHP") {
+    setUploadDocType(docType);
+    setLeftRailCollapsed(false);
+    setUploadRequest((value) => value + 1);
+  }
+  const tablistRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Partial<Record<WorkbenchTab, HTMLButtonElement | null>>>({});
+  function updateTabFades() {
+    const list = tablistRef.current;
+    if (!list) return;
+    list.style.setProperty("--fade-start", list.scrollLeft > 2 ? "24px" : "0px");
+    list.style.setProperty("--fade-end", list.scrollLeft + list.clientWidth < list.scrollWidth - 2 ? "24px" : "0px");
+  }
+  useEffect(() => {
+    const list = tablistRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(updateTabFades);
+    observer.observe(list);
+    updateTabFades();
+    return () => observer.disconnect();
+  }, [bundle !== null]);
+  useEffect(() => {
+    tabButtonRefs.current[activeTab]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeTab]);
+
   // Evidence Rail state
   const [evidenceSelection, setEvidenceSelection] = useState<EvidenceSelection | null>(null);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
 
   // Modals & Toasts
-  const [overrideTarget, setOverrideTarget] = useState<ExtractedFieldRecord | null>(null);
+  const [overrideTarget, setOverrideTarget] = useState<OverrideTarget | null>(null);
   const [newDealOpen, setNewDealOpen] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<{
     url: string;
@@ -155,7 +184,6 @@ export default function WorkbenchClient() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const tabButtonRefs = useRef<Partial<Record<WorkbenchTab, HTMLButtonElement | null>>>({});
 
   const refreshHealth = useCallback(async () => {
     setHealthLoading(true);
@@ -237,6 +265,7 @@ export default function WorkbenchClient() {
       const requestVersion = ++navigationVersion.current;
       setBusyAction("load_deal");
       setGlobalError(null);
+      setCascadeToast(null);
       try {
         const [loadedBundle, revs] = await Promise.all([
           getDealBundle(dealId, targetRole, revision),
@@ -334,6 +363,7 @@ export default function WorkbenchClient() {
   async function handleCreateDeal(payload: CreateDealPayload) {
     const requestVersion = ++navigationVersion.current;
     setGlobalError(null);
+    setCascadeToast(null);
     const created = await createDeal(payload, role);
     const revs = await getDealRevisions(created.deal.deal_id);
     if (requestVersion !== navigationVersion.current) return;
@@ -537,6 +567,7 @@ export default function WorkbenchClient() {
 
   const handleInspectField = useCallback(
     (field: ExtractedFieldRecord) => {
+      setRightRailCollapsed(false);
       const doc = docsById.get(field.citation.doc_id);
       setSelectedFieldId(field.field_id);
       setSelectedDocId(field.citation.doc_id);
@@ -562,6 +593,7 @@ export default function WorkbenchClient() {
 
   const handleInspectDocument = useCallback(
     (doc: DocumentRecord) => {
+      setRightRailCollapsed(false);
       setSelectedDocId(doc.doc_id);
       setSelectedFieldId(null);
       const matchingFields = (bundle?.fields ?? []).filter(
@@ -600,6 +632,7 @@ export default function WorkbenchClient() {
 
   const handleInspectMetric = useCallback(
     (metric: CalculatedMetricRecord) => {
+      setRightRailCollapsed(false);
       if (!bundle) return;
       const linkedFields: ExtractedFieldRecord[] = [];
       for (const upKey of metric.upstream_keys) {
@@ -638,6 +671,7 @@ export default function WorkbenchClient() {
 
   const handleInspectCitation = useCallback(
     (citation: SourceCitation, label: string) => {
+      setRightRailCollapsed(false);
       const doc = docsById.get(citation.doc_id);
       setSelectedDocId(citation.doc_id);
       setEvidenceSelection({
@@ -660,6 +694,7 @@ export default function WorkbenchClient() {
       exc: ExceptionRecord,
       matchedField?: ExtractedFieldRecord
     ) => {
+      setRightRailCollapsed(false);
       if (matchedField) {
         handleInspectField(matchedField);
         return;
@@ -747,8 +782,13 @@ export default function WorkbenchClient() {
     [bundle]
   );
 
+  const priceField = bundle?.fields.find((field) => field.field_key === "offer_price_upper" && field.is_active);
+  const pendingPrice = bundle?.deal.segment === "MAINBOARD" &&
+    bundle.documents.some((doc) => doc.doc_type === "RHP") && bundle.fields.length > 0 &&
+    (priceField?.value == null || priceField.value.trim() === "");
+
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-[#F6F2EB] text-[#1D1528] lg:overflow-hidden">
+    <div className="min-h-screen lg:h-screen flex flex-col bg-[#F7F6F2] text-[#15121C] lg:overflow-hidden">
       {/* 1. Top Institutional Header Bar */}
       <TopHeaderBar
         health={health}
@@ -825,7 +865,7 @@ export default function WorkbenchClient() {
           <button
             type="button"
             onClick={() => setGlobalError(null)}
-            className="text-xs font-bold underline cursor-pointer shrink-0"
+            className="text-xs font-semibold underline cursor-pointer shrink-0"
           >
             Dismiss
           </button>
@@ -836,6 +876,10 @@ export default function WorkbenchClient() {
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
         {/* Left Rail (232px): Document Vault & Upload */}
         <DocumentVaultRail
+          collapsed={leftRailCollapsed}
+          onToggleCollapsed={() => setLeftRailCollapsed((value) => !value)}
+          uploadRequest={uploadRequest}
+          uploadDocType={uploadDocType}
           dealId={bundle?.deal.deal_id ?? null}
           documents={bundle?.documents ?? []}
           selectedDocId={selectedDocId}
@@ -847,24 +891,24 @@ export default function WorkbenchClient() {
         />
 
         {/* Center Main Workbench */}
-        <main className="flex-1 min-w-0 flex flex-col min-h-0 bg-[#F6F2EB]">
+        <main className="auric-workspace flex-1 min-w-0 flex flex-col min-h-0 bg-[#F7F6F2]">
           {!bundle ? (
             /* Executive Empty-State Launchpad */
             <div className="flex-1 overflow-y-auto auric-scroll p-6 flex items-center justify-center">
-              <div className="max-w-2xl w-full rounded-2xl bg-white border border-[#E3DACB] shadow-sm overflow-hidden">
+              <div className="max-w-2xl w-full rounded-2xl bg-white border border-[#E4E0D8] shadow-sm overflow-hidden">
                 <div className="px-6 py-5 bg-[#180B29] text-white flex items-center gap-4">
                   <img
                     src="/auric-icon.png"
                     alt="AURIC"
                     width={52}
                     height={52}
-                    className="w-13 h-13 rounded-lg border border-[#E5621B]/60 bg-[#261142] object-contain shrink-0"
+                    className="w-13 h-13 rounded-lg border border-[#C2531A]/60 bg-[#261142] object-contain shrink-0"
                   />
                   <div>
-                    <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#FDBA8C]">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-widest text-[#FDBA8C]">
                       AU Small Finance Bank · AUreka 2026 Track UC2
                     </div>
-                    <h1 className="font-serif-display text-2xl font-bold mt-0.5">
+                    <h1 className="font-sans tracking-tight text-2xl font-semibold mt-0.5">
                       AURIC IPO Committee Review Workbench
                     </h1>
                     <p className="text-xs text-white/75 mt-1">
@@ -882,8 +926,8 @@ export default function WorkbenchClient() {
                       onClick={() => void handleDemoLoad("tonbo")}
                       className="text-left rounded-xl border border-[#3B185F]/30 bg-[#F3EFFA]/65 hover:bg-[#F3EFFA] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#3B185F]">
-                        <Sparkles className="w-4 h-4 text-[#E5621B]" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#3B185F]">
+                        <Sparkles className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
                         Load Tonbo Official Pack
                       </div>
                       <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
@@ -896,10 +940,10 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => void handleDemoLoad("synthetic")}
-                      className="text-left rounded-xl border border-[#E5621B]/35 bg-amber-50/55 hover:bg-amber-50 disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="text-left rounded-xl border border-[#C2531A]/35 bg-amber-50/55 hover:bg-amber-50 disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#9A3412]">
-                        <RefreshCw className="w-4 h-4 text-[#E5621B]" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#9A3412]">
+                        <RefreshCw className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
                         Load Synthetic Cascade (₹102→₹99)
                       </div>
                       <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
@@ -912,9 +956,9 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => void handleDemoLoad("sme")}
-                      className="text-left rounded-xl border border-[#E3DACB] bg-[#FAF7F2] hover:bg-[#F1EAE0] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="text-left rounded-xl border border-[#E4E0D8] bg-[#F7F6F2] hover:bg-[#F1EFE9] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#180B29]">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#180B29]">
                         <Scale className="w-4 h-4 text-[#0D6E4F]" aria-hidden="true" />
                         Load SME Demo (NSE Emerge)
                       </div>
@@ -928,9 +972,9 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => setNewDealOpen(true)}
-                      className="text-left rounded-xl border border-[#E3DACB] bg-white hover:bg-[#FAF7F2] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="text-left rounded-xl border border-[#E4E0D8] bg-white hover:bg-[#F7F6F2] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#3B185F]">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#3B185F]">
                         <Plus className="w-4 h-4" aria-hidden="true" />
                         Create New Unseen IPO
                       </div>
@@ -941,7 +985,7 @@ export default function WorkbenchClient() {
                   </div>
 
                   {busyAction && (
-                    <div className="rounded-lg bg-[#FAF7F2] border border-[#E3DACB] px-4 py-2.5 text-xs font-medium text-[#3B185F] flex items-center justify-center gap-2">
+                    <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] px-4 py-2.5 text-xs font-medium text-[#3B185F] flex items-center justify-center gap-2">
                       <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                       Loading workspace &amp; computing deterministic DAG...
                     </div>
@@ -951,76 +995,47 @@ export default function WorkbenchClient() {
             </div>
           ) : (
             <>
-              {/* Active Deal Summary Ribbon */}
-              <div className="px-4 py-2.5 bg-white border-b border-[#E3DACB] flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-3 bg-white border-b border-[#E4E0D8] flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="font-serif-display text-lg font-bold text-[#180B29] truncate">
-                      {bundle.deal.issuer_name}
-                    </h1>
-                    {bundle.deal.symbol && (
-                      <span className="rounded bg-[#180B29] text-white font-mono text-[10.5px] font-bold px-2 py-0.5">
-                        {bundle.deal.symbol}
-                      </span>
-                    )}
-                    <span className="rounded bg-[#F3EFFA] border border-[#3B185F]/25 text-[#3B185F] text-[10.5px] font-bold px-2 py-0.5">
-                      {bundle.deal.segment}
+                  <h1 className="font-serif-display text-[21px] font-semibold tracking-tight text-[#15121C] leading-tight break-words">{bundle.deal.issuer_name}</h1>
+                  <div className="mt-1 text-[10px] text-[#5A5566] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <span className="font-mono tabular-nums">{bundle.deal.symbol || "IPO"}</span><span aria-hidden="true">·</span>
+                    <span>{bundle.deal.segment}</span><span aria-hidden="true">·</span><span>{bundle.deal.offer_structure.replace(/_/g, " ")}</span><span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">Rev v{activeRevision ?? bundle.deal.active_revision}</span>
+                    {bundle.deal.is_synthetic && <span className="text-amber-800">· SYNTHETIC DEMO DATA</span>}
+                    <span className="font-mono tabular-nums text-[#6B6577]" title={traceability ? `${traceability.passed_count}/${traceability.total_material_fields} material fields passed · ${traceability.failures.length} failed · ${traceability.page_text_checked_count} page text checked. Strict traceability checks citation metadata and available PDF text.` : "Strict source traceability status"}>
+                      · {traceability ? `Traceability ${Number(traceability.coverage_pct.toFixed(2))}%${traceability.all_passed ? "" : " · Review"}` : traceability === null ? "Traceability unavailable" : "Checking traceability…"}
                     </span>
-                    <span className="rounded bg-stone-100 border border-stone-200 text-stone-700 font-mono text-[10px] font-semibold px-2 py-0.5">
-                      {bundle.deal.offer_structure.replace(/_/g, " ")}
-                    </span>
-                    {bundle.deal.is_synthetic && (
-                      <span className="rounded bg-amber-100 border border-amber-400 text-[#9A3412] text-[10px] font-bold px-2 py-0.5">
-                        SYNTHETIC DEMO DATA
-                      </span>
-                    )}
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
-                  <span className="rounded bg-[#FAF7F2] border border-[#E3DACB] px-2 py-1 text-stone-700">
-                    Rev <strong>v{activeRevision ?? bundle.deal.active_revision}</strong>
-                  </span>
-                  <span
-                    title="Strict traceability checks citation metadata and compares available PDF text."
-                    className={`rounded border px-2 py-1 font-bold ${
-                      traceability?.all_passed
-                        ? "border-emerald-200 bg-emerald-50 text-[#0D6E4F]"
-                        : "border-amber-300 bg-amber-100 text-[#B45309]"
-                    }`}
-                  >
-                    {traceability ? (
-                      <>
-                        Traceability {Number(traceability.coverage_pct.toFixed(2))}% ({traceability.passed_count}/{traceability.total_material_fields})
-                        {!traceability.all_passed && ` · ${traceability.failures.length} failed`}
-                        {` · ${traceability.page_text_checked_count} text checked`}
-                      </>
-                    ) : traceability === null ? "Traceability unavailable" : "Checking traceability…"}
-                  </span>
-                  <span
-                    className={`rounded px-2 py-1 font-bold ${
-                      tabCounts.exceptions > 0
-                        ? "bg-amber-100 text-[#B45309] border border-amber-300"
-                        : "bg-emerald-50 text-[#0D6E4F] border border-emerald-200"
-                    }`}
-                  >
-                    {tabCounts.exceptions} Open Exceptions
-                  </span>
-                  <span
-                    className={`rounded px-2 py-1 font-bold ${
-                      policyFailCount > 0
-                        ? "bg-rose-50 text-[#9E1F3A] border border-rose-300"
-                        : "bg-emerald-50 text-[#0D6E4F] border border-emerald-200"
-                    }`}
-                  >
-                    {policyFailCount} Policy Fail
-                  </span>
+                </div>
+                <div className="flex items-center justify-end gap-2 flex-wrap text-[10px] text-[#5A5566] shrink-0 max-w-[220px]">
+                  <button type="button" onClick={() => setActiveTab("exceptions")} className="inline-flex items-center gap-1.5 hover:underline rounded py-1">
+                    <span className={`w-1.5 h-1.5 rounded-full ${tabCounts.exceptions > 0 ? "bg-amber-600" : "bg-emerald-700"}`} aria-hidden="true" /><span className="font-mono tabular-nums">{tabCounts.exceptions}</span> Open Exceptions
+                  </button>
+                  <button type="button" onClick={() => setActiveTab("policy")} className="inline-flex items-center gap-1.5 hover:underline rounded py-1">
+                    <span className={`w-1.5 h-1.5 rounded-full ${policyFailCount > 0 ? "bg-rose-700" : "bg-emerald-700"}`} aria-hidden="true" /><span className="font-mono tabular-nums">{policyFailCount}</span> Policy Fail
+                  </button>
+                  <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload()} className="border border-[#E4E0D8] rounded-md px-2 py-1 text-[#3B185F] hover:bg-[#F7F6F2] disabled:opacity-40 disabled:cursor-not-allowed">+ Upload</button>
                 </div>
               </div>
+              {pendingPrice && (
+                <div role="note" className="px-4 py-2 border-b border-amber-200/70 bg-[#F6F3E9] text-[11px] text-[#665B40] flex items-center justify-between gap-3">
+                  <p className="leading-relaxed">Price band pending (standard for Mainboard RHPs under <a href="https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1762938017891.pdf" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">SEBI ICDR</a>). Upload the statutory Price Band Ad or enter an Override to activate valuation &amp; bid sizing.</p>
+                  <div className="flex gap-2 shrink-0">
+                    <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload("PRICE_BAND_AD")} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 disabled:opacity-40">Upload ad</button>
+                    <button type="button" disabled={role === "AUDITOR" || isHistoricalView} onClick={() => setOverrideTarget(priceField ?? {
+                      field_key: "offer_price_upper", field_name: "Upper offer price", value: null, unit: "INR", period: "Not supplied",
+                    })} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 text-[#3B185F] disabled:opacity-40">Override</button>
+                  </div>
+                </div>
+              )}
 
               {/* 7-Tab Accessible Tablist */}
-              <div className="bg-white border-b border-[#E3DACB] px-2.5">
+              <div className="bg-white border-b border-[#E4E0D8] px-2.5">
                 <div
+                  ref={tablistRef}
+                  onScroll={updateTabFades}
                   role="tablist"
                   aria-label="AURIC Workbench Views"
                   className="auric-tablist gap-0.5"
@@ -1029,9 +1044,6 @@ export default function WorkbenchClient() {
                     const Icon = tab.icon;
                     const selected = activeTab === tab.id;
                     const count = tabCounts[tab.id];
-                    const isAlertBadge =
-                      (tab.id === "exceptions" && count > 0) ||
-                      (tab.id === "policy" && policyFailCount > 0);
 
                     return (
                       <button
@@ -1044,9 +1056,11 @@ export default function WorkbenchClient() {
                         role="tab"
                         title={tab.label}
                         aria-selected={selected}
+                        aria-controls="workbench-tabpanel"
                         tabIndex={selected ? 0 : -1}
                         onClick={() => {
                           setActiveTab(tab.id);
+                          if (tab.id === "diff") setCascadeToast(null);
                           tabButtonRefs.current[tab.id]?.scrollIntoView({
                             block: "nearest",
                             inline: "nearest",
@@ -1061,17 +1075,8 @@ export default function WorkbenchClient() {
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{tab.shortLabel}</span>
-                        <span
-                          className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] font-bold tabular-nums ${
-                            isAlertBadge
-                              ? "bg-[#9E1F3A] text-white"
-                              : selected
-                              ? "bg-[#3B185F] text-white"
-                              : "bg-stone-100 text-stone-600"
-                          }`}
-                        >
-                          {count}
-                        </span>
+                        {tab.id === "exceptions" && count > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-600" aria-hidden="true" />}
+                        <span className="font-mono text-[10px] tabular-nums text-[#6B6577]">{count}</span>
                       </button>
                     );
                   })}
@@ -1080,7 +1085,9 @@ export default function WorkbenchClient() {
 
               {/* Active Tab Panel Content */}
               <div
+                id="workbench-tabpanel"
                 role="tabpanel"
+                tabIndex={0}
                 aria-labelledby={`tab-${activeTab}`}
                 className="flex-1 overflow-y-auto auric-scroll p-4"
               >
@@ -1173,6 +1180,8 @@ export default function WorkbenchClient() {
 
         {/* Right Rail (316px): Click-to-Cite Source Evidence Pane */}
         <EvidenceRail
+          collapsed={rightRailCollapsed}
+          onToggleCollapsed={() => setRightRailCollapsed((value) => !value)}
           dealId={bundle?.deal.deal_id ?? null}
           selection={evidenceSelection}
           onOpenLightbox={(url, title, caption) =>
@@ -1185,17 +1194,9 @@ export default function WorkbenchClient() {
       </div>
 
       {/* Institutional Footer Strip */}
-      <footer className="bg-[#180B29] text-white/70 border-t border-white/10 px-4 py-1.5 text-[10.5px] flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5">
-          <FileSearch className="w-3 h-3 text-[#E5621B]" aria-hidden="true" />
-          <strong className="text-white/90">The Orchestrators</strong> · AUreka 2026 Track UC2 · Copyright (c) Dev Kumar Sharma
-        </span>
-        <span className="text-[#FDBA8C] font-medium">
-          Decision-Support Only · Every Figure Traceable · Every Decision Human-Owned
-        </span>
-        <span className="font-mono text-white/55">
-          Permissive OSS Stack (Apache-2.0 / MIT / BSD)
-        </span>
+      <footer className="min-h-7 lg:h-7 shrink-0 bg-[#F1EFE9] border-t border-[#E4E0D8] text-[11px] text-[#686273] px-4 flex items-center justify-between gap-3">
+        <span>Decision-support only · Human approval required · Zero-AGPL stack · The Orchestrators</span>
+        <span className="hidden xl:inline">Copyright (c) Dev Kumar Sharma</span>
       </footer>
 
       {/* Modals & Live Cascade Toast */}

@@ -603,8 +603,14 @@ def _parse_financial_columns(header_text: str) -> list[tuple[str, int]]:
     if shared:
         return []
     if not dates:
-        for match in re.finditer(r"\b(?:Fiscal\s*((?:19|20)\d{2})|FY\s*(\d{4}|\d{2}))\b", compact, re.I):
-            columns.append(_period_column(3, 31, int(match[1] or match[2])))
+        for match in re.finditer(
+            r"\b(?:Fiscal\s*(?:(?:19|20)\d{2}\s*[-–/]\s*(\d{2,4})|((?:19|20)\d{2}))|"
+            r"FY\s*(?:(?:19|20)\d{2}\s*[-–/]\s*(\d{2,4})|(\d{4}|\d{2})))\b",
+            compact,
+            re.I,
+        ):
+            year_token = next(g for g in match.groups() if g is not None)
+            columns.append(_period_column(3, 31, int(year_token)))
     return [col for col in columns if col] if all(columns) else []
 
 

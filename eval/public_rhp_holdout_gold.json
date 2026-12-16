@@ -1,0 +1,320 @@
+{
+  "schema_version": "1.0",
+  "description": "Independent primary-source PDF ground truth for 6 locked holdout public SEBI RHPs (Mainboard + SME). Monetary values normalized to INR_CR using Decimal.",
+  "filings": {
+    "07_concord_biotech_rhp.pdf": {
+      "issuer": "Concord Biotech Limited",
+      "segment": "MAINBOARD",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Concord Biotech Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted bid dates: programme absent from raw excerpts. Omitted all annual financial labels: raw financial excerpts lack year headers. Excerpt: CONCORD BIOTECH LIMITED"
+        },
+        "cin": {
+          "expected": "U24230GJ1984PLC007440",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U24230GJ1984PLC007440"
+        },
+        "face_value": {
+          "expected": "1",
+          "unit": "INR",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Equity share face value. Excerpt: THE FACE VALUE OF EQUITY SHARES IS ₹ 1 EACH."
+        },
+        "offer_structure": {
+          "expected": "OFS_ONLY",
+          "unit": "TEXT",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: THROUGH AN OFFER FOR SALE OF UP TO 20,925,652 EQUITY SHARES"
+        },
+        "ofs_shares": {
+          "expected": "20925652",
+          "unit": "SHARES",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2.  Excerpt: THROUGH AN OFFER FOR SALE OF UP TO 20,925,652 EQUITY SHARES"
+        },
+        "pre_issue_shares": {
+          "expected": "104616204",
+          "unit": "SHARES",
+          "page": 78,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 78.  Excerpt: B ISSUED, SUBSCRIBED AND PAID-UP SHARE CAPITAL BEFORE THE OFFER\n104,616,204 Equity Shares"
+        }
+      }
+    },
+    "09_tata_technologies_rhp.pdf": {
+      "issuer": "Tata Technologies Limited",
+      "segment": "MAINBOARD",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Tata Technologies Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted bid dates: programme absent from raw excerpts. Omitted annual financial labels: raw tables lack year headers. Excerpt: TATA TECHNOLOGIES LIMITED"
+        },
+        "cin": {
+          "expected": "U72200PN1994PLC013313",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U72200PN1994PLC013313"
+        },
+        "face_value": {
+          "expected": "2",
+          "unit": "INR",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Equity share face value. Excerpt: EQUITY SHARES OF FACE VALUE OF ₹ 2 EACH"
+        },
+        "offer_structure": {
+          "expected": "OFS_ONLY",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: Offer for\nSale\nNot applicable Offer for Sale of up to\n60,850,278 Equity Shares"
+        },
+        "ofs_shares": {
+          "expected": "60850278",
+          "unit": "SHARES",
+          "page": 90,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 90.  Excerpt: Offer for Sale of up to 60,850,278 Equity Shares"
+        },
+        "pre_issue_shares": {
+          "expected": "405668530",
+          "unit": "SHARES",
+          "page": 90,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 90.  Excerpt: B ISSUED, SUBSCRIBED AND PAID-UP SHARE CAPITAL BEFORE THE OFFER\n405,668,530 Equity Shares"
+        }
+      }
+    },
+    "10_turtlemint_fintech_rhp.pdf": {
+      "issuer": "Turtlemint Fintech Solutions Limited",
+      "segment": "MAINBOARD",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Turtlemint Fintech Solutions Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted bid dates: programme absent from raw excerpts. Omitted annual financial labels: p98 lacks years; p329 has three annual dates above five value columns with incomplete interim headers, so alignment is not independently unambiguous. Excerpt: TURTLEMINT FINTECH SOLUTIONS LIMITED"
+        },
+        "cin": {
+          "expected": "U74999MH2015PLC263315",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U74999MH2015PLC263315"
+        },
+        "face_value": {
+          "expected": "1",
+          "unit": "INR",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Equity share face value. Excerpt: The face value of the Equity Shares is ₹1 per Equity Share."
+        },
+        "offer_structure": {
+          "expected": "MIXED_FRESH_AND_OFS",
+          "unit": "TEXT",
+          "page": 122,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 122. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: Fresh Issue of [●] Equity Shares bearing face value of ₹1\neach aggregating up to ₹6,607.22 million(2)\nOffer for sale of up to 14,601,846 Equity Shares"
+        },
+        "fresh_issue_cr": {
+          "expected": "660.722",
+          "unit": "INR_CR",
+          "page": 122,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 122. INR_MILLION divided by 10 exactly. Excerpt: each aggregating up to ₹6,607.22 million(2)",
+          "raw_pdf_token": "6,607.22",
+          "raw_pdf_unit": "INR_MILLION"
+        },
+        "ofs_shares": {
+          "expected": "14601846",
+          "unit": "SHARES",
+          "page": 122,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 122.  Excerpt: Offer for sale of up to 14,601,846 Equity Shares"
+        },
+        "pre_issue_shares": {
+          "expected": "251010354",
+          "unit": "SHARES",
+          "page": 122,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 122.  Excerpt: C) ISSUED, SUBSCRIBED AND PAID-UP SHARE CAPITAL BEFORE THE OFFER\n251,010,354 Equity Shares"
+        }
+      }
+    },
+    "11_encube_ethicals_rhp.pdf": {
+      "issuer": "Encube Ethicals Limited",
+      "segment": "MAINBOARD",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Encube Ethicals Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted close date: p2 truncates before the closing year. Omitted annual financial labels: raw financial excerpts lack year headers. Cover explicitly has no fresh issue. Excerpt: ENCUBE ETHICALS LIMITED"
+        },
+        "cin": {
+          "expected": "U24230MH1995PLC092485",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U24230MH1995PLC092485"
+        },
+        "face_value": {
+          "expected": "1",
+          "unit": "INR",
+          "page": 3,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 3. Equity share face value. Excerpt: THE FACE VALUE OF EQUITY SHARES IS ₹1 EACH."
+        },
+        "offer_structure": {
+          "expected": "OFS_ONLY",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: Offer for\nSale\nNot applicable"
+        },
+        "issue_open_date": {
+          "expected": "2026-12-03",
+          "unit": "DATE",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Public bid opening, excluding the anchor date. Excerpt: BID/ OFFER OPENS\nON\nTHURSDAY,\nDECEMBER 03,\n2026"
+        },
+        "pre_issue_shares": {
+          "expected": "304926240",
+          "unit": "SHARES",
+          "page": 108,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 108.  Excerpt: B. ISSUED, SUBSCRIBED AND PAID-UP SHARE CAPITAL BEFORE THE OFFER\n304,926,240 Equity Shares"
+        }
+      }
+    },
+    "12_swara_baby_rhp.pdf": {
+      "issuer": "Swara Baby Products Limited",
+      "segment": "MAINBOARD",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Swara Baby Products Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted balance-sheet annual labels and EPS: p93 and p362 lack year headers. Revenue and PAT use the fully dated p480 table instead. Excerpt: SWARA BABY PRODUCTS LIMITED"
+        },
+        "cin": {
+          "expected": "U36999MP2016PLC068986",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U36999MP2016PLC068986"
+        },
+        "face_value": {
+          "expected": "2",
+          "unit": "INR",
+          "page": 3,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 3. Equity share face value. Excerpt: EQUITY SHARES OF FACE VALUE OF ₹ 2 EACH"
+        },
+        "offer_structure": {
+          "expected": "MIXED_FRESH_AND_OFS",
+          "unit": "TEXT",
+          "page": 140,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 140. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: The Offer comprises the Fresh Issue of [●] Equity Shares of face value of ₹ 2 each, aggregating up to ₹ 5,000.00\nmillion by our Company and Offer for Sale"
+        },
+        "issue_open_date": {
+          "expected": "2026-12-02",
+          "unit": "DATE",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2. Public bid opening, excluding the anchor date. Excerpt: BID/ OFFER OPENS\nON\nWEDNESDAY,\nDECEMBER 2,\n2026"
+        },
+        "issue_close_date": {
+          "expected": "2026-12-04",
+          "unit": "DATE",
+          "page": 2,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 2.  Excerpt: BID/ OFFER\nCLOSES ON\nFRIDAY,\nDECEMBER 4,\n2026#"
+        },
+        "fresh_issue_cr": {
+          "expected": "500.00",
+          "unit": "INR_CR",
+          "page": 140,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 140. INR_MILLION divided by 10 exactly. Excerpt: aggregating up to ₹ 5,000.00\nmillion",
+          "raw_pdf_token": "5,000.00",
+          "raw_pdf_unit": "INR_MILLION"
+        },
+        "pre_issue_shares": {
+          "expected": "244284747",
+          "unit": "SHARES",
+          "page": 113,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 113.  Excerpt: B) ISSUED, SUBSCRIBED AND PAID-UP SHARE CAPITAL BEFORE THE OFFER\n244,284,747 Equity Shares"
+        },
+        "revenue_fy26": {
+          "expected": "1163.90",
+          "unit": "INR_CR",
+          "page": 480,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 480. Unit header: (in ₹ million, unless otherwise stated). Column headers: June 30, 2026\nMarch 31, 2026 March 31, 2025 March 31, 2024. FY26 is the second value, not the June interim column. INR_MILLION divided by 10 exactly. Excerpt: Revenue from operations (VI) 3,228.84 11,639.00 9,429.76 7,499.60",
+          "raw_pdf_token": "11,639.00",
+          "raw_pdf_unit": "INR_MILLION"
+        },
+        "pat_fy26": {
+          "expected": "95.589",
+          "unit": "INR_CR",
+          "page": 480,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 480. Unit header: (in ₹ million, unless otherwise stated). Column headers: June 30, 2026\nMarch 31, 2026 March 31, 2025 March 31, 2024. FY26 is the second value, not the June interim column. INR_MILLION divided by 10 exactly. Excerpt: Profit / (Loss) for the year/period (I) 166.07 955.89 806.73 939.71",
+          "raw_pdf_token": "955.89",
+          "raw_pdf_unit": "INR_MILLION"
+        }
+      }
+    },
+    "14_three_m_paper_sme_rhp.pdf": {
+      "issuer": "Three M Paper Boards Limited",
+      "segment": "SME",
+      "split": "holdout",
+      "fields": {
+        "issuer_name": {
+          "expected": "Three M Paper Boards Limited",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Omitted bid dates: programme absent from raw excerpts. Omitted revenue, PAT and net worth annual labels: p191/p225 lack year headers. Four EPS years included to expose the p95 period shift, which latest-only scoring would miss. Excerpt: THREE M PAPER BOARDS LIMITED"
+        },
+        "cin": {
+          "expected": "U22219MH1989PLC052740",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Cover identity. Excerpt: U22219MH1989PLC052740"
+        },
+        "face_value": {
+          "expected": "10",
+          "unit": "INR",
+          "page": 3,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 3. Equity share face value. Excerpt: EQUITY SHARES OF FACE VALUE OF ₹10/- EACH"
+        },
+        "offer_structure": {
+          "expected": "FRESH_ISSUE",
+          "unit": "TEXT",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1. Explicit cover or capital/objects issue type mapped to canonical structure. Excerpt: Fresh Issue Fresh Issue of up\nto 57,72,000\nEquity Shares\naggregating up to\n₹ [●] lakhs\nNil"
+        },
+        "fresh_issue_shares": {
+          "expected": "5772000",
+          "unit": "SHARES",
+          "page": 1,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 1.  Excerpt: Fresh Issue Fresh Issue of up\nto 57,72,000\nEquity Shares"
+        },
+        "diluted_eps_fy24": {
+          "expected": "8.60",
+          "unit": "INR",
+          "page": 95,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 95. Basis for Offer Price: explicit fiscal-year headers; EPS is rupees per equity share, no lakh conversion. Excerpt: Particulars FY 2023-24 FY 2022-23 FY 2021-22 FY 2020-21\nDiluted EPS 8.60 5.05 2.50 1.32"
+        },
+        "diluted_eps_fy23": {
+          "expected": "5.05",
+          "unit": "INR",
+          "page": 95,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 95. Basis for Offer Price: explicit fiscal-year headers; EPS is rupees per equity share, no lakh conversion. Excerpt: Particulars FY 2023-24 FY 2022-23 FY 2021-22 FY 2020-21\nDiluted EPS 8.60 5.05 2.50 1.32"
+        },
+        "diluted_eps_fy22": {
+          "expected": "2.50",
+          "unit": "INR",
+          "page": 95,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 95. Basis for Offer Price: explicit fiscal-year headers; EPS is rupees per equity share, no lakh conversion. Excerpt: Particulars FY 2023-24 FY 2022-23 FY 2021-22 FY 2020-21\nDiluted EPS 8.60 5.05 2.50 1.32"
+        },
+        "diluted_eps_fy21": {
+          "expected": "1.32",
+          "unit": "INR",
+          "page": 95,
+          "source_note": "holdout_6rhp_evidence_dump.md, physical PDF page 95. Basis for Offer Price: explicit fiscal-year headers; EPS is rupees per equity share, no lakh conversion. Excerpt: Particulars FY 2023-24 FY 2022-23 FY 2021-22 FY 2020-21\nDiluted EPS 8.60 5.05 2.50 1.32"
+        }
+      }
+    }
+  }
+}

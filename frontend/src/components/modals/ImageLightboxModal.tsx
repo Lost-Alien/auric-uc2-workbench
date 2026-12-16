@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, X, ZoomIn, ZoomOut } from "lucide-react";
 
 interface ImageLightboxModalProps {
@@ -79,20 +79,20 @@ export default function ImageLightboxModal({
       className="auric-lightbox w-[min(96vw,1120px)] rounded-xl shadow-2xl"
     >
       {image && (
-        <div className="bg-[#180B29] text-white rounded-xl border border-white/15 overflow-hidden flex flex-col max-h-[92vh]">
-          <div className="px-4 py-3 border-b border-white/15 flex items-center justify-between gap-3">
+        <div className="bg-white text-[#15121C] rounded-xl border border-[#E4E0D8] overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="px-4 py-3 border-b border-[#E4E0D8] flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 id="lightbox-title" className="text-sm font-bold truncate">
+              <h1 id="lightbox-title" className="text-sm font-semibold break-words">
                 {image.title}
               </h1>
-              <p className="text-[11px] text-white/70 truncate">{image.caption}</p>
+              <p className="text-[11px] text-[#5A5566] break-words">{image.caption}</p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setZoom((z) => (z === 2.25 ? 1.5 : 1))}
                 aria-label="Zoom out"
-                className="rounded bg-white/10 hover:bg-white/20 p-1.5 cursor-pointer"
+                className="rounded bg-[#F7F6F2] hover:bg-[#F1EFE9] p-1.5 cursor-pointer"
               >
                 <ZoomOut className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -103,7 +103,7 @@ export default function ImageLightboxModal({
                 type="button"
                 onClick={() => setZoom((z) => (z === 1 ? 1.5 : 2.25))}
                 aria-label="Zoom in"
-                className="rounded bg-white/10 hover:bg-white/20 p-1.5 cursor-pointer"
+                className="rounded bg-[#F7F6F2] hover:bg-[#F1EFE9] p-1.5 cursor-pointer"
               >
                 <ZoomIn className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -112,7 +112,7 @@ export default function ImageLightboxModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open full PNG in new tab"
-                className="rounded bg-white/10 hover:bg-white/20 p-1.5 ml-1"
+                className="rounded bg-[#F7F6F2] hover:bg-[#F1EFE9] p-1.5 ml-1"
               >
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -121,14 +121,14 @@ export default function ImageLightboxModal({
                 autoFocus
                 onClick={() => dialogRef.current?.close()}
                 aria-label="Close evidence lightbox"
-                className="rounded bg-[#E5621B] hover:bg-[#cf5413] p-1.5 ml-1 cursor-pointer"
+                className="rounded bg-[#F1EFE9] hover:bg-[#E4E0D8] p-1.5 ml-1 cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto auric-scroll-dark bg-[#0F061A] p-4 flex items-start justify-center">
+          <div className="flex-1 overflow-auto auric-scroll bg-[#F1EFE9] p-4 flex items-start justify-center">
             <img
               src={image.url}
               alt={image.title}
@@ -136,7 +136,7 @@ export default function ImageLightboxModal({
                 width: zoom === 1 ? "auto" : `${zoom * 100}%`,
                 maxWidth: zoom === 1 ? "100%" : "none",
               }}
-              className="rounded border border-white/15 bg-white shadow-lg"
+              className="rounded border border-[#E4E0D8] bg-white shadow-lg"
             />
           </div>
         </div>

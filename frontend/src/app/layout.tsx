@@ -5,7 +5,7 @@ import "./globals.css";
 const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["600", "700"],
-  variable: "--font-serif",
+  variable: "--font-playfair",
   display: "swap",
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
@@ -13,7 +13,7 @@ const playfair = Playfair_Display({
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
   fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
 });
@@ -21,7 +21,7 @@ const inter = Inter({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
   fallback: ["Consolas", "ui-monospace", "monospace"],
 });
@@ -46,7 +46,7 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#F6F2EB] text-[#1D1528] font-sans antialiased selection:bg-[#3B185F] selection:text-white">
+      <body className="bg-[#F7F6F2] text-[#15121C] font-sans antialiased selection:bg-[#3B185F] selection:text-white">
         {children}
       </body>
     </html>

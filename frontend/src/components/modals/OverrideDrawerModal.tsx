@@ -10,8 +10,12 @@ import type {
   UserRole,
 } from "@/lib/types";
 
+export type OverrideTarget = Pick<ExtractedFieldRecord, "field_key" | "field_name" | "value" | "unit" | "period"> & {
+  citation?: ExtractedFieldRecord["citation"];
+};
+
 interface OverrideDrawerModalProps {
-  field: ExtractedFieldRecord | null;
+  field: OverrideTarget | null;
   documents: DocumentRecord[];
   activeRevision: number;
   role: UserRole;
@@ -54,7 +58,7 @@ export default function OverrideDrawerModal({
     if (field) {
       setNewValue(field.value ?? "");
       setSourceFile(
-        field.citation.file_name || documents[0]?.file_name || "Price_Band_Addendum.pdf"
+        field.citation?.file_name || (field.field_key === "offer_price_upper" ? documents.find((doc) => doc.doc_type === "PRICE_BAND_AD")?.file_name : undefined) || ""
       );
       setActor(role === "ANALYST" ? "DCM Analyst" : "DCM VP Reviewer");
       setReason("");
@@ -87,7 +91,7 @@ export default function OverrideDrawerModal({
       await onSubmitOverride({
         field_key: field.field_key,
         new_value: newValue.trim(),
-        new_source_file: sourceFile.trim() || field.citation.file_name || "Manual Reviewer Source",
+        new_source_file: sourceFile.trim() || field.citation?.file_name || "Manual Reviewer Source",
         reason: reason,
         actor: actor.trim() || "DCM VP Reviewer",
       });
@@ -121,21 +125,21 @@ export default function OverrideDrawerModal({
       className="w-[min(95vw,560px)] rounded-xl shadow-2xl"
     >
       {field && (
-        <div className="bg-white text-[#1D1528] rounded-xl border border-[#E3DACB] overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="bg-white text-[#15121C] rounded-xl border border-[#E4E0D8] overflow-hidden flex flex-col max-h-[90vh]">
           {/* Header */}
-          <div className="px-5 py-4 bg-[#180B29] text-white flex items-start justify-between gap-3">
+          <div className="px-5 py-4 bg-white border-b border-[#E4E0D8] text-[#15121C] flex items-start justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FDBA8C]">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3B185F]">
                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                 Governed Human Override · Mints v{activeRevision + 1}
               </div>
               <h1
                 id="override-dialog-title"
-                className="font-serif-display text-lg font-bold mt-0.5 leading-snug"
+                className="font-sans tracking-tight text-lg font-semibold mt-0.5 leading-snug"
               >
                 {field.field_name}
               </h1>
-              <div className="text-[11px] font-mono text-white/65 mt-0.5">
+              <div className="text-[11px] font-mono text-[#5A5566] mt-0.5">
                 key: {field.field_key} · unit: {field.unit} · period: {field.period}
               </div>
             </div>
@@ -143,7 +147,7 @@ export default function OverrideDrawerModal({
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close override drawer"
-              className="rounded-md p-1.5 hover:bg-white/15 text-white/80 cursor-pointer"
+              className="rounded-md p-1.5 hover:bg-[#F1EFE9] text-[#5A5566] cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -156,17 +160,17 @@ export default function OverrideDrawerModal({
             className="p-5 space-y-4 overflow-y-auto auric-scroll text-xs"
           >
             {/* Immutability Notice */}
-            <div className="rounded-lg bg-[#FAF7F2] border border-[#E3DACB] p-3 flex items-start justify-between gap-3">
+            <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3 flex items-start justify-between gap-3">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">
                   Current Active Value (v{activeRevision})
                 </div>
-                <div className="font-mono text-sm font-bold text-[#180B29] mt-0.5 tabular-nums">
+                <div className="font-mono text-sm font-semibold text-[#180B29] mt-0.5 tabular-nums">
                   {formatExactFieldValue(field.value, field.unit)}
                 </div>
                 <div className="text-[11px] text-stone-600 mt-0.5">
-                  Source: {field.citation.file_name}
-                  {field.citation.page_number ? ` (p.${field.citation.page_number})` : ""}
+                  Source: {field.citation?.file_name || "No source cited. Supply supporting evidence below."}
+                  {field.citation?.page_number ? ` (p.${field.citation?.page_number})` : ""}
                 </div>
               </div>
               <span className="shrink-0 rounded bg-[#F3EFFA] border border-[#3B185F]/20 px-2 py-1 text-[10px] font-semibold text-[#3B185F]">
@@ -181,7 +185,7 @@ export default function OverrideDrawerModal({
               >
                 <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <div className="font-bold">AUDITOR Role is Strictly Read-Only</div>
+                  <div className="font-semibold">AUDITOR Role is Strictly Read-Only</div>
                   <p className="text-[11px] mt-0.5">
                     Switch RBAC role to REVIEWER or ANALYST in the top bar to execute governed overrides.
                   </p>
@@ -194,13 +198,13 @@ export default function OverrideDrawerModal({
               <div
                 role="alert"
                 id="override-error-banner"
-                className="rounded-lg bg-rose-50 border-2 border-[#9E1F3A] p-3 flex items-start gap-2.5 text-[#9E1F3A]"
+                className="rounded-lg bg-rose-50 border border-rose-200/80 p-3 flex items-start gap-2.5 text-[#9E1F3A]"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <div className="font-bold flex items-center gap-1.5">
+                  <div className="font-semibold flex items-center gap-1.5">
                     {errorBanner.status ? (
-                      <span className="rounded bg-[#9E1F3A] text-white font-mono text-[10px] px-1.5 py-0.5">
+                      <span className="rounded bg-rose-50 text-rose-800 border border-rose-200/80 font-mono text-[10px] px-1.5 py-0.5">
                         HTTP {errorBanner.status}
                       </span>
                     ) : null}
@@ -307,23 +311,23 @@ export default function OverrideDrawerModal({
                 className="w-full rounded-md border border-[#C8BBA7] bg-white px-3 py-2 text-xs text-[#180B29] resize-y disabled:bg-stone-100"
               />
               <p id="override-reason-hint" className="text-[10.5px] text-stone-600 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3 text-[#E5621B] shrink-0" aria-hidden="true" />
+                <AlertCircle className="w-3 h-3 text-[#C2531A] shrink-0" aria-hidden="true" />
                 Leaving rationale blank is blocked at the server governance gate (HTTP 422).
               </p>
             </div>
 
-            <div className="pt-2 border-t border-[#EFE9DD] flex items-center justify-end gap-2">
+            <div className="pt-2 border-t border-[#E4E0D8] flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="rounded-md border border-[#D4C9B8] bg-white hover:bg-[#FAF7F2] px-3.5 py-2 text-xs font-semibold text-[#1D1528] cursor-pointer"
+                className="rounded-md border border-[#D6D1C7] bg-white hover:bg-[#F7F6F2] px-3.5 py-2 text-xs font-semibold text-[#15121C] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting || isAuditor}
-                className="rounded-md bg-[#E5621B] hover:bg-[#cf5413] disabled:opacity-45 disabled:cursor-not-allowed text-white px-4 py-2 text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                className="rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-4 py-2 text-xs font-semibold shadow-sm transition-colors cursor-pointer"
               >
                 {submitting
                   ? "Cascading DAG & Minting..."

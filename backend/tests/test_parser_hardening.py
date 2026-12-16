@@ -326,3 +326,9 @@ def test_evidence_formula_caps_and_signed_token_matching():
     assert not measure_text_match("PAT 100", "PAT − 100", "100")[1]
     assert not measure_text_match("Revenue 50", "Revenue (50) other 50", "50")[1]
     assert score_evidence("table_cell", "0.01", 1, 1, 1)[0] <= 0.49
+
+
+def test_indian_hyphenated_fy_columns():
+    cols = parser._parse_financial_columns("Particulars FY 2023-24 FY 2022-23 FY 2021-22 FY 2020-21")
+    assert cols == [("FY24", 12), ("FY23", 12), ("FY22", 12), ("FY21", 12)]
+    assert parser._parse_financial_columns("Fiscal 2024-2025 Fiscal 2023-24") == [("FY25", 12), ("FY24", 12)]

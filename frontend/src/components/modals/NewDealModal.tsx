@@ -88,14 +88,14 @@ export default function NewDealModal({
       aria-labelledby="new-deal-title"
       className="w-[min(95vw,520px)] rounded-xl shadow-2xl"
     >
-      <div className="bg-white text-[#1D1528] rounded-xl border border-[#E3DACB] overflow-hidden">
-        <div className="px-5 py-4 bg-[#180B29] text-white flex items-start justify-between gap-3">
+      <div className="bg-white text-[#15121C] rounded-xl border border-[#E4E0D8] overflow-hidden">
+        <div className="px-5 py-4 bg-white text-[#15121C] flex items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FDBA8C]">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3B185F]">
               <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
               Unseen IPO Workspace
             </div>
-            <h1 id="new-deal-title" className="font-serif-display text-lg font-bold mt-0.5">
+            <h1 id="new-deal-title" className="font-sans tracking-tight text-lg font-semibold mt-0.5">
               Create New IPO Appraisal Workspace
             </h1>
           </div>
@@ -103,7 +103,7 @@ export default function NewDealModal({
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close new IPO modal"
-            className="rounded-md p-1.5 hover:bg-white/15 text-white/80 cursor-pointer"
+            className="rounded-md p-1.5 hover:bg-[#F1EFE9] text-[#5A5566] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -177,7 +177,7 @@ export default function NewDealModal({
                   className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer transition-colors ${
                     segment === opt.value
                       ? "bg-[#F3EFFA] border-[#3B185F]"
-                      : "bg-[#FAF7F2] border-[#E3DACB] hover:border-[#3B185F]/40"
+                      : "bg-[#F7F6F2] border-[#E4E0D8] hover:border-[#3B185F]/40"
                   }`}
                 >
                   <input
@@ -214,7 +214,7 @@ export default function NewDealModal({
                   className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 cursor-pointer ${
                     offerStructure === opt.value
                       ? "bg-[#F3EFFA] border-[#3B185F] font-semibold text-[#3B185F]"
-                      : "bg-[#FAF7F2] border-[#E3DACB] text-stone-700"
+                      : "bg-[#F7F6F2] border-[#E4E0D8] text-stone-700"
                   }`}
                 >
                   <input
@@ -231,7 +231,7 @@ export default function NewDealModal({
             </div>
           </fieldset>
 
-          <div className="flex items-start gap-2 rounded-lg bg-[#FAF7F2] border border-[#E3DACB] p-2.5">
+          <div className="flex items-start gap-2 rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-2.5">
             <input
               id="new-tech-led"
               name="is_tech_led"
@@ -250,11 +250,11 @@ export default function NewDealModal({
             </label>
           </div>
 
-          <div className="pt-2 border-t border-[#EFE9DD] flex items-center justify-end gap-2">
+          <div className="pt-2 border-t border-[#E4E0D8] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-md border border-[#D4C9B8] bg-white hover:bg-[#FAF7F2] px-3.5 py-2 text-xs font-semibold text-[#1D1528] cursor-pointer"
+              className="rounded-md border border-[#D6D1C7] bg-white hover:bg-[#F7F6F2] px-3.5 py-2 text-xs font-semibold text-[#15121C] cursor-pointer"
             >
               Cancel
             </button>

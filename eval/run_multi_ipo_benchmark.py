@@ -25,7 +25,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from contextlib import nullcontext
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation, localcontext
 from http.client import HTTPException
 from itertools import islice
 from pathlib import Path
@@ -41,6 +41,7 @@ if TYPE_CHECKING:
     from app.contracts.schemas import DealBundle, ExtractedFieldRecord
 
 EXAMPLE_MANIFEST = Path(__file__).with_name("sebi_rhp_manifest.example.json")
+DEFAULT_GOLD = Path(__file__).with_name("public_rhp_holdout_gold.json")
 FILING_TYPES = ("RHP", "PROSPECTUS", "DRHP", "UNKNOWN")
 SPLITS = ("dev", "holdout", "unassigned")
 SENTINELS = (
@@ -245,6 +246,219 @@ def _pct(numerator: int | Decimal, denominator: int) -> Decimal | None:
     return Decimal(numerator) * 100 / denominator if denominator else None
 
 
+def _unique_gold_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate semantic gold key: {key}")
+        result[key] = value
+    return result
+
+
+def load_semantic_gold(path: Path) -> dict[str, Any]:
+    """Reject ambiguous labels and binary numeric inputs before scoring."""
+    gold = json.loads(path.read_text(encoding="utf-8-sig"), parse_float=Decimal,
+                      object_pairs_hook=_unique_gold_object)
+    if not isinstance(gold, dict) or gold.get("schema_version") != "1.0":
+        raise ValueError("Semantic gold requires schema_version 1.0")
+    filings = gold.get("filings")
+    if not isinstance(filings, dict) or not filings:
+        raise ValueError("Semantic gold requires a nonempty filings object")
+    names = set()
+    for name, filing in filings.items():
+        if (
+            not name.lower().endswith(".pdf")
+            or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+            or name.casefold() in names
+        ):
+            raise ValueError(f"Invalid or repeated gold filename: {name}")
+        names.add(name.casefold())
+        if not isinstance(filing, dict) or filing.get("split") != "holdout":
+            raise ValueError(f"Gold filing must be holdout: {name}")
+        if filing.get("segment") not in {"MAINBOARD", "SME"} or not filing.get("issuer"):
+            raise ValueError(f"Gold filing requires issuer and segment: {name}")
+        fields = filing.get("fields")
+        if not isinstance(fields, dict) or not fields:
+            raise ValueError(f"Gold filing requires fields: {name}")
+        for key, label in fields.items():
+            if not isinstance(label, dict):
+                raise TypeError(f"Invalid gold label: {name}/{key}")
+            expected, unit, page = (label.get(k) for k in ("expected", "unit", "page"))
+            if (
+                not isinstance(expected, str) or not expected.strip()
+                or unit not in NUMERIC_UNITS | {"TEXT", "DATE"}
+                or type(page) is not int or page < 1 or not label.get("source_note")
+            ):
+                raise ValueError(f"Invalid gold label: {name}/{key}")
+            if unit in NUMERIC_UNITS:
+                try:
+                    number = _decimal_token(expected)
+                except InvalidOperation as exc:
+                    raise ValueError(f"Invalid gold number: {name}/{key}") from exc
+                if not number.is_finite():
+                    raise ValueError(f"Nonfinite gold number: {name}/{key}")
+            if unit == "DATE":
+                try:
+                    if datetime.strptime(expected, "%Y-%m-%d").date().isoformat() != expected:
+                        raise ValueError(expected)
+                except ValueError as exc:
+                    raise ValueError(f"Invalid gold date: {name}/{key}") from exc
+    return gold
+
+
+def _annual_key(key: str) -> tuple[str, int] | None:
+    match = LATEST_FY.fullmatch(key)
+    if not match:
+        return None
+    family, year = match.groups()
+    return family, int(year) + (2000 if len(year) == 2 else 0)
+
+
+def compare_semantic_field(key: str, label: dict[str, Any], fact: dict[str, Any]) -> str:
+    """Compare one emitted fact; use source precision only for display rounding."""
+    actual = fact.get("value")
+    if actual is None or (isinstance(actual, str) and not actual.strip()):
+        return "missing"
+    annual = _annual_key(key)
+    if annual:
+        period = str(fact.get("period") or "").upper().strip()
+        expected_periods = {f"FY{annual[1]}", f"FY{str(annual[1])[-2:]}"}
+        if (
+            (period and period not in expected_periods)
+            or fact.get("period_months") not in (None, 12)
+        ):
+            return "wrong_period"
+    unit = label["unit"]
+    if unit not in NUMERIC_UNITS:
+        normalized = lambda value: " ".join(str(value).split()).casefold()
+        return "exact_match" if normalized(actual) == normalized(label["expected"]) else "value_mismatch"
+    # Values are exact strings in the extraction contract. Never coerce a float.
+    if isinstance(actual, (float, bool)):
+        return "value_mismatch"
+    try:
+        actual_number = _decimal_token(_number_text(str(actual)))
+        expected = _decimal_token(label["expected"])
+    except (InvalidOperation, ValueError):
+        return "value_mismatch"
+    if not actual_number.is_finite():
+        return "value_mismatch"
+    with localcontext() as context:
+        # Preserve all supplied digits during normalization, including large share counts.
+        context.prec = max(28, sum(len(number.as_tuple().digits) + abs(number.as_tuple().exponent)
+                                   for number in (actual_number, expected)) + 16)
+        return _compare_numeric_value(key, label, fact.get("unit"), actual_number, expected)
+
+
+def _compare_numeric_value(
+    key: str, label: dict[str, Any], actual_unit: str | None,
+    actual_number: Decimal, expected: Decimal,
+) -> str:
+    unit = label["unit"]
+    money = {"INR": Decimal(1), "INR_CR": Decimal(10000000),
+             "INR_LAKH": Decimal(100000), "INR_MILLION": Decimal(1000000)}
+    if actual_unit != unit:
+        if actual_unit in money and unit in money:
+            actual_number = actual_number * money[actual_unit] / money[unit]
+        else:
+            return "value_mismatch"
+    if expected != 0 and actual_number == -expected:
+        return "sign_error"
+    tolerance = Decimal("0.01")
+    if key == "face_value" or unit in {"SHARES", "DAYS", "COUNT"}:
+        tolerance = Decimal(0)
+    elif unit == "INR_CR" and label.get("raw_pdf_unit") in {"INR_MILLION", "INR_LAKH"}:
+        tolerance = Decimal("0.005")
+    if abs(actual_number - expected) <= tolerance:
+        return "exact_match"
+    if expected:
+        ratio = abs(actual_number / expected)
+        if any(abs(ratio / scale - 1) <= Decimal("0.01")
+               for scale in map(Decimal, ("10", "100", "0.1", "0.01"))):
+            return "unit_scale_error"
+    return "value_mismatch"
+
+
+def _semantic_metrics(results: list[dict[str, Any]]) -> dict[str, Any]:
+    counts = Counter(result["status"] for result in results)
+    emitted = sum(result["emitted"] for result in results)
+    return {
+        "gold_fields_evaluated": len(results),
+        "emitted_gold_fields": emitted,
+        "exact_matches": counts["exact_match"],
+        "semantic_accuracy_pct": _pct(counts["exact_match"], len(results)),
+        "precision_on_emitted_pct": _pct(counts["exact_match"], emitted),
+        "sign_errors": counts["sign_error"],
+        "unit_scale_errors": counts["unit_scale_error"],
+        "value_mismatches": counts["value_mismatch"],
+        "missing_fields": counts["missing"],
+        "wrong_periods": counts["wrong_period"],
+        "mismatches": [result for result in results if result["status"] != "exact_match"],
+    }
+
+
+def score_holdout_semantics(
+    filings: list[dict[str, Any]], gold: dict[str, Any] | None
+) -> dict[str, Any]:
+    if gold is None:
+        return {"status": "no_gold", "filings": [], **_semantic_metrics([])}
+    labels = {name.casefold(): entry for name, entry in gold["filings"].items()}
+    all_results, scored, without_gold = [], [], []
+    for row in filings:
+        filing = labels.get(row["filename"].casefold())
+        if filing is None:
+            if row.get("metadata", {}).get("split") == "holdout":
+                without_gold.append(row["filename"])
+            continue
+        results = []
+        for key, label in filing["fields"].items():
+            annual = _annual_key(key)
+            candidates = [fact for fact in row.get("facts", [])
+                          if fact["field_key"] == key
+                          or (annual and _annual_key(fact["field_key"]) == annual)]
+            statuses = [compare_semantic_field(key, label, fact) for fact in candidates]
+            if annual:
+                for index, (fact, status) in enumerate(zip(candidates, statuses, strict=True)):
+                    if status != "value_mismatch":
+                        continue
+                    other_periods = [
+                        other_key for other_key, other_label in filing["fields"].items()
+                        if (other_annual := _annual_key(other_key))
+                        and other_annual[0] == annual[0] and other_annual[1] != annual[1]
+                        and fact.get("citation", {}).get("page_number") == other_label["page"]
+                        and compare_semantic_field(other_key, other_label,
+                                                   {**fact, "period": None, "period_months": None}) == "exact_match"
+                    ]
+                    if len(other_periods) == 1:
+                        statuses[index] = "wrong_period"
+            if any(status != "missing" for status in statuses):
+                statuses = [status for status in statuses if status != "missing"]
+            # Duplicate conflicting extractions must never be cherry-picked as correct.
+            priority = ("wrong_period", "sign_error", "unit_scale_error", "value_mismatch",
+                        "missing", "exact_match")
+            status = next((item for item in priority if item in statuses), "missing")
+            if not candidates and annual:
+                candidates = [fact for fact in row.get("facts", [])
+                              if re.match(rf"^{annual[0]}_(?:.*fy\d+|stub)$", fact["field_key"])
+                              and compare_semantic_field(key, label, {**fact, "period": None,
+                                                                    "period_months": None}) == "exact_match"]
+                if candidates:
+                    status = "wrong_period"
+            emitted = any(fact.get("value") is not None and str(fact["value"]).strip()
+                          for fact in candidates)
+            results.append({"filename": row["filename"], "field_key": key,
+                            "status": status, "emitted": bool(emitted), "gold": label,
+                            "actual": candidates})
+        scored.append({"filename": row["filename"], "status": "scored",
+                       **_semantic_metrics(results)})
+        all_results.extend(results)
+    observed = {row["filename"].casefold() for row in filings}
+    return {"status": "scored", "filings": scored,
+            "holdout_filings_without_gold": without_gold,
+            "gold_filings_not_evaluated": [name for name in gold["filings"]
+                                           if name.casefold() not in observed],
+            **_semantic_metrics(all_results)}
+
+
 def strict_traceability(
     bundle: DealBundle, page_texts: dict[tuple[str, int], str]
 ) -> dict[str, Any]:
@@ -352,8 +566,11 @@ def _summarize_filings(filings: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def aggregate_corpus_results(filings: list[dict[str, Any]]) -> dict[str, Any]:
+def aggregate_corpus_results(
+    filings: list[dict[str, Any]], gold: dict[str, Any] | None = None
+) -> dict[str, Any]:
     return {
+        "holdout_semantic_accuracy": score_holdout_semantics(filings, gold),
         "overall": _summarize_filings(filings),
         "by_filing_type": {
             kind: _summarize_filings(
@@ -489,6 +706,42 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             ),
         ]
         lines.append("| " + " | ".join(map(_markdown_cell, cells)) + " |")
+    semantic = summary.get("holdout_semantic_accuracy", {"status": "no_gold"})
+    lines.extend(["", "## Holdout semantic accuracy", ""])
+    if semantic["status"] == "no_gold":
+        lines.append("Not evaluated: no semantic gold loaded. Use --auto-gold or --gold-json [path].")
+    else:
+        lines.extend([
+            "Only labeled fields in attempted gold filings are scored; unlabeled fields are excluded.",
+            "[CALCULATED] Results compare [EXTRACTED] facts with cited primary-source gold labels.",
+            "Percentages are weighted by gold field count. Conflicting duplicate facts fail the label.",
+            "Numeric tolerance is 0.01, or 0.005 INR_CR from million/lakh sources; face value and counts are exact.",
+            "Scale errors allow 1% relative distance from 10x, 100x, 0.1x or 0.01x. Wrong-period matches use conflicting period metadata, an equal value emitted under another period, or a unique matching other gold period on the cited page.",
+            "", "| Filing | Gold fields | Emitted | Exact | Accuracy (%) | Precision (%) | Sign | Scale | Value | Missing | Wrong period |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        for item in [*semantic["filings"], {"filename": "Aggregate", **semantic}]:
+            values = [item["filename"], item["gold_fields_evaluated"], item["emitted_gold_fields"],
+                      item["exact_matches"], _format_number(item["semantic_accuracy_pct"]),
+                      _format_number(item["precision_on_emitted_pct"]), item["sign_errors"],
+                      item["unit_scale_errors"], item["value_mismatches"], item["missing_fields"],
+                      item["wrong_periods"]]
+            lines.append("| " + " | ".join(map(_markdown_cell, values)) + " |")
+        for label, key in (("Holdout filings without gold", "holdout_filings_without_gold"),
+                           ("Gold filings not evaluated", "gold_filings_not_evaluated")):
+            if semantic[key]:
+                lines.extend(["", f"{label}: " + ", ".join(map(_markdown_cell, semantic[key]))])
+        if semantic["mismatches"]:
+            lines.extend(["", "| Filing | Field | Result | Expected | Actual candidates | Gold PDF page | Source note |",
+                          "| --- | --- | --- | --- | --- | ---: | --- |"])
+            for mismatch in semantic["mismatches"]:
+                label = mismatch["gold"]
+                actual = "; ".join(f"{fact['field_key']}={fact.get('value')} {fact.get('unit')} ({fact.get('period')})"
+                                   for fact in mismatch["actual"]) or "absent"
+                values = [mismatch["filename"], mismatch["field_key"], mismatch["status"],
+                          f"{label['expected']} {label['unit']}", actual,
+                          label["page"], label["source_note"]]
+                lines.append("| " + " | ".join(map(_markdown_cell, values)) + " |")
     if report.get("download_errors"):
         lines.extend(["", "## Download errors", ""])
         lines.append(
@@ -584,6 +837,7 @@ def benchmark_filing(
                 "raw_value": field.raw_value,
                 "unit": field.unit,
                 "period": field.period,
+                "period_months": field.period_months,
                 "confidence": field.confidence,
                 "evidence": "EXTRACTED",
                 "citation": {
@@ -739,6 +993,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--md-out", type=Path, help="Write the Markdown scorecard")
     parser.add_argument(
+        "--gold-json", type=Path, nargs="?", const=DEFAULT_GOLD,
+        help="Load semantic gold; without a path use eval/public_rhp_holdout_gold.json",
+    )
+    parser.add_argument(
+        "--auto-gold", action="store_true",
+        help="Load the default semantic gold if present",
+    )
+    parser.add_argument(
         "--max-filings", type=int, help="Cap the number of PDFs in filename order"
     )
     parser.add_argument(
@@ -765,6 +1027,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--max-filings must be positive")
 
     corpus = args.corpus_dir
+    gold_path = args.gold_json or (DEFAULT_GOLD if args.auto_gold and DEFAULT_GOLD.exists() else None)
+    try:
+        gold = load_semantic_gold(gold_path) if gold_path else None
+    except (OSError, TypeError, ValueError) as exc:
+        parser.error(str(exc))
     local_manifest = corpus / "manifest.json"
     manifest_path = args.fetch_manifest or local_manifest
     outputs = [
@@ -779,6 +1046,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             local_manifest.resolve(),
             manifest_path.resolve(),
             EXAMPLE_MANIFEST.resolve(),
+            DEFAULT_GOLD.resolve(),
+            gold_path.resolve() if gold_path else DEFAULT_GOLD.resolve(),
         }
         for output in outputs
     ):
@@ -837,7 +1106,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             for stage, error in row["errors"].items():
                 print(f"{path.name} {stage}: {error}", file=sys.stderr)
     report = {
-        "summary": aggregate_corpus_results(rows),
+        "summary": aggregate_corpus_results(rows, gold),
+        "semantic_gold_path": str(gold_path) if gold_path else None,
         "filings": rows,
         "filings_selected": len(pdfs),
         "download_errors": download_errors,

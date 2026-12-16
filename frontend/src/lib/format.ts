@@ -333,7 +333,7 @@ export function validationBadgeStyle(status: ValidationStatus): {
     case "VERIFIED":
       return {
         label: "VERIFIED",
-        classes: "bg-emerald-50 text-[#0D6E4F] border border-emerald-200",
+        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
       };
     case "OVERRIDDEN":
       return {
@@ -343,12 +343,12 @@ export function validationBadgeStyle(status: ValidationStatus): {
     case "CONFLICT":
       return {
         label: "CONFLICT",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-300 font-semibold",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80 font-medium",
       };
     case "MISSING_CRITICAL":
       return {
         label: "MISSING CRIT",
-        classes: "bg-rose-100 text-[#9E1F3A] border border-rose-300 font-semibold",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80 font-medium",
       };
     case "MISSING_NON_CRITICAL":
       return {
@@ -358,7 +358,7 @@ export function validationBadgeStyle(status: ValidationStatus): {
     case "NEEDS_REVIEW":
       return {
         label: "NEEDS REVIEW",
-        classes: "bg-amber-50 text-[#B45309] border border-amber-300",
+        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
       };
     case "NOT_APPLICABLE":
       return {
@@ -368,7 +368,7 @@ export function validationBadgeStyle(status: ValidationStatus): {
     default:
       return {
         label: "EXTRACTED",
-        classes: "bg-indigo-50 text-[#3A3EA3] border border-indigo-200",
+        classes: "bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
       };
   }
 }
@@ -381,17 +381,17 @@ export function complianceBadgeStyle(status: ComplianceStatus): {
     case "PASS":
       return {
         label: "PASS",
-        classes: "bg-emerald-50 text-[#0D6E4F] border border-emerald-200",
+        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
       };
     case "FAIL":
       return {
         label: "FAIL",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-300",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
       };
     case "CONDITIONAL":
       return {
         label: "CONDITIONAL",
-        classes: "bg-amber-50 text-[#C2410C] border border-amber-300",
+        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
       };
     case "MANUAL_REVIEW":
       return {
@@ -409,27 +409,27 @@ export function calcExceptionBadgeStyle(status: CalcExceptionStatus): {
     case "OK":
       return {
         label: "OK",
-        classes: "bg-emerald-50 text-[#0D6E4F] border border-emerald-200",
+        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
       };
     case "DIV_BY_ZERO":
       return {
         label: "DIV_BY_ZERO",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-300",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
       };
     case "NEG_DENOM":
       return {
         label: "NEG_DENOM",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-300",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
       };
     case "PERIOD_MISMATCH":
       return {
         label: "PERIOD_MISMATCH",
-        classes: "bg-indigo-50 text-[#3A3EA3] border border-indigo-300",
+        classes: "bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
       };
     case "MISSING_INPUT":
       return {
         label: "MISSING_INPUT",
-        classes: "bg-amber-50 text-[#B45309] border border-amber-300",
+        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
       };
   }
 }
@@ -437,11 +437,11 @@ export function calcExceptionBadgeStyle(status: CalcExceptionStatus): {
 export function severityBadgeStyle(severity: Severity): string {
   switch (severity) {
     case "CRITICAL":
-      return "bg-[#9E1F3A] text-white";
+      return "bg-rose-50/70 text-rose-800 border border-rose-200/80";
     case "HIGH":
-      return "bg-rose-100 text-[#9E1F3A] border border-rose-300";
+      return "bg-rose-50/70 text-rose-800 border border-rose-200/80";
     case "MEDIUM":
-      return "bg-amber-100 text-[#B45309] border border-amber-300";
+      return "bg-amber-50/70 text-amber-800 border border-amber-200/80";
     case "LOW":
       return "bg-stone-100 text-stone-700 border border-stone-300";
   }
@@ -455,17 +455,17 @@ export function sectionStatusBadgeStyle(status: SectionReviewStatus): {
     case "APPROVED":
       return {
         label: "APPROVED",
-        classes: "bg-emerald-50 text-[#0D6E4F] border border-emerald-200",
+        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
       };
     case "NEEDS_RE_REVIEW":
       return {
         label: "NEEDS RE-REVIEW",
-        classes: "bg-amber-100 text-[#B45309] border border-amber-400",
+        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
       };
     case "REJECTED":
       return {
         label: "FLAGGED / REJECTED",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-300",
+        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
       };
     default:
       return {

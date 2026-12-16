@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  AlertTriangle,
   ChevronDown,
   ChevronUp,
   FileText,
+  PanelLeftClose,
+  PanelLeftOpen,
   FolderLock,
   Lock,
-  ScanLine,
   Upload,
 } from "lucide-react";
 import type { UploadDocumentParams } from "@/lib/api";
 import {
-  confidentialityBadgeStyle,
   DOC_TYPE_LABELS,
   TIER_LABELS,
 } from "@/lib/format";
@@ -27,6 +26,10 @@ import type {
 } from "@/lib/types";
 
 interface DocumentVaultRailProps {
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+  uploadRequest?: number;
+  uploadDocType?: DocType;
   dealId: string | null;
   documents: DocumentRecord[];
   selectedDocId: string | null;
@@ -51,6 +54,10 @@ const DEFAULT_TIER_FOR_DOCTYPE: Record<DocType, SourceTier> = {
 };
 
 export default function DocumentVaultRail({
+  collapsed = false,
+  onToggleCollapsed,
+  uploadRequest = 0,
+  uploadDocType = "RHP",
   dealId,
   documents,
   selectedDocId,
@@ -72,6 +79,12 @@ export default function DocumentVaultRail({
   const [localError, setLocalError] = useState<string | null>(null);
 
   const isReadOnly = role === "AUDITOR";
+  useEffect(() => {
+    if (uploadRequest > 0 && !isReadOnly) {
+      handleDocTypeChange(uploadDocType);
+      setDrawerOpen(true);
+    }
+  }, [uploadRequest, isReadOnly, uploadDocType]);
 
   function handleDocTypeChange(nextType: DocType) {
     setDocType(nextType);
@@ -110,26 +123,31 @@ export default function DocumentVaultRail({
     setDrawerOpen(false);
   }
 
+  if (collapsed) return (
+    <aside aria-label="Document vault collapsed" className="w-12 shrink-0 bg-white border-r border-[#E4E0D8] flex flex-col items-center py-3 gap-3">
+      <button type="button" onClick={onToggleCollapsed} aria-label="Expand document vault" aria-expanded={false} title="Expand document vault" className="p-1.5 rounded hover:bg-[#F1EFE9] text-[#5A5566]"><PanelLeftOpen className="w-4 h-4" aria-hidden="true" /></button>
+      <span className="font-mono text-[11px] text-[#5A5566]" title={`${documents.length} documents`}>{documents.length}</span>
+    </aside>
+  );
+
   return (
     <aside
       aria-label="Document Vault and Ingestion"
-      className="w-full lg:w-[232px] shrink-0 bg-[#FFFFFF] border-r border-[#E3DACB] flex flex-col min-h-0"
+      className="w-full lg:w-[224px] shrink-0 bg-[#FFFFFF] border-r border-[#E4E0D8] flex flex-col min-h-0 overflow-y-auto auric-scroll"
     >
       {/* Vault Header */}
-      <div className="px-3.5 py-3 border-b border-[#E3DACB] bg-[#FAF7F2]">
+      <div className="px-3.5 py-3 border-b border-[#E4E0D8] bg-[#F7F6F2]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <FolderLock className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-            <h2 className="font-serif-display text-sm font-bold text-[#180B29]">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#5A5566]">
               Document Vault
             </h2>
           </div>
-          <span className="rounded-full bg-[#3B185F]/10 text-[#3B185F] font-mono text-[11px] font-semibold px-2 py-0.5 tabular-nums">
-            {documents.length}
-          </span>
+          <button type="button" onClick={onToggleCollapsed} aria-label="Collapse document vault" aria-expanded={true} title="Collapse document vault" className="p-1 rounded hover:bg-[#F1EFE9] text-[#5A5566]"><PanelLeftClose className="w-4 h-4" aria-hidden="true" /></button>
         </div>
         <p className="text-[11px] text-stone-600 mt-1">
-          Append-only SHA-256 evidence store. Click any filing to inspect.
+          {documents.length} documents · Append-only evidence
         </p>
 
         {/* Upload Drawer Toggle */}
@@ -143,11 +161,11 @@ export default function DocumentVaultRail({
               ? "AUDITOR role cannot ingest documents"
               : "Ingest any unseen IPO PDF, PPTX, Excel, or snapshot"
           }
-          className="mt-2.5 w-full inline-flex items-center justify-between rounded-md bg-[#3B185F] hover:bg-[#2c1148] disabled:bg-stone-300 disabled:text-stone-600 disabled:cursor-not-allowed text-white px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+          className="mt-2.5 w-full inline-flex items-center justify-between rounded-md bg-white border border-[#E4E0D8] hover:bg-[#F3EFFA] disabled:opacity-40 disabled:cursor-not-allowed text-[#3B185F] px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5">
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-            Upload New Document
+            Upload Document
           </span>
           {drawerOpen ? (
             <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -162,7 +180,7 @@ export default function DocumentVaultRail({
         <form
           onSubmit={handleSubmit}
           aria-label="Upload New Document Form"
-          className="p-3 bg-[#F6F2EB] border-b border-[#E3DACB] space-y-2.5 text-xs"
+          className="p-3 bg-[#F7F6F2] border-b border-[#E4E0D8] space-y-2.5 text-xs"
         >
           <div>
             <label htmlFor="vault-file-input" className="block font-semibold text-[#180B29] mb-1">
@@ -174,7 +192,7 @@ export default function DocumentVaultRail({
               type="file"
               accept=".pdf,.pptx,.docx,.html,.json,.txt"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full text-[11px] bg-white border border-[#D4C9B8] rounded px-2 py-1.5 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:bg-[#3B185F] file:text-white file:text-[11px] file:font-semibold"
+              className="block w-full text-[11px] bg-white border border-[#D6D1C7] rounded px-2 py-1.5 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:bg-[#3B185F] file:text-white file:text-[11px] file:font-semibold"
             />
           </div>
 
@@ -188,7 +206,7 @@ export default function DocumentVaultRail({
                 name="doc_type"
                 value={docType}
                 onChange={(e) => handleDocTypeChange(e.target.value as DocType)}
-                className="w-full bg-white border border-[#D4C9B8] rounded px-2 py-1.5 text-xs"
+                className="w-full bg-white border border-[#D6D1C7] rounded px-2 py-1.5 text-xs"
               >
                 {(Object.keys(DOC_TYPE_LABELS) as DocType[]).map((key) => (
                   <option key={key} value={key}>
@@ -208,7 +226,7 @@ export default function DocumentVaultRail({
                   name="source_tier"
                   value={sourceTier}
                   onChange={(e) => setSourceTier(Number(e.target.value) as SourceTier)}
-                  className="w-full bg-white border border-[#D4C9B8] rounded px-1.5 py-1.5 text-xs"
+                  className="w-full bg-white border border-[#D6D1C7] rounded px-1.5 py-1.5 text-xs"
                 >
                   {([1, 2, 3, 4, 5, 6] as SourceTier[]).map((t) => (
                     <option key={t} value={t}>
@@ -226,7 +244,7 @@ export default function DocumentVaultRail({
                   name="language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as DocumentLanguage)}
-                  className="w-full bg-white border border-[#D4C9B8] rounded px-1.5 py-1.5 text-xs"
+                  className="w-full bg-white border border-[#D6D1C7] rounded px-1.5 py-1.5 text-xs"
                 >
                   <option value="en">EN (English)</option>
                   <option value="hi">HI (Hindi / Devanagari)</option>
@@ -244,7 +262,7 @@ export default function DocumentVaultRail({
                 name="confidentiality"
                 value={confidentiality}
                 onChange={(e) => setConfidentiality(e.target.value as ConfidentialityTier)}
-                className="w-full bg-white border border-[#D4C9B8] rounded px-2 py-1.5 text-xs"
+                className="w-full bg-white border border-[#D6D1C7] rounded px-2 py-1.5 text-xs"
               >
                 <option value="PUBLIC">PUBLIC</option>
                 <option value="INTERNAL_REDACTED">INTERNAL_REDACTED (Local GPU)</option>
@@ -263,7 +281,7 @@ export default function DocumentVaultRail({
                   type="text"
                   value={versionOrDate}
                   onChange={(e) => setVersionOrDate(e.target.value)}
-                  className="w-full bg-white border border-[#D4C9B8] rounded px-2 py-1 text-xs"
+                  className="w-full bg-white border border-[#D6D1C7] rounded px-2 py-1 text-xs"
                 />
               </div>
               <div>
@@ -276,7 +294,7 @@ export default function DocumentVaultRail({
                   type="text"
                   value={sourceOwner}
                   onChange={(e) => setSourceOwner(e.target.value)}
-                  className="w-full bg-white border border-[#D4C9B8] rounded px-2 py-1 text-xs"
+                  className="w-full bg-white border border-[#D6D1C7] rounded px-2 py-1 text-xs"
                 />
               </div>
             </div>
@@ -292,7 +310,7 @@ export default function DocumentVaultRail({
                   type="datetime-local"
                   value={retrievedAt}
                   onChange={(e) => setRetrievedAt(e.target.value)}
-                  className="w-full bg-white border border-[#D4C9B8] rounded px-2 py-1 text-xs"
+                  className="w-full bg-white border border-[#D6D1C7] rounded px-2 py-1 text-xs"
                 />
               </div>
             )}
@@ -310,116 +328,48 @@ export default function DocumentVaultRail({
           <button
             type="submit"
             disabled={isUploading}
-            className="w-full rounded-md bg-[#E5621B] hover:bg-[#cf5413] disabled:opacity-50 text-white py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+            className="w-full rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-50 text-white py-1.5 text-xs font-semibold transition-colors cursor-pointer"
           >
             {isUploading ? "Ingesting & Extracting..." : "Ingest & Run Pipeline"}
           </button>
         </form>
       )}
 
-      {/* Data Residency & Air-Gap Guarantee (positioned high, clear of bottom-left corner) */}
-      <div className="px-3 py-2 bg-[#180B29] text-white border-b border-white/10">
-        <div className="flex items-start gap-2">
-          <Lock className="w-3.5 h-3.5 text-[#E5621B] mt-0.5 shrink-0" aria-hidden="true" />
-          <div className="text-[10.5px] leading-snug min-w-0">
-            <div className="font-semibold text-[#F6F2EB]">
-              Redacted Policy &amp; CME pinned local
-            </div>
-            <div className="text-[9.5px] text-white/65 mt-0.5">
-              Zero outbound transfer for INTERNAL_REDACTED &amp; RESTRICTED files.
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Ingested Document List */}
-      <div className="flex-1 overflow-y-auto auric-scroll p-2 pb-14 space-y-2">
+      <div className="flex-1 overflow-y-auto auric-scroll p-2 space-y-0.5 min-h-[80px]">
         {documents.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[#D4C9B8] p-4 text-center text-xs text-stone-500">
+          <div className="rounded-lg border border-dashed border-[#D6D1C7] p-4 text-center text-xs text-stone-500">
             No documents ingested yet. Load Tonbo Official Pack, Synthetic Cascade, SME Demo, or upload a filing above.
           </div>
         ) : (
           documents.map((doc) => {
             const isSelected = selectedDocId === doc.doc_id;
-            const conf = confidentialityBadgeStyle(doc.confidentiality);
             const langLabel = doc.language === "mixed" ? "EN/HI" : doc.language.toUpperCase();
             return (
               <button
                 key={doc.doc_id}
                 type="button"
                 onClick={() => onInspectDocument(doc)}
-                className={`w-full text-left rounded-lg p-2.5 border transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-[#F3EFFA] border-[#3B185F] shadow-xs"
-                    : "bg-white hover:bg-[#FAF7F2] border-[#E8E0D2]"
-                }`}
+                aria-pressed={isSelected}
+                title={`${doc.file_name} · ${doc.confidentiality}${doc.is_scanned ? " · OCR" : ""}${doc.is_stale ? " · Stale market snapshot" : ""}`}
+                className={`w-full text-left rounded-r-md px-2 py-2.5 border-l-[3px] transition-colors ${isSelected ? "bg-[#F3EFFA]/60 border-[#3B185F]" : "bg-white hover:bg-[#F7F6F2] border-transparent"}`}
               >
-                <div className="flex items-center justify-between gap-1.5 min-w-0">
-                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                    <FileText
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        isSelected ? "text-[#3B185F]" : "text-stone-500"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="block min-w-0 flex-1 truncate text-xs font-semibold text-[#1D1528] leading-snug"
-                      title={doc.file_name}
-                    >
-                      {doc.file_name}
-                    </span>
-                  </div>
-                  <span className="shrink-0 rounded bg-[#180B29] text-white font-mono text-[10px] font-bold px-1.5 py-0.5">
-                    T{doc.source_tier}
-                  </span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <FileText className="w-3.5 h-3.5 shrink-0 text-[#5A5566]" aria-hidden="true" />
+                  <span className="truncate text-[11px] font-medium text-[#15121C]" title={doc.file_name}>{doc.file_name}</span>
+                  {doc.confidentiality !== "PUBLIC" && <Lock className="w-3 h-3 shrink-0 text-[#5A5566]" aria-label={doc.confidentiality} />}
                 </div>
-
-                {/* Badges Row */}
-                <div className="mt-2 flex flex-wrap items-center gap-1">
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wide ${conf.classes}`}
-                  >
-                    {conf.label}
-                  </span>
-                  <span className="rounded bg-stone-100 border border-stone-200 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-stone-700">
-                    {langLabel}
-                  </span>
-                  <span className="rounded bg-stone-100 border border-stone-200 px-1.5 py-0.5 font-mono text-[9.5px] text-stone-700 tabular-nums">
-                    {doc.page_count}p
-                  </span>
-                  {doc.is_scanned && (
-                    <span
-                      title="Scanned document processed with OCR"
-                      className="inline-flex items-center gap-0.5 rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#3A3EA3]"
-                    >
-                      <ScanLine className="w-2.5 h-2.5" aria-hidden="true" />
-                      OCR
-                    </span>
-                  )}
-                  {doc.is_stale && (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 border border-amber-400 px-1.5 py-0.5 text-[9.5px] font-bold text-[#B45309]">
-                      <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" />
-                      STALE ⚠
-                    </span>
-                  )}
+                <div className="font-mono text-[9px] text-[#5A5566] mt-1 break-words" title={`SHA-256: ${doc.sha256}`}>
+                  {doc.doc_type} · {doc.page_count}p · {langLabel} · T{doc.source_tier} · #{doc.sha256.slice(0, 8)}
                 </div>
-
-                {/* SHA-256 & Doc Type */}
-                <div className="mt-1.5 flex items-center justify-between gap-1.5 text-[10px] text-stone-500">
-                  <span className="truncate min-w-0 flex-1" title={doc.doc_type}>
-                    {doc.doc_type}
-                  </span>
-                  <span
-                    title={`SHA-256: ${doc.sha256}`}
-                    className="font-mono text-[10px] text-stone-600 shrink-0"
-                  >
-                    #{doc.sha256.slice(0, 8)}
-                  </span>
-                </div>
+                {(doc.is_stale || doc.is_scanned) && <div className="text-[10px] text-[#5A5566] mt-1">{doc.is_scanned ? "OCR processed" : ""}{doc.is_stale ? " · Stale snapshot" : ""}</div>}
               </button>
             );
           })
         )}
+      </div>
+      <div className="mt-auto border-t border-[#E4E0D8] px-3 py-3 flex items-start gap-1.5 text-[10px] text-[#5A5566]">
+        <Lock className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" /> Local-only storage for restricted files
       </div>
     </aside>
   );

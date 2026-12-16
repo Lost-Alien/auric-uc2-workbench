@@ -1,75 +1,387 @@
 # AURIC prototype slide manifest
 
-Prototype deck build | 15 December 2026
+Prototype deck sync | 17 December 2026
 
 Copyright (c) Dev Kumar Sharma. Team The Orchestrators.
 
-Deliverables: [prototype_deck.html](prototype_deck.html) and this manifest. Twelve 1280 x 720 slides, 16:9. Obsidian cover and cascade, ivory content, royal-purple close. Core CSS tokens, typography, zero-blur surfaces and SVG drafting definitions are reused from `deck_v4.html`; that source is unchanged.
+Twelve 1280 x 720 slides, 16:9. CSS, fonts, slide order and all five relative screenshot paths are unchanged. Each summary and speaker-note body below is copied verbatim from its slide-metadata JSON in prototype_deck.html. The visible-copy block transcribes all on-slide text nodes, including table cells and footer, in reading order.
 
-The detailed 12-slide plan controls the sequence. Screenshot evidence appears on slides 6-8; slide 9 continues the output walkthrough and slide 10 compares engineering controls. This resolves the packet's earlier, conflicting slide-number references without moving the requested case studies or duplicating image links.
+## Slides
 
-## Dec 14 submission requirement checklist
+### Slide 01: AURIC
 
-| Required section | Slides | Coverage |
-|---|---|---|
-| Problem statement and proposed solution | 1-3 | Appraisal failure modes, sample-working forensics, seven-stage pipeline and three strict planes |
-| Key features and functionalities | 4-8 | Local architecture, bilingual crop verification, source conflicts, revision cascade, policy and lot-floor simulator |
-| Technical architecture and implementation | 3-5, 9, 12 | Next.js / FastAPI / OCR / local model, Decimal + YAML, SQLite triggers, contracts, proposed VPC path |
-| Demo screenshots and walkthrough | 6-9 | All five supplied PNGs, actual UI workflow, version diff and committee outputs |
-| Performance, results and impact | 1, 6, 9, 11 | Seven reported benchmark criteria, exact denominators, timing assumptions and known limitations |
-| Innovations and differentiators | 2, 4, 6, 9-10, 12 | Tier-6 forensics, database immutability, local trust boundary, dependency cascade, Decimal / LibreOffice dual oracle, rollout plan |
+Summary:
 
-## Presentation notes
+AURIC
 
-### Slide 01: From idea to verified prototype
+Visible slide copy (verbatim text nodes):
+
+```text
+AU Small Finance Bank · AUreka 2026 · Track UC2
+PROTOTYPE PHASE · VERIFIED 17 DEC 2026
+AURIC
+From idea to verified prototype
+IPO Committee
+Review Workbench
+Cited evidence. Deterministic financial workings.
+Versioned committee outputs, approved by a human.
+100.0% Extraction
+100.0% Numerical
+100.0% Traceability
+Team The Orchestrators · Dec 20 submission · Dec 22 virtual jury
+Reference-case evidence
+35/35
+public-gold fields
+13/13
+gold metrics
+112/112
+material fact links
+Tonbo benchmark
+No automated investment decision.
+The Orchestrators · AUreka 2026 · UC2
+Evidence: eval/EVALUATION_REPORT.md section 1
+HUMAN APPROVAL REQUIRED · 01 / 12
+```
+
+Speaker notes:
 
 Introduce AURIC as the IPO Committee Review Workbench, built by The Orchestrators for AUreka UC2. The three cover results are reference-case benchmark results: 35/35 public-gold extraction fields, 13/13 gold metrics, and 112/112 material fact links. They do not imply universal accuracy on unseen IPOs. Explain the central outcome: cited evidence becomes deterministic workings and a versioned committee pack. A human reviewer owns every approval and investment decision. The prototype submission is Dec 20; the virtual Teams jury is Dec 22.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, `rubric_scorecard`. Cover percentages are reported results, not a new Dell benchmark run.
 
-### Slide 02: Appraisal controls and sample-working forensics
+### Slide 02: A summary alone cannot control an IPO appraisal
+
+Summary:
+
+A summary alone cannot control an IPO appraisal
+
+Visible slide copy (verbatim text nodes):
+
+```text
+01 · Problem and forensic discovery
+SOURCE HYGIENE BEFORE REUSE
+A summary alone cannot control an IPO appraisal
+01
+Dense filings and mixed periods
+Tables, bilingual scans and quarterly stubs need source verification.
+02
+Conflicting evidence
+A ranked source never substitutes for reviewer resolution.
+03
+Late corrections
+Every affected formula and paragraph must be reviewed again.
+Tier-6 sample-working forensic audit
+10
+#REF! cells
+Sheet3HR appraisal PII
+Legacy notesUnrelated content
+Quarantine findings; retain format reference only.
+Q1FY27: -Rs 17.737 Cr · Three-month loss:
+NEG_DENOM /
+PERIOD_MISMATCH guards.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/tonbo_gold.json; backend/app/ingestion/pack_parsers.py
+HUMAN APPROVAL REQUIRED · 02 / 12
+```
+
+Speaker notes:
 
 Show why summarising a filing does not control the spreadsheet, policy verdicts or IC note. The packet reports 10 broken `#REF!` cells, an HR appraisal sheet named `Sheet3`, and unrelated legacy notes in the official sample working. State the finding without exposing personal information or showing the affected sheet. Tier 6 is a format reference, not a verified fact source. Separately, Tonbo's Q1FY27 three-month loss is -Rs 17.737 Cr. `NEG_DENOM` blocks invalid loss-based valuation; `PERIOD_MISMATCH` blocks comparisons between unequal periods. These are distinct fault codes, not interchangeable labels.
 
 Evidence: `docs/packets/P5_prototype_ppt_source.md`, verified-number / forensic bullet; `eval/tonbo_gold.json`, `pat_stub`; `backend/app/ingestion/pack_parsers.py`, `scan_legacy_excel_hygiene`; `backend/tests/test_ingestion.py`. Exact forensic counts are packet-reported, not independently reproduced from the confidential workbook on Dell.
 
-### Slide 03: Seven stages and three strict planes
+### Slide 03: AI suggests. Decimal computes. Humans decide.
 
-Follow register, parse/OCR, cite fields, conflict gate, compute, human review and export. AI proposes fields and narrative tied to verified fact IDs. Pure Python `decimal.Decimal` handles every calculation, unit conversion, rounding for display, conflict check and policy test. It has no LLM or network calls. Humans resolve conflicts, supply a reason, create a revision and approve outputs. The post-generation numeric prose verifier enforces a hard `HTTP 409` Word and PDF export gate whenever unverified narrative numbers remain unacknowledged; only a `REVIEWER` can unblock export with a mandatory written rationale (`POST /api/deals/{deal_id}/sections/{section_key}/acknowledge-prose`), creating an immutable revision and a `PROSE_OVERRIDE_ACKNOWLEDGED` audit event plus an amber reviewer-override callout in the exported Word note. Missing mandatory fields remain null and create a critical or non-critical exception. An uncertain policy clause remains `UNVERIFIED_CLAUSE` and yields `MANUAL_REVIEW`.
+Summary:
+
+AI suggests. Decimal computes. Humans decide.
+
+Visible slide copy (verbatim text nodes):
+
+```text
+02 · Proposed solution
+SEVEN STAGES · THREE STRICT PLANES
+AI suggests. Decimal computes. Humans decide.
+01Register
+02Parse / OCR
+03Cite fields
+04Conflict gate
+05Compute
+06Review
+07Export
+AI plane
+Propose cited facts
+Cited extractions and prose bound to verified fact IDs.
+[EXTRACTED]
+[AI NARRATIVE]
+Deterministic plane
+Compute and validate
+Unrounded Decimal, units, conflicts and YAML policy.
+[CALCULATED]
+No LLM/network calls.
+Human plane
+Resolve and approve
+Mandatory rationale, revision and immutable audit event.
+REVIEWER SIGN-OFF
+Numeric prose verifier enforces HTTP 409 Word/PDF export block until REVIEWER override with rationale.
+The Orchestrators · AUreka 2026 · UC2
+Sources: docs/02 sections 1-2; llm/provider.py: verify_prose_numbers
+HUMAN APPROVAL REQUIRED · 03 / 12
+```
+
+Speaker notes:
+
+Follow register, parse/OCR, cite fields, conflict gate, compute, human review and export. AI proposes fields and narrative tied to verified fact IDs. Pure Python `decimal.Decimal` handles every calculation, unit conversion, rounding for display, conflict check and policy test. It has no LLM or network calls. Humans resolve conflicts, supply a reason, create a revision and approve outputs. The post-generation numeric prose verifier enforces a hard `HTTP 409` Word and PDF export gate whenever unverified narrative numbers remain unacknowledged; only a `REVIEWER` can unblock export with a mandatory written rationale (`POST /api/deals/{deal_id}/sections/{section_key}/acknowledge-prose`), creating an immutable revision and a `PROSE_OVERRIDE_ACKNOWLEDGED` audit event plus an amber reviewer-override callout in the exported Word note. Missing mandatory fields remain null and create a critical or non-critical exception. Blank rationale returns HTTP 422. An uncertain policy clause remains `UNVERIFIED_CLAUSE` and yields `MANUAL_REVIEW`.
 
 Evidence: `docs/02_ARCHITECTURE_AND_STACK.md`, sections 1-2; `backend/app/llm/provider.py`, `verify_prose_numbers`; `backend/app/extraction/pipeline.py`; `backend/tests/test_foundation.py`.
 
-### Slide 04: Local architecture and governance
+### Slide 04: A local trust boundary, enforced at each layer
 
-Read the stack from UI to immutable storage. Next.js 15 exposes the review workbench; FastAPI applies API and role controls. pypdfium2 renders evidence, RapidOCR reads scans, and the local model reported in the evaluation is Qwen3.8-27B. Decimal and versioned YAML operate in a separate deterministic plane. SQLite triggers reject updates and deletions on protected history and original-record tables. Explain ANALYST draft editing, REVIEWER conflict resolution and approval, and AUDITOR read-only access. Restricted files stay within the local route. Known restricted values are masked for lower-role views and exports; legacy-sheet scanning detects PII. These scoped controls do not establish general PII scrubbing. Role checks use caller-selectable headers in this prototype, with REVIEWER as the default; production authentication, bank SSO and trusted role assignment remain pilot work. Zero-AGPL describes core dependency selection, not a bank certification. Model weights need their own license review.
+Summary:
+
+A local trust boundary, enforced at each layer
+
+Visible slide copy (verbatim text nodes):
+
+```text
+03 · Architecture and implementation
+ZERO-AGPL CORE · LOCAL PROCESSING
+A local trust boundary, enforced at each layer
+WorkbenchNext.js 15API and governanceFastAPI + prototype RBACEvidence and extractionpypdfium2 + RapidOCR → local Qwen3.8-27BDeterministic computePython Decimal DAG + versioned YAML policyImmutable storageSQLite · ABORT update/delete triggers
+Restricted evidence stays local
+Local processing route
+Local routing. Role masking and legacy-sheet PII detection.
+Component
+License family
+pypdfium2
+Apache / BSD
+RapidOCR
+Apache-2.0
+FastAPI / Next.js
+MIT
+SQLite
+Public domain
+Core dependencies exclude AGPL.
+Model weights require separate license review.
+SHA-256 originals. Immutable revisions. Database-enforced history.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/EVALUATION_REPORT.md section 3; storage/db.py; docs/02
+HUMAN APPROVAL REQUIRED · 04 / 12
+```
+
+Speaker notes:
+
+Read the stack from UI to immutable storage. Next.js 15 exposes the review workbench; FastAPI applies API and role controls. pypdfium2 renders evidence, RapidOCR reads scans, and the historical local model reported in the evaluation is Qwen3.8-27B. Decimal and versioned YAML operate in a separate deterministic plane. SQLite triggers reject updates and deletions on protected history and original-record tables. Explain ANALYST draft editing, REVIEWER conflict resolution and approval, and AUDITOR read-only access. Restricted files stay within the local route. Local document routing alone does not establish physical network isolation. Known restricted values are masked for lower-role views and exports; legacy-sheet scanning detects PII. These scoped controls do not establish general PII scrubbing. Role checks use caller-selectable headers in this prototype, with REVIEWER as the default; production authentication, bank SSO and trusted role assignment remain pilot work. Zero-AGPL describes core dependency selection, not a bank certification. Model weights need their own license review.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 3; `backend/app/storage/db.py`, protected-table triggers; `backend/app/llm/provider.py`, confidentiality guard; `docs/02_ARCHITECTURE_AND_STACK.md`. The report names the model; this packet does not independently establish its upstream release or weight license.
 
-### Slide 05: Bilingual OCR and six-tier evidence
+### Slide 05: Read English and Hindi scans. Keep every disagreement.
+
+Summary:
+
+Read English and Hindi scans. Keep every disagreement.
+
+Visible slide copy (verbatim text nodes):
+
+```text
+04 · Ingestion and source control
+554-PAGE RHP · BOOKMARK-FREE ROUTING
+Read English and Hindi scans. Keep every disagreement.
+TOC-first evidence route
+Route chapters before deep extraction
+EN
++
+HI
+Financial Express / Jansatta
+RapidOCR → local VLM fallback
+Confidence <0.75 retains human crop verification.
+300-DPI CROPS
+HUMAN VERIFY
+Six-tier source hierarchy
+T1
+RHP
+T2
+Exchange / issuer / BRLM
+T3
+Anchor intimation
+T4
+Investment Policy
+T5
+Timestamped public snapshots
+T6
+Previous notes: format reference only
+Precedence guides display; conflicts create an ExceptionRecord.
+Price-band evidence: post-RHP advertisements / exchange filings. No silent source selection.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/EVALUATION_REPORT.md section 3; docs/02; ingestion/toc_router.py
+HUMAN APPROVAL REQUIRED · 05 / 12
+```
+
+Speaker notes:
 
 Describe bookmark-free TOC routing of the 554-page RHP before targeted extraction. Show the English Financial Express and Hindi Jansatta evidence path: RapidOCR, optional local VLM fallback and human crop verification. Confidence below 0.75 never silently clears a degraded scan. Walk through RHP, exchange/issuer/BRLM, anchor, Investment Policy, timestamped public snapshots and previous-note tiers. Source precedence guides review order; it never resolves a material conflict. Price-band evidence comes from post-RHP statutory advertisements or exchange filings rather than being invented from an RHP that omits the band. GMP is excluded from compliance and valuation.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 3; `docs/02_ARCHITECTURE_AND_STACK.md`; `backend/app/ingestion/toc_router.py`; screenshot 01. The packet's 0.34s routing figure is not repeated as a measured benchmark: it is absent from the evaluation report and its JSON.
 
-### Slide 06: Live correction, immutable version and dual oracle
+### Slide 06: One correction. Every affected dependency rechecked.
+
+Summary:
+
+One correction. Every affected dependency rechecked.
+
+Visible slide copy (verbatim text nodes):
+
+```text
+05 · Signature innovation
+SYNTHETIC DEMO DATA · BHARATOPTICS
+One correction. Every affected dependency rechecked.
+Reviewer + rationaleRs 102 → Rs 99
+Market capRs 2,040 → Rs 1,980 Cr
+Rs 2,000 Cr gatePASS → FAIL
+Measured BFS cascade8.9 ms · v1 immutable
+Live cascade and targeted review flags
+FIG. 05
+Immutable v1 → v2 comparison
+FIG. 03
+policy_compliance: NEEDS_RE_REVIEW · Ineligible bid ceiling: Rs 0. Dual oracle: Decimal → LibreOffice formulas.
+The Orchestrators · AUreka 2026 · UC2
+Evidence: eval/EVALUATION_REPORT.md section 1; screenshots 03 / 05
+HUMAN APPROVAL REQUIRED · 06 / 12
+```
+
+Speaker notes:
 
 Say SYNTHETIC DEMO DATA before the walkthrough. BharatOptics has 20 Cr post-issue shares. A reviewer resolves the price conflict from Rs 102 to Rs 99 with a rationale. Decimal changes market cap from Rs 2,040 Cr to Rs 1,980 Cr, below the Rs 2,000 Cr eligibility gate. The market-cap verdict changes PASS to FAIL. The ineligible bid ceiling is Rs 0 even if another headroom test has room. `policy_compliance` becomes `NEEDS_RE_REVIEW`; unaffected approved sections remain approved. The measured BFS recompute is 8.9 ms, not end-to-end inference or UI latency. Screenshot 05 shows the cascade toast and screenshot 03 the stored v1/v2 comparison. They are separate captures; visible counters reflect different views and should not be treated as one identical event trace. v1 is preserved. Decimal and headless LibreOffice provide independent checks of the exported formulas.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, usability and auditability; `docs/03_DATA_CONTRACTS_AND_SCHEMAS.md`, synthetic fixture; screenshots 03 and 05. The synthetic 5% trigger moves Rs 96.90 to Rs 94.05 only if acquisition equals the selected offer price.
 
-### Slide 07: Official Tonbo case and evidence inspector
+### Slide 07: Verify a figure against its physical evidence
 
-This is the official-pack reference case, distinct from both synthetic deals. Follow the document vault, structured facts and right-hand evidence inspector. The supplied capture has 10 documents and a 554-page RHP. The Rs 665 floor price is linked to `TIIL_Price Band Ad_FE_12.10.2026.pdf`, physical page 1, section Price Band Banner, with an excerpt and 300-DPI evidence crop. The upper-band net offer is Rs 852.09222 Cr after the Rs 0.091 Cr employee discount. Display market cap Rs 4,009.75 Cr, EV Rs 4,087.18 Cr, EV/EBITDA 39.07x and P/E 78.81x. P/E uses unrounded PAT-based EPS, not the rounded RHP diluted EPS. Anchor allocation is Rs 255.36091 Cr. The packet reports 43 allottees and 57.72% domestic MF participation across 12 MFs and 25 schemes. This deck exposes no confidential bank capital or pipeline amounts.
+Summary:
+
+Verify a figure against its physical evidence
+
+Visible slide copy (verbatim text nodes):
+
+```text
+06 · Official Tonbo reference case
+OFFICIAL PACK · PUBLIC METRICS
+Verify a figure against its physical evidence
+Vault / Evidence rails → facts → FE crop
+FIG. 01
+[EXTRACTED]
+10 documents · 554-page RHP
+Rs 665 floor: FE ad, physical page 1, 300-DPI crop. Evidence Quality inspector.
+[CALCULATED] · upper band
+Rs 852.09222 Cr
+Net offer, after Rs 0.091 Cr employee discount.
+EV / EBITDA39.07x
+P/E78.81x
+M-cap
+Rs 4,009.75 Cr
+EV
+Rs 4,087.18 Cr
+[EXTRACTED] counts / [CALCULATED] total
+43 allottees
+Rs 255.36091 Cr
+57.72% domestic MF · 12 MFs / 25 schemes
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/evaluation_report.json; eval/tonbo_gold.json; screenshot 01
+HUMAN APPROVAL REQUIRED · 07 / 12
+```
+
+Speaker notes:
+
+This is the official-pack reference case, distinct from both synthetic deals. Follow the grouped deal/sample switcher, collapsible Document Vault and Source Evidence rails, structured facts and Evidence Quality inspector described in P13. The supplied capture has 10 documents and a 554-page RHP. The Rs 665 floor price is linked to `TIIL_Price Band Ad_FE_12.10.2026.pdf`, physical page 1, section Price Band Banner, with an excerpt and 300-DPI evidence crop. The upper-band net offer is Rs 852.09222 Cr after the Rs 0.091 Cr employee discount. Display market cap Rs 4,009.75 Cr, EV Rs 4,087.18 Cr, EV/EBITDA 39.07x and P/E 78.81x. P/E uses unrounded PAT-based EPS, not the rounded RHP diluted EPS. Anchor allocation is Rs 255.36091 Cr. The packet reports 43 allottees and 57.72% domestic MF participation across 12 MFs and 25 schemes. Use only public example baselines in the presentation. Source PNGs are absent from this checkout, so their refreshed pixels are not independently verified here.
 
 Evidence: `eval/evaluation_report.json`, numerical details; `eval/tonbo_gold.json`; screenshot 01; `backend/app/ingestion/pack_parsers.py` for anchor counts. Exact unrounded metric bases are 4009.747 Cr market cap and 4087.179 Cr EV. Decimal preflight verifies rounding only at display.
 
-### Slide 08: Mainboard and SME policy simulation
+### Slide 08: Separate Mainboard and SME rules. Floor every lot.
 
-Compare Tonbo Mainboard Sec. vi (14 rules) with NovaPrecision SME Sec. vii (6 rules). NovaPrecision is SYNTHETIC DEMO DATA and has a 1,200-share lot. These profile rule counts differ from the 12 gold clause verdicts in the benchmark. Tonbo's Rs 595 Cr application at 25x gives Rs 23.80 Cr expected allotment. Floor to lot 21: 339,990 shares worth Rs 23.7993 Cr, or 0.5935% holding. The strict holding ceiling must remain below 1%; the maximum whole-lot valid allotment is Rs 40.09719 Cr. It is an allotment ceiling, not an application amount. The screenshot rounds it to Rs 40.10 Cr for display; exact calculations retain precision. Assume zero existing bank shares for the example. Sec. VI stop-loss is conditional: Rs 665 only for a Rs 700 acquisition price. Sec. V authority stays with the approving human. No capital or pipeline inputs are disclosed.
+Summary:
 
-Evidence: screenshots 02 and 04; `backend/tests/test_engine_faults.py`, Tonbo real-math and bid-sizing test; `eval/evaluation_report.json`, policy details. Policy-pack percentages may be discussed without bank amounts: Mainboard total 15% and single IPO 10% of net worth; SME 1.5%; regulatory CME context 40% / 20%. These are supplied policy-pack thresholds, not a newly verified statement of current law. Distinguish pre-bid available headroom from post-bid remaining headroom; neither is reproduced here.
+Separate Mainboard and SME rules. Floor every lot.
 
-### Slide 09: Output walkthrough and contracts
+Visible slide copy (verbatim text nodes):
+
+```text
+07 · Policy and bid simulator
+ELIGIBILITY FIRST · HUMAN-ONLY APPROVAL
+Separate Mainboard and SME rules. Floor every lot.
+Tonbo · Sec. vi · 14 rules
+FIG. 02
+NovaPrecision · Sec. vii · 6 rules · SYNTHETIC DEMO DATA
+FIG. 04
+Tonbo application
+Lot-floored result
+Holding and ceiling
+Distinct SME profile
+Rs 595 Cr / 25x
+Expected allotment: Rs 23.80 Cr
+339,990 shares · lot 21
+Actual allotment: Rs 23.7993 Cr
+0.5935% < 1%
+Max valid allotment: Rs 40.09719 Cr
+Lot 1,200
+Track-specific limits; no Mainboard substitution
+Sec. VI stop-loss: Rs 665 assuming Rs 700 acquisition. Sec. V delegated authority requires human sign-off.
+The Orchestrators · AUreka 2026 · UC2
+Sources: screenshots 02 / 04; engine fault tests; eval policy results
+HUMAN APPROVAL REQUIRED · 08 / 12
+```
+
+Speaker notes:
+
+Compare Tonbo Mainboard Sec. vi (14 rules) with NovaPrecision SME Sec. vii (6 rules). NovaPrecision is SYNTHETIC DEMO DATA and has a 1,200-share lot. These profile rule counts differ from the 12 gold clause verdicts in the benchmark. Tonbo's Rs 595 Cr application at 25x gives Rs 23.80 Cr expected allotment. Floor to lot 21: 339,990 shares worth Rs 23.7993 Cr, or 0.5935% holding. The strict holding ceiling must remain below 1%; the maximum whole-lot valid allotment is Rs 40.09719 Cr. It is an allotment ceiling, not an application amount. The screenshot rounds it to Rs 40.10 Cr for display; exact calculations retain precision. Assume zero existing bank shares for the example. Sec. VI stop-loss is conditional: Rs 665 only for a Rs 700 acquisition price. Sec. V authority stays with the approving human. Use public example baselines in the light-surface Bid Sizing & CME Headroom simulator.
+
+Evidence: screenshots 02 and 04; `backend/tests/test_engine_faults.py`, Tonbo real-math and bid-sizing test; `eval/evaluation_report.json`, policy details. Distinguish pre-bid available headroom from post-bid remaining headroom; neither is reproduced here.
+
+### Slide 09: A committee pack with reproducible workings
+
+Summary:
+
+A committee pack with reproducible workings
+
+Visible slide copy (verbatim text nodes):
+
+```text
+08 · Output walkthrough and schema integrity
+GENERATE → VERIFY → REVIEW → SIGN
+A committee pack with reproducible workings
+01 · IPO Working
+560
+Live Excel formulas
+Headless LibreOffice:
+0 errors; 10-cell oracle matched.
+[CALCULATED]
+02 · Draft IC Note
+10
+Complete sections
+Tagged .docx / .pdf.
+Numeric prose verified.
+[AI NARRATIVE]
+03 · Exceptions
+CSV
+Open issues retained
+Severity, candidates, rationale.
+REVIEW REQUIRED
+04 · Audit trail
+JSON / CSV
+Append-only history
+Actor, source, change, rationale, timestamp, version.
+v1 PRESERVED
+ExtractedFieldRecord
+CalculatedMetricRecord
+ComplianceTestRecord
+ICNoteSection
+AuditEvent
+Fact lineage: document ID, filename, page, section, excerpt / crop. Human-only IC sign-off.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/EVALUATION_REPORT.md section 2; eval/run_benchmark.py; contracts
+HUMAN APPROVAL REQUIRED · 09 / 12
+```
+
+Speaker notes:
 
 Walk through generation, formula verification, reviewer inspection and sign-off. The reported Tonbo workbook has 560 live Excel `=` formulas, recalculated in headless LibreOffice with zero formula errors and zero mismatches against 10 configured Python Decimal oracle cells. This does not mean all 560 cells were individually compared to a Decimal oracle. The tagged IC note has 10/10 sections and numeric prose verification. Exceptions preserve unresolved issues. Audit export preserves actor, action, before, after, reason, source, timestamp and revision. Source lineage must include document ID, filename, physical page, section and excerpt or crop. The five canonical record names shown are unchanged; `ExceptionRecord` and `DocumentRecord` support the wider model. JSON is an audit export capability; the evaluation lists CSV as the generated reference artifact.
 
@@ -85,64 +397,188 @@ Reference filenames, exactly as reported:
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 2; `eval/evaluation_report.json`, `libreoffice_tonbo` and `libreoffice_sme`; `eval/run_benchmark.py`, `tonbo_expected_cells` (10 entries); `backend/app/contracts/schemas.py`. Reference outputs were not regenerated on this clean-room node.
 
-### Slide 10: Concrete engineering differences
+### Slide 10: Controls that a chat-only workflow does not provide
 
-Explain six controls: Decimal plus spreadsheet recalculation; database triggers rather than relying solely on application convention; a local restricted-data route; physical bilingual evidence crops; distinct Mainboard and SME profiles; and permissive core dependencies. These are architectural comparisons with a chat-only baseline, not measured results against named competitors. Do not suggest every other product lacks these controls. Tie source forensics to preventing broken legacy formulas and accidental PII reuse. Tie revision governance to targeted re-review rather than approving stale outputs. Air gap means the local route has no outbound document egress; an AWS VPC is a separate proposed trust zone.
+Summary:
 
-Evidence: `eval/EVALUATION_REPORT.md`; `backend/app/storage/db.py`; `backend/app/llm/provider.py`; screenshots 01-05; architecture documentation.
+Controls that a chat-only workflow does not provide
 
-### Slide 11: Seven-criterion benchmark and honest limits
+Visible slide copy (verbatim text nodes):
 
-Read every denominator. Extraction 100.0% means 35/35 public-gold Tonbo fields (confidential CME baseline excluded from public repo and stored in gitignored local override). Numerical 100.0% means 13/13 gold metrics, separately supported by 560 formula cells and zero LibreOffice errors. Traceability is 112/112 material fact links; live strict traceability (`GET /api/deals/{deal_id}/traceability`) verifies document identity, physical page bounds and >= 0.80 excerpt match against extracted PDF page texts. Policy 100.0% is 12/12 expected verdicts, including MANUAL_REVIEW: it does not mean every rule passed. Completeness is 10/10 IC sections; the SME workbook has 288 formulas and zero LibreOffice errors. Productivity uses 8.101s cached rerun plus 3.745s export plus estimated 25.0m human review against an assumed 240.0m baseline. Decimal gives 89.501069...%, displayed as 89.5%. The 78.828s cold path is separately disclosed and would yield about 89.0% under the same assumptions, not the cached result. Usability includes 8.9 ms cascade, v1 immutability and a verified post-Wave-2 pytest run of 109 passed tests (105 clean-room CI + 3 local official pack + 1 unseen 572-page Veritas Finance Dec 2026 SEBI Mainboard RHP stress test achieving 29/29 strict PDF excerpt citations and 17/20 accurate core fields with zero issuer hardcoding). The result is specific to the supplied benchmarks, not independent bank validation.
-
-Degraded RapidOCR scans below 0.75 keep the human crop-verify flag. GMP is a non-reliant snapshot and is excluded from valuation and compliance. The packet mentions AST zero-LLM protection and 15 fault scenarios. It also reports zero ruff, TypeScript and browser errors, but supporting run logs are absent from the evaluation artifacts in this checkout. Those zero-error claims are not presented as measured scorecard results and were not re-run on Dell.
-
-Evidence: `eval/EVALUATION_REPORT.md`, sections 1-3; `eval/evaluation_report.json`; `eval/run_benchmark.py`. All scorecard percentages and times are reported from those artifacts.
-
-### Slide 12: Deployment path and team
-
-Use the dates as milestones supplied by the packet. Dec 20 is the submission package, including the local launcher, Docker packaging and five-gate CI plan. Dec 22 is the virtual Teams jury: rehearse evidence inspection, a reasoned correction, cascade, bid simulation and exports. Dec 28 is the finale and proposed bank-pilot path. ECS, RDS PostgreSQL, KMS and a Bedrock private endpoint or local GPU are proposed architecture, not an implemented production deployment. Any pilot needs bank security and integration review, authenticated role assignment and an enforced numeric-prose export blocker. Dev owns architecture and UI; Abhay ingestion/OCR/extraction; Ayushi API, audit and exports; Saket engine QA, formula audit and benchmarking. Close with the exact on-slide mandate: "Every figure traceable. Every formula verified in LibreOffice. Every investment decision owned by a human."
-
-Evidence: `docs/00_MASTER_EXECUTION_PLAN.md`; `docs/05_PPT_MASTER_BLUEPRINT.md`, team roster; `start_auric.ps1`; `docker-compose.yml`.
-
-## Screenshot inventory and handling
-
-The packet describes 1440 x 900 images, but the PNG IHDR headers show all five supplied files are **1024 x 640**. Both are 1.6:1. No screenshot was resized on disk, edited or re-captured. Every `<img>` uses a relative `prototype_screenshots/` path with `object-fit: contain; width: 100%; height: 100%`. The viewport is 560 x 350 for paired images and 800 x 500 for the Tonbo hero. Both preserve 1.6:1 without cropping or distortion. UI text is most readable in the hero or at browser zoom; paired full-screen captures are context views supported by larger captions and the speaker walkthrough.
-
-| Figure | Exact relative path | Slide | Data label |
-|---|---|---:|---|
-| 01 | `prototype_screenshots/01_tonbo_3pane_300dpi_crop.png` | 7 | Official-pack Tonbo reference |
-| 02 | `prototype_screenshots/02_tonbo_policy_bid_simulator.png` | 8 | Official-pack Tonbo reference |
-| 03 | `prototype_screenshots/03_synthetic_cascade_version_diff.png` | 6 | SYNTHETIC DEMO DATA: BharatOptics |
-| 04 | `prototype_screenshots/04_sme_sec_vii_track.png` | 8 | SYNTHETIC DEMO DATA: NovaPrecision |
-| 05 | `prototype_screenshots/05_live_dag_cascade_toast.png` | 6 | SYNTHETIC DEMO DATA: BharatOptics |
-
-All five source PNGs were opened and visually inspected. Their visible areas do not expose the prohibited confidential numeric literals or the HR worksheet. Screenshot 02 shows some derived bid headroom; the underlying confidential bank inputs are not reproduced in slide text or notes. Original images are immutable and untouched.
-
-## Verification and handoff
-
-Python preflight recalculated the offer discount, net offer, market cap, EV, EV/EBITDA, PAT-based P/E, anchor allocation, bid shares, strict lot-floored ceiling, synthetic market-cap change and both productivity paths using `decimal.Decimal`. It also checked the screenshot dimensions and 1.6:1 viewports. Financial math uses unrounded inputs. The near-1% maximum is deliberately not displayed as 1.0000%.
-
-The clean-room HTML verifier must assert: two deliverables exist; zero Unicode em dashes and zero named or numeric em-dash entities; zero prohibited confidential literals including comma-formatted variants; exactly 12 slide sections; exactly five image elements matching the inventory; balanced HTML; unique IDs and resolved internal SVG references; <=75 body words per slide outside tables; copied core palette and SVG definitions; reported scorecard agreement; and packet-result schema conformance. It must not run Git, create outputs elsewhere, install dependencies or invoke the application.
-
-Rendered-output handoff remains required on PC #1. Browser discovery on Dell returned "The browser access host is unavailable" and no browsers. The supplied Python has no Playwright, Pillow or pypdfium2. In-memory Node attempts could not load Playwright. Consequently no deck slide was browser-rendered, no PDF was rebuilt, and no rendered glyph, overlap or latency checks passed on Dell. Structural/layout estimates are not a substitute for the required visual gate. Open `prototype_deck.html` beside its unchanged screenshot directory, allow the Google font request to finish, print at 100% with background graphics and no browser headers, and inspect all 12 slides before publishing. If offline, the stylesheet falls back to Georgia / Segoe UI / Consolas; typography may reflow and needs its own render inspection. The Google font request carries no document content.
-
-Backend and frontend test gates were not run: this packet edits only HTML and Markdown, the tools/dependencies are absent, and installing or running project builds would violate the write boundary. The 54-test result is existing evaluation evidence, not a Dell run. The authoritative portal snapshot referenced by AGENTS.md is missing from this checkout; Dec 14 coverage and future dates follow the user's packet.
-
-Final review state: Python structural/content gates PASS; independent read-only adversarial audit COMPLETE with author corrections; rendered deck review REQUIRED on PC #1. Packet status is `needs_review`, because rendered-output verification is a mandatory sign-off gate. No schema changes requested. No Git commands run. No C-drive file edits.
-
-Verification command (exit 0):
-
-```powershell
-& 'C:\Program Files\Python312\python.exe' <CLEANROOM_DECK_DIR>\tmp\verify_p5.py
+```text
+09 · Engineering differentiators
+DESIGN COMPARISON · NO COMPETITOR BENCHMARK
+Controls that a chat-only workflow does not provide
+Control
+Chat-only baseline
+AURIC implementation
+Proof point
+Dual-oracle verification
+Generated numbers
+Decimal + headless LibreOffice
+560 formulas; 0 errors
+Audit immutability
+Application checks
+SQLite ABORT triggers
+v1 retained after v2
+Restricted-data route
+Cloud-only request path
+Restricted documents: local route
+Local trust boundary
+Evidence inspection
+Text snippet
+300-DPI EN / HI evidence crops
+Click-to-cite viewer
+Policy applicability
+One generic checklist
+Mainboard + SME YAML profiles
+14 / 6 rule tracks
+Dependency hygiene
+Unspecified licenses
+Zero-AGPL core stack
+Apache / MIT / BSD
+Evidence Quality: 6 Decimal signals; 0.49-0.9227, 8 values.
+Review caps: ambiguous / unverified 0.49; OCR-only 0.74.
+Evidence scores measure extraction signals, not correctness probabilities. No competitor benchmark.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/MULTI_IPO_BENCHMARK_REPORT.md; ingestion/confidence.py
+HUMAN APPROVAL REQUIRED · 10 / 12
 ```
 
-Verified: zero em dashes or prohibited literals in either deliverable; 12 slide sections; five exact existing PNG paths; balanced HTML; unique IDs and valid SVG references; <=75 body words outside compact tables; all image boxes at 1.6:1; original palette and drafting SVG reused; Decimal arithmetic and scorecard consistency; result JSON conforms to `docs/packets/packet_result.schema.json`. No PDF or workbook was regenerated.
+Speaker notes:
 
-Independent audit corrections:
+The six controls are Decimal/LibreOffice verification, SQLite immutability, restricted-data routing, bilingual physical evidence, separate Mainboard/SME profiles and core dependency licensing. This is an architectural comparison with a chat-only workflow, not a measured competitor study. Evidence Quality uses 6 weighted Decimal signals, replacing the former flat parser default. Across 11 RHPs scores span 0.49 to 0.9227 with 8 unique values and 0 flat filings. Ambiguous or unverified bindings are capped at 0.49 (Review Required), and OCR-only lines at 0.74. These scores measure deterministic evidence signals, not probabilities that a field is correct; semantic correctness is measured separately against gold labels. Reviewer inspection remains mandatory.
 
-- Numeric prose: `backend/app/extraction/pipeline.py:752` records verification; `backend/app/exports/word_exporter.py:430` exports narrative and a warning. Slide 3 and its notes now describe flagging, and identify export blocking as a remaining implementation gap.
-- Governance: `backend/app/ingestion/pack_parsers.py:2785` detects legacy-sheet hygiene issues; `backend/app/exports/audit_exporter.py:63` masks known restricted tokens. Slide 4 and notes describe these scoped controls. `backend/app/api/main.py:117` shows prototype header-selected roles, now disclosed in the notes.
-- Slide 12 was shortened to meet the word cap and its footer numbering corrected. Slide 6 spacing was tightened from a static height estimate. Both still require rendered inspection.
+Evidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, confidence spread; Task Packet P13, confidence.py scoring and caps; README.md, architectural boundaries.
 
-Only the two named submission deliverables were written inside the repository. The temporary read-only verifier is in the explicitly permitted `<CLEANROOM_DECK_DIR>\tmp` directory. The manifest's verification claims describe this source/content check, not the unavailable browser render.
+### Slide 11: Seven criteria. Reproducible reference-case evidence.
+
+Summary:
+
+Seven criteria. Reproducible reference-case evidence.
+
+Visible slide copy (verbatim text nodes):
+
+```text
+10 · Performance, results and impact
+REFERENCE CASE · REPORTED BENCHMARK
+Seven criteria. Reproducible reference-case evidence.
+Criterion / weight
+Target
+Measured result
+Scope and evidence
+Extraction · 20%
+≥95%
+100.0% · 35/35
+Public-gold Tonbo fields
+Numerical · 20%
+100%
+100.0% · 13/13
+560 live Excel = formulas; LibreOffice: 0 errors
+Traceability · 15%
+100%
+100.0% · 112/112
+Material facts with document, page and excerpt
+Policy · 15%
+All limits
+100.0% · 12/12
+Expected clause verdicts, including MANUAL_REVIEW
+Completeness · 10%
+≥90%
+100.0% · 10/10
+IC sections; SME: 288 formulas, 0 LibreOffice errors
+Productivity · 10%
+≥60% faster
+89.5% reduction
+8.101s cached + 3.745s export + estimated 25.0m review
+Usability / auditability · 10%
+Full E2E
+8.9 ms · 220 tests passed
+216 CI + 3 official-pack + 1 unseen public RHP test
+11 RHPs · 5,610 pages · 5 dev / 6 holdout
+627/627 strict traces; 83.33% median sentinel coverage.
+Gold: 39/39 precision; 39/44 exact (88.64%); 5 missing.
+6-holdout gold: 100.00% emitted precision; 0 red flags across 11 RHPs.
+Baseline: 240.0m assumed; cold ingest: 78.828s.
+The Orchestrators · AUreka 2026 · UC2
+Sources: eval/EVALUATION_REPORT.md; eval/MULTI_IPO_BENCHMARK_REPORT.md
+HUMAN APPROVAL REQUIRED · 11 / 12
+```
+
+Speaker notes:
+
+Read the Tonbo denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. Productivity is 89.5% using 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. P13 reports 220 local tests: 216 clean-room CI, 3 official-pack and 1 unseen public RHP test. The historical evaluation's 54 and README's 160 are older snapshots, not the current integrated count. The 8.9 ms is deterministic BFS cascade time, not end-to-end latency.
+
+The public corpus has 11 genuine SEBI RHPs, 5,610 pages, 5 dev and 6 initially locked holdouts with zero issuer-specific branching. The filing table sums to 627/627 strict excerpt and signed numeric token traces, not the packet's 631/631; this checks citations, not semantic accuracy. Median 18-sentinel coverage is 83.33% overall, 88.89% dev and 77.78% holdout. Zero-crash rate is 11/11, with 0 red flags across the 5 defined categories. Independent 6-holdout gold has 44 primary-source PDF labels across 5 Mainboard and 1 SME RHP: 100.00% emitted precision (39/39), 88.64% exact accuracy (39/44), 5 explicit missing abstentions and 0 sign, scale, value or wrong-period errors. Untouched pre-fix holdout accuracy was 81.82% and precision 92.31%; fixing universal FY 2023-24 to FY24 used holdout feedback, so the post-fix result is not a fresh blind evaluation. Missing fields stay null and require review. These are scoped results, not independent bank validation.
+
+Evidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, filing and gold tables; eval/EVALUATION_REPORT.md; Task Packet P13, Dec 17 verified state. No benchmark was rerun here.
+
+### Slide 12: From verified prototype to a controlled bank pilot
+
+Summary:
+
+From verified prototype to a controlled bank pilot
+
+Visible slide copy (verbatim text nodes):
+
+```text
+11 · Deployment path and team
+DEC 20 → DEC 22 → DEC 28
+From verified prototype to a controlled bank pilot
+Dec 20
+Local prototype
+start_auric.ps1, Docker
+5/5 Ubuntu CI gates green
+Dec 22
+Teams jury
+6-holdout gold, Evidence Quality
+Evidence, cascade, exports
+Dec 28
+Proposed AWS VPC
+ECS, RDS PostgreSQL, KMS
+Bedrock private endpoint, local GPU
+220 local tests; ruff / tsc: 0 errors; production build passes. Pilot needs SSO and security review.
+Dev Kumar Sharma
+Lead, architecture, UI
+Abhay Gupta
+Ingestion, OCR, extraction
+Ayushi Sehgal
+API, audit, exports
+Saket Jain
+QA, formulas, benchmark
+Every figure traceable. 560 formulas recalculated in LibreOffice.
+Every investment decision owned by a human.
+The Orchestrators · AUreka 2026 · UC2
+Sources: docs/00_MASTER_EXECUTION_PLAN.md; docs/05_PPT_MASTER_BLUEPRINT.md; docker-compose.yml
+HUMAN APPROVAL REQUIRED · 12 / 12
+```
+
+Speaker notes:
+
+Dec 20 packages start_auric.ps1 and Docker; P13 reports 5/5 GitHub Actions Ubuntu CI gates green: backend-lint-test, frontend-check, privacy-guard, engine-purity-check and license-check. The same Dec 17 verified update reports 220 local pytest tests, ruff 0 errors, tsc --noEmit 0 errors and a passing Next.js production build. Dec 22 demonstrates 6-holdout semantic gold, Evidence Quality, cited evidence, a reasoned correction, cascade and exports. Dec 28 is the proposed bank-pilot path with ECS, RDS PostgreSQL, KMS and a Bedrock private endpoint or local GPU, subject to bank approval; these are not a completed production deployment. A pilot requires bank SSO, trusted role assignment, security review and data-routing approval. Dev Kumar Sharma owns lead architecture/UI, Abhay Gupta ingestion/OCR/extraction, Ayushi Sehgal API/audit/exports and Saket Jain QA/formulas/benchmarking. Close with the bounded evidence: 560 formulas recalculated in LibreOffice, and every investment decision owned by a human. The broader 24-filing, 16,209-page zero-crash result, including 15 final-prospectus negative controls, is packet-reported and separate from the 11-RHP accuracy corpus.
+
+Evidence: Task Packet P13, Dec 17 verified state; README.md, quick start and five-gate CI. Reported verification is not a new Dell test run.
+
+## Evidence and verification scope
+
+P13 supplies the Dec 17 integrated verification state; older 54-test evaluation and 160-test README snapshots remain historical inputs. The public filing table sums to 627/627 strict traces; 631/631 in the packet does not match that table. The 6-holdout post-fix result uses holdout feedback and must not be described as a fresh blind test.
+
+Source PNGs are absent from this checkout. Text/layout rendering cannot validate their pixels, privacy or refreshed UI appearance; final visual sign-off requires the unchanged screenshot directory and intended fonts. Backend/frontend folders are absent here; no application tests, benchmark, workbook recalculation or export generation were rerun. P13 metrics are supplied verified results, not new Dell runs.
+
+Writing review follows [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing): direct claims, named evidence, sentence-case headings and no promotional filler.
+
+## Screenshot references
+
+- `prototype_screenshots/05_live_dag_cascade_toast.png`
+- `prototype_screenshots/03_synthetic_cascade_version_diff.png`
+- `prototype_screenshots/01_tonbo_3pane_300dpi_crop.png`
+- `prototype_screenshots/02_tonbo_policy_bid_simulator.png`
+- `prototype_screenshots/04_sme_sec_vii_track.png`
+
+## Dell P13 verification
+
+Python checks pass across all four deliverables: zero Unicode em dashes or em-dash entities, zero banned phrases, zero prohibited personal paths, 12 slide sections, unchanged CSS/font links and five exact original image references. All 12 summaries, visible-copy transcriptions and speaker-note bodies agree with the HTML. Decimal checks confirm 627/627 strict traces, 5,610 pages, 39/44 = 88.64%, the 89.5% cached-path estimate and the inherited strict lot-floor example. All 12 jury answers have three sentences; the video and live-demo intervals are contiguous and total 240 and 420 seconds.
+
+Installed headless Chrome rendered 12 PDF pages with the used Google font faces loaded. Browser text-range checks found no text outside any 1280 x 720 slide; pypdfium2 found no replacement or black-square glyphs, and all 12 rendered slide PNGs were visually inspected. Existing font line-box and pipeline-arrow scroll extents were unchanged from the source deck; no text clipping was observed. Temporary renders remain outside the submission deliverables. Missing source screenshots remain broken-image areas in this render, so screenshot pixels, privacy and complete final appearance are not signed off. No packages were installed.
+
+The independent read-only adversarial auditor returned PASS with no material content defects and the same missing-screenshot limitation. No application build, application tests, workbook recalculation or benchmark was rerun in this submission-only checkout. Final deck sign-off still requires the five unchanged screenshots beside the HTML and a complete render inspection on the presentation machine.

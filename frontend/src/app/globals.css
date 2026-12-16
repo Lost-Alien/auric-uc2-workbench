@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-obsidian: #180B29;
+  --color-obsidian: #160F24;
   --color-plum: #3B185F;
   --color-plum-soft: #F3EFFA;
-  --color-ivory: #F6F2EB;
+  --color-ivory: #F7F6F2;
   --color-card: #FFFFFF;
-  --color-amber: #E5621B;
+  --color-amber: #C2531A;
   --color-sage: #0D6E4F;
   --color-crimson: #9E1F3A;
   --color-indigo: #3A3EA3;
-  --color-ink: #1D1528;
-  --color-border-warm: #E3DACB;
+  --color-ink: #15121C;
+  --color-muted: #5A5566;
+  --color-stone: #F1EFE9;
+  --color-border-warm: #E4E0D8;
 
-  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-mono), Consolas, ui-monospace, monospace;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), Consolas, ui-monospace, monospace;
 }
 
 :root {
-  --auric-obsidian: #180B29;
+  --auric-obsidian: #160F24;
   --auric-plum: #3B185F;
-  --auric-ivory: #F6F2EB;
+  --auric-ivory: #F7F6F2;
   --auric-card: #FFFFFF;
-  --auric-amber: #E5621B;
+  --auric-stone: #F1EFE9;
+  --auric-border: #E4E0D8;
+  --auric-ink: #15121C;
+  --auric-muted: #5A5566;
+  --auric-amber: #C2531A;
   --auric-sage: #0D6E4F;
   --auric-crimson: #9E1F3A;
   --auric-indigo: #3A3EA3;
@@ -39,12 +45,12 @@
 }
 
 .font-serif-display {
-  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
 }
 
 /* Accessible focus outlines across all controls */
 :where(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
-  outline: 2px solid #E5621B;
+  outline: 2px solid #C2531A;
   outline-offset: 2px;
 }
 
@@ -87,11 +93,28 @@ dialog.auric-lightbox {
   max-height: 94vh;
 }
 
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Accessible Tablist indicator using pseudo-element border (WCAG 1.4.1 / Forced Colors safe) */
 .auric-tablist {
   display: flex;
   overflow-x: auto;
+  flex-wrap: nowrap;
+  scroll-padding-inline: 2.5rem;
   scroll-snap-type: inline proximity;
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
   scrollbar-width: none;
 }
 
@@ -109,7 +132,7 @@ dialog.auric-lightbox {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  border-block-end: 3px solid #3B185F;
+  border-block-end: 2px solid #3B185F;
 }
 
 /* Responsive institutional data tables with sticky headers */
@@ -173,7 +196,43 @@ dialog.auric-lightbox {
   }
 }
 
-/* Institutional range slider accent for Obsidian Bid Simulator */
+/* Restrained focus accent for calculator inputs. */
 input[type="range"].auric-slider {
-  accent-color: #E5621B;
+  accent-color: #C2531A;
 }
+
+.auric-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: inherit;
+}
+
+@layer base {
+  .auric-table tbody tr { background-color: white; }
+}
+.auric-table th, .auric-table td { overflow-wrap: anywhere; }
+.font-mono { font-variant-numeric: tabular-nums; }
+h2, h3, h4 { letter-spacing: -0.01em; }
+
+@media (forced-colors: active) {
+  .auric-tablist { mask-image: none; }
+  .auric-tab[aria-selected="true"]::after { border-color: Highlight; }
+}
+
+/* The center pane, rather than the viewport, determines calculator density. */
+.auric-workspace { container-type: inline-size; }
+.auric-bid-inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+@container (min-width: 36rem) {
+  .auric-bid-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.auric-bid-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 52rem) {
+  .auric-bid-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.auric-bid-inputs > div { min-width: 0; }
+.auric-bid-kpis > :is(div, button) { border: 1px solid #E7E4DC; border-radius: 0.5rem; padding: 0.75rem; line-height: 1.6; }
+.auric-bid-kpis * { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.auric-facts-table { table-layout: fixed; }
+.auric-facts-table th, .auric-facts-table td { padding-inline: 0.625rem; }
+.auric-facts-table .auric-quality { flex-wrap: wrap; border: 0; padding: 0; border-radius: 0; background: transparent; }

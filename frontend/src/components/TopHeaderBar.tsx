@@ -1,22 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  CheckCircle2,
-  ChevronDown,
-  Cpu,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  History,
-  Lock,
-  Plus,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  WifiOff,
-} from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FileText, History, Plus, RefreshCw } from "lucide-react";
 import {
   AuricApiError,
   downloadExportFile,
@@ -153,20 +138,24 @@ export default function TopHeaderBar({
   onExportComplete,
 }: TopHeaderBarProps) {
   const [exportOpen, setExportOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
   const [downloadingArtifact, setDownloadingArtifact] =
     useState<ExportArtifactType | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!exportOpen) return;
+    if (!exportOpen && !workspaceOpen) return;
     function onDocClick(e: MouseEvent) {
-      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
-        setExportOpen(false);
-      }
+      if (!exportRef.current?.contains(e.target as Node)) setExportOpen(false);
+      if (!workspaceRef.current?.contains(e.target as Node)) setWorkspaceOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        if (exportOpen) exportRef.current?.querySelector("button")?.focus();
+        if (workspaceOpen) workspaceRef.current?.querySelector("button")?.focus();
         setExportOpen(false);
+        setWorkspaceOpen(false);
       }
     }
     document.addEventListener("mousedown", onDocClick);
@@ -175,7 +164,30 @@ export default function TopHeaderBar({
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [exportOpen]);
+  }, [exportOpen, workspaceOpen]);
+
+  useEffect(() => {
+    const container = workspaceOpen ? workspaceRef.current : exportOpen ? exportRef.current : null;
+    container?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+  }, [workspaceOpen, exportOpen]);
+
+  function handleMenuKeys(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'));
+    if (!items.length) return;
+    e.preventDefault();
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1
+      : e.key === "ArrowDown" ? (index + 1) % items.length
+      : (index - 1 + items.length) % items.length;
+    items[next]?.focus();
+  }
+
+  function selectWorkspace(action: () => void) {
+    setWorkspaceOpen(false);
+    workspaceRef.current?.querySelector("button")?.focus();
+    action();
+  }
 
   const llmInfo = formatLlmBadge(health, healthLoading);
   const dealId = bundle?.deal.deal_id ?? "";
@@ -195,6 +207,7 @@ export default function TopHeaderBar({
     try {
       await downloadExportFile(dealId, artifact, role, effectiveRevision, dealSlug);
       setExportOpen(false);
+      exportRef.current?.querySelector("button")?.focus();
       onExportComplete?.(artifact);
     } catch (err) {
       const msg =
@@ -205,311 +218,100 @@ export default function TopHeaderBar({
           : "Export download failed.";
       onExportError?.(msg);
       setExportOpen(false);
+      exportRef.current?.querySelector("button")?.focus();
     } finally {
       setDownloadingArtifact(null);
     }
   }
 
   return (
-    <header className="bg-[#180B29] text-white border-b border-white/10 shadow-md z-30">
-      {/* Row 1: Institutional Brand + Governance Pill + System Readiness */}
-      <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
-        <div className="flex items-center gap-3 min-w-0">
-          <img
-            src="/auric-icon.png"
-            alt="AURIC Medallion"
-            width={34}
-            height={34}
-            className="h-8.5 w-8.5 rounded-md border border-[#E5621B]/50 bg-[#261142] object-contain shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-serif-display text-lg font-bold tracking-wide text-white leading-none">
-                AURIC
-              </span>
-              <span className="text-white/40 select-none">·</span>
-              <span className="text-sm font-medium text-[#F6F2EB] truncate">
-                IPO Committee Review Workbench
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5621B]/20 border border-[#E5621B]/60 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#FDBA8C] uppercase">
-                <ShieldCheck className="w-3 h-3 text-[#E5621B]" aria-hidden="true" />
-                DECISION-SUPPORT ONLY · HUMAN APPROVAL REQUIRED
-              </span>
-            </div>
-            <p className="text-[11px] text-white/60 mt-0.5 truncate">
-              AU Small Finance Bank · DCM Equity IPO Appraisal · Deterministic Decimal Engine + Page-Level Citations
-            </p>
-          </div>
+    <header className="h-14 shrink-0 bg-[#160F24] border-b border-white/10 text-white flex items-center justify-between gap-3 px-4 z-30">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <img src="/auric-icon.png" alt="" width={26} height={26} className="rounded object-contain" />
+          <span className="tracking-tight font-semibold text-sm">AURIC</span>
         </div>
-
-        {/* Right: Backend Runtime Readiness + RBAC Switcher + Export Menu */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {/* LLM & LibreOffice Status */}
-          <button
-            type="button"
-            onClick={onRefreshHealth}
-            title={healthError || "Refresh backend runtime status"}
-            className="inline-flex items-center gap-2 rounded-md bg-white/8 hover:bg-white/12 border border-white/15 px-2.5 py-1.5 text-[11px] transition-colors cursor-pointer"
-          >
-            {llmInfo.tone === "connecting" ? (
-              <RefreshCw
-                className="w-3.5 h-3.5 text-amber-300 animate-spin"
-                aria-hidden="true"
-              />
-            ) : llmInfo.tone === "offline" ? (
-              <WifiOff className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
-            ) : (
-              <Cpu
-                className={`w-3.5 h-3.5 ${
-                  llmInfo.tone === "local"
-                    ? "text-emerald-400"
-                    : llmInfo.tone === "cloud"
-                    ? "text-sky-300"
-                    : "text-amber-300"
-                }`}
-                aria-hidden="true"
-              />
-            )}
-            <span className="font-medium text-white/90">{llmInfo.label}</span>
-            {health && (
-              <>
-                <span className="text-white/30">|</span>
-                <span
-                  className={`inline-flex items-center gap-1 font-mono text-[10px] ${
-                    health.libreoffice_available ? "text-emerald-300" : "text-amber-300"
-                  }`}
-                >
-                  {health.libreoffice_available ? (
-                    <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                  ) : (
-                    <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                  )}
-                  LibreOffice {health.libreoffice_available ? "Ready" : "Off"}
-                </span>
-              </>
-            )}
+        <span className="h-5 w-px bg-white/15 shrink-0" aria-hidden="true" />
+        <div className="relative min-w-0" ref={workspaceRef} onKeyDown={handleMenuKeys}>
+          <button type="button" aria-haspopup="menu" aria-expanded={workspaceOpen} aria-controls="workspace-menu"
+            onClick={() => { setWorkspaceOpen(!workspaceOpen); setExportOpen(false); }}
+            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setWorkspaceOpen(true); } }}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-white/8 text-xs min-w-0 max-w-[360px]">
+            <span className="truncate">{bundle?.deal.issuer_name || "Workspace / Select deal"}</span>
+            {bundle && <span className="text-white/55 text-[10px] shrink-0">{bundle.deal.segment}</span>}
+            <ChevronDown className="w-3.5 h-3.5 shrink-0 text-white/60" aria-hidden="true" />
           </button>
-
-          {/* RBAC Role Switcher */}
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-[#2A1547] border border-white/15 px-2 py-1">
-            <label htmlFor="rbac-role-select" className="text-[10px] uppercase tracking-wider text-white/65 font-semibold pl-1">
-              Role
-            </label>
-            <select
-              id="rbac-role-select"
-              value={role}
-              onChange={(e) => onChangeRole(e.target.value as UserRole)}
-              className="bg-[#180B29] text-xs font-semibold text-white rounded px-2 py-1 border border-white/15 cursor-pointer"
-            >
-              <option value="REVIEWER">REVIEWER (DCM VP)</option>
-              <option value="ANALYST">ANALYST</option>
-              <option value="AUDITOR">AUDITOR (Read-Only)</option>
-            </select>
-            {role === "AUDITOR" && (
-              <span className="inline-flex items-center gap-1 rounded bg-rose-500/25 border border-rose-400/50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
-                <Lock className="w-3 h-3" aria-hidden="true" />
-                MASKED &amp; LOCKED
-              </span>
-            )}
-          </div>
-
-          {/* Export Dropdown */}
-          <div className="relative" ref={exportRef}>
-            <button
-              type="button"
-              disabled={!dealId}
-              aria-haspopup="menu"
-              aria-expanded={exportOpen}
-              onClick={() => setExportOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#E5621B] hover:bg-[#cf5413] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Export Pack
-              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            {exportOpen && dealId && (
-              <div
-                role="menu"
-                aria-label="Export IC Pack Artifacts"
-                className="absolute right-0 mt-2 w-76 rounded-lg bg-white text-[#1D1528] border border-[#E3DACB] shadow-xl py-1.5 z-50"
-              >
-                <div className="px-3 py-1.5 border-b border-[#EFE9DD] flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#3B185F]">
-                    Auditable Exports · v{effectiveRevision}
-                  </span>
-                  <span className="text-[10px] font-mono text-stone-500">role={role}</span>
-                </div>
-                {EXPORT_ITEMS.map((item) => {
-                  const isDownloading = downloadingArtifact === item.artifact;
-                  return (
-                    <button
-                      key={item.artifact}
-                      type="button"
-                      role="menuitem"
-                      disabled={downloadingArtifact !== null}
-                      onClick={() => void handleExportDownload(item.artifact)}
-                      className="w-full text-left flex items-start gap-2.5 px-3 py-2 hover:bg-[#F6F2EB] disabled:opacity-60 transition-colors cursor-pointer"
-                    >
-                      {isDownloading ? (
-                        <RefreshCw
-                          className="w-4 h-4 text-[#E5621B] mt-0.5 shrink-0 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : item.icon === "xlsx" ? (
-                        <FileSpreadsheet className="w-4 h-4 text-[#0D6E4F] mt-0.5 shrink-0" aria-hidden="true" />
-                      ) : item.icon === "doc" ? (
-                        <FileText className="w-4 h-4 text-[#3B185F] mt-0.5 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <History className="w-4 h-4 text-[#3A3EA3] mt-0.5 shrink-0" aria-hidden="true" />
-                      )}
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#1D1528]">
-                          {isDownloading ? `Generating ${item.label}...` : item.label}
-                        </div>
-                        <div className="text-[11px] text-stone-600">{item.sublabel}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {workspaceOpen && (
+            <div id="workspace-menu" role="menu" aria-label="Workspace and reference packs" className="absolute left-0 top-full mt-2 w-[min(360px,90vw)] max-h-[75vh] overflow-y-auto auric-scroll rounded-lg bg-white text-[#15121C] border border-[#E4E0D8] shadow-lg py-2 z-50">
+              <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#5A5566] font-semibold">Workspace deals</div>
+              {deals.length === 0 && <p className="px-3 py-2 text-xs text-stone-500">No deals loaded</p>}
+              {deals.map((d) => (
+                <button key={d.deal_id} type="button" role="menuitem" onClick={() => selectWorkspace(() => onSelectDeal(d.deal_id))}
+                  className={`w-full px-3 py-2 text-left text-xs hover:bg-[#F7F6F2] ${dealId === d.deal_id ? "bg-[#F3EFFA]/60 text-[#3B185F]" : ""}`}>
+                  <span className="block font-medium">{d.issuer_name}</span>
+                  <span className="block mt-0.5 text-[10px] text-[#5A5566] font-mono tabular-nums">{d.segment} · v{d.active_revision}{d.is_synthetic ? " · SYNTHETIC DEMO DATA" : ""}</span>
+                </button>
+              ))}
+              <div className="px-3 pt-3 pb-1.5 mt-1 border-t border-[#E4E0D8] text-[10px] uppercase tracking-wider text-[#5A5566] font-semibold">Load reference pack</div>
+              {[
+                { key: "tonbo", label: "Tonbo Official Pack", action: onLoadTonbo },
+                { key: "synthetic", label: "Synthetic Cascade (₹102 → ₹99)", action: onLoadSynthetic },
+                { key: "sme", label: "SME Demo (Sec. vii)", action: onLoadSme },
+              ].map((item) => (
+                <button key={item.key} type="button" role="menuitem" disabled={busyAction !== null || isAuditor}
+                  title={isAuditor ? "AUDITOR role is read-only" : undefined}
+                  onClick={() => selectWorkspace(item.action)} className="w-full px-3 py-2 text-left text-xs hover:bg-[#F7F6F2] disabled:opacity-40 disabled:cursor-not-allowed">
+                  {busyAction === item.key ? "Loading…" : item.label}
+                </button>
+              ))}
+              <button type="button" role="menuitem" disabled={busyAction !== null || isAuditor} onClick={() => selectWorkspace(onOpenNewDeal)}
+                className="w-full flex items-center gap-1.5 text-left px-3 py-2 mt-1 border-t border-[#E4E0D8] text-xs font-medium text-[#3B185F] hover:bg-[#F7F6F2] disabled:opacity-40 disabled:cursor-not-allowed">
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> New Unseen IPO Deal
+              </button>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Row 2: Deal Switcher + Demo Loaders + Revision Pill Switcher */}
-      <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#210F38]">
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Deal Selector */}
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="deal-switcher" className="text-[10px] uppercase tracking-wider text-white/60 font-semibold">
-              Workspace
-            </label>
-            <select
-              id="deal-switcher"
-              value={dealId}
-              onChange={(e) => {
-                if (e.target.value) onSelectDeal(e.target.value);
-              }}
-              className="bg-[#180B29] text-xs font-medium text-white rounded-md px-2.5 py-1.5 border border-white/20 min-w-[230px] max-w-[320px] cursor-pointer"
-            >
-              {deals.length === 0 ? (
-                <option value="">No deals loaded — pick a workspace</option>
-              ) : (
-                deals.map((d) => (
-                  <option key={d.deal_id} value={d.deal_id}>
-                    {d.issuer_name} ({d.segment} · v{d.active_revision}
-                    {d.is_synthetic ? " · SYNTHETIC" : ""})
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
-          <span className="h-4 w-px bg-white/15 hidden sm:inline-block" aria-hidden="true" />
-
-          {/* 3 One-Click Demo Workspace Loaders + New Unseen IPO */}
-          <button
-            type="button"
-            disabled={busyAction !== null || isAuditor}
-            onClick={onLoadTonbo}
-            title={
-              isAuditor
-                ? "AUDITOR role is read-only"
-                : "Load official Tonbo Imaging India Ltd. IPO pack"
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-white/10 hover:bg-white/18 disabled:opacity-45 disabled:cursor-not-allowed border border-white/20 px-2.5 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#FDBA8C]" aria-hidden="true" />
-            {busyAction === "tonbo" ? "Loading Tonbo..." : "Load Tonbo Official Pack"}
+      <div className="flex items-center gap-2 shrink-0">
+        {revisions.length > 0 && (
+          <select aria-label="Revision" value={effectiveRevision} onChange={(e) => onSelectRevision(Number(e.target.value))}
+            title={isViewingHistorical ? "Historical revision: exports use this revision" : "Active revision"}
+            className="bg-[#160F24] border border-white/15 rounded-md px-1.5 py-1.5 text-[11px] font-mono tabular-nums">
+            {revisions.map((r) => <option key={r.revision_id} value={r.revision_id}>v{r.revision_id}</option>)}
+          </select>
+        )}
+        <select aria-label="Workspace role" id="rbac-role-select" value={role} onChange={(e) => onChangeRole(e.target.value as UserRole)}
+          title={isAuditor ? "AUDITOR: read-only, restricted inputs masked" : "Workspace role"}
+          className="bg-[#160F24] border border-white/15 rounded-md px-2 py-1.5 text-[10px] font-medium tracking-wide">
+          <option value="ANALYST">ANALYST</option><option value="REVIEWER">REVIEWER</option><option value="AUDITOR">AUDITOR</option>
+        </select>
+        <button type="button" onClick={onRefreshHealth} aria-label="Refresh system status"
+          title={`${healthError || llmInfo.label} · LibreOffice ${health?.libreoffice_available ? "Ready" : "Unavailable"}. Click to refresh.`}
+          className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] text-white/75 rounded hover:bg-white/8">
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${health && health.libreoffice_available ? "bg-emerald-400" : "bg-amber-400"} ${healthLoading ? "animate-pulse" : ""}`} aria-hidden="true" />
+          <span className="hidden md:inline">{!health ? (healthLoading ? "Connecting" : "Offline") : llmInfo.tone === "cloud" ? "Cloud" : "Local"} · LibreOffice</span>
+        </button>
+        <div className="relative" ref={exportRef} onKeyDown={handleMenuKeys}>
+          <button type="button" disabled={!dealId} aria-haspopup="menu" aria-expanded={exportOpen} aria-controls="export-menu"
+            onClick={() => { setExportOpen(!exportOpen); setWorkspaceOpen(false); }}
+            onKeyDown={(e) => { if (e.key === "ArrowDown" && dealId) { e.preventDefault(); setExportOpen(true); } }}
+            className="inline-flex items-center gap-1.5 bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-medium px-3 py-1.5 rounded-md">
+            <Download className="w-3.5 h-3.5" aria-hidden="true" /> Export Pack <ChevronDown className="w-3 h-3" aria-hidden="true" />
           </button>
-
-          <button
-            type="button"
-            disabled={busyAction !== null || isAuditor}
-            onClick={onLoadSynthetic}
-            title={
-              isAuditor
-                ? "AUDITOR role is read-only"
-                : "Load synthetic BharatOptics ₹102→₹99 cascade demo"
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-white/10 hover:bg-white/18 disabled:opacity-45 disabled:cursor-not-allowed border border-white/20 px-2.5 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 text-amber-300 ${busyAction === "synthetic" ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            {busyAction === "synthetic"
-              ? "Loading Cascade..."
-              : "Load Synthetic Cascade (₹102→₹99)"}
-          </button>
-
-          <button
-            type="button"
-            disabled={busyAction !== null || isAuditor}
-            onClick={onLoadSme}
-            title={
-              isAuditor
-                ? "AUDITOR role is read-only"
-                : "Load synthetic NSE Emerge SME IPO demo"
-            }
-            className="inline-flex items-center gap-1.5 rounded-md bg-white/10 hover:bg-white/18 disabled:opacity-45 disabled:cursor-not-allowed border border-white/20 px-2.5 py-1.5 text-xs font-medium text-white transition-colors cursor-pointer"
-          >
-            {busyAction === "sme" ? "Loading SME..." : "Load SME Demo"}
-          </button>
-
-          <button
-            type="button"
-            disabled={busyAction !== null || isAuditor}
-            onClick={onOpenNewDeal}
-            title={
-              isAuditor
-                ? "AUDITOR role is read-only"
-                : "Create a brand-new unseen IPO deal workspace"
-            }
-            className="inline-flex items-center gap-1 rounded-md bg-[#3B185F] hover:bg-[#4e217d] disabled:opacity-45 disabled:cursor-not-allowed border border-[#B08CE0]/40 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            New Unseen IPO
-          </button>
-        </div>
-
-        {/* Revision Pill Switcher */}
-        <div className="flex items-center gap-2">
-          {bundle?.deal.is_synthetic && (
-            <span className="rounded bg-amber-400/20 border border-amber-300/50 px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-200 uppercase">
-              SYNTHETIC DEMO DATA
-            </span>
-          )}
-          {revisions.length > 0 && (
-            <div className="flex items-center gap-1 bg-[#180B29] rounded-md p-1 border border-white/15">
-              <span className="text-[10px] uppercase tracking-wider text-white/55 px-1.5 font-semibold">
-                Rev
-              </span>
-              {revisions.map((r) => {
-                const isSelected = (activeRevision ?? latestRevision) === r.revision_id;
+          {exportOpen && dealId && (
+            <div id="export-menu" role="menu" aria-label="Export IC Pack Artifacts" className="absolute right-0 mt-2 w-[min(304px,90vw)] rounded-lg bg-white text-[#15121C] border border-[#E4E0D8] shadow-lg py-1.5 z-50">
+              <div className="px-3 py-2 border-b border-[#E4E0D8] text-[10px] text-[#5A5566] font-mono tabular-nums">Auditable exports · v{effectiveRevision} · {role}</div>
+              {EXPORT_ITEMS.map((item) => {
+                const Icon = item.icon === "xlsx" ? FileSpreadsheet : item.icon === "doc" ? FileText : History;
                 return (
-                  <button
-                    key={r.revision_id}
-                    type="button"
-                    onClick={() => onSelectRevision(r.revision_id)}
-                    className={`px-2 py-0.5 rounded text-xs font-mono font-semibold transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-[#E5621B] text-white shadow-xs"
-                        : "text-white/75 hover:bg-white/10"
-                    }`}
-                  >
-                    v{r.revision_id}
+                  <button key={item.artifact} type="button" role="menuitem" disabled={downloadingArtifact !== null} onClick={() => void handleExportDownload(item.artifact)}
+                    className="w-full text-left flex items-start gap-2.5 px-3 py-2 hover:bg-[#F7F6F2] disabled:opacity-60">
+                    {downloadingArtifact === item.artifact ? <RefreshCw className="w-4 h-4 text-[#3B185F] mt-0.5 animate-spin" aria-hidden="true" /> : <Icon className="w-4 h-4 text-[#5A5566] mt-0.5 shrink-0" aria-hidden="true" />}
+                    <span><span className="block text-xs font-medium">{downloadingArtifact === item.artifact ? "Generating…" : item.label}</span><span className="block text-[10px] text-[#5A5566] mt-0.5">{item.sublabel}</span></span>
                   </button>
                 );
               })}
             </div>
-          )}
-          {isViewingHistorical && (
-            <span className="rounded bg-indigo-500/30 border border-indigo-300/50 px-2 py-0.5 text-[10px] font-semibold text-indigo-100">
-              Immutable Snapshot
-            </span>
           )}
         </div>
       </div>

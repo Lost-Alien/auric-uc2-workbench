@@ -182,22 +182,22 @@ export default function ICNoteTab({
   return (
     <div className="space-y-4">
       {/* IC Note Evidence Tag Legend & Progress Header */}
-      <div className="rounded-lg bg-white border border-[#E3DACB] p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-            <h2 className="font-serif-display text-base font-bold text-[#180B29]">
+            <h2 className="font-serif-display text-[21px] font-semibold text-[#15121C]">
               Draft Investment Committee Note (10 Standard Sections)
             </h2>
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center rounded bg-indigo-50 border border-indigo-200 px-2 py-0.5 font-mono text-[10px] font-bold text-[#3A3EA3]">
+            <span className="inline-flex items-center rounded bg-indigo-50 border border-[#E4E0D8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5A5566]">
               [EXTRACTED]
             </span>
-            <span className="inline-flex items-center rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0D6E4F]">
+            <span className="inline-flex items-center rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0D6E4F]">
               [CALCULATED]
             </span>
-            <span className="inline-flex items-center rounded bg-[#F3EFFA] border border-[#3B185F]/25 px-2 py-0.5 font-mono text-[10px] font-bold text-[#3B185F]">
+            <span className="inline-flex items-center rounded bg-[#F3EFFA] border border-[#3B185F]/25 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#3B185F]">
               [AI NARRATIVE]
             </span>
             <span className="text-stone-500">
@@ -207,11 +207,11 @@ export default function ICNoteTab({
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-mono font-bold text-[#0D6E4F] tabular-nums">
+          <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-mono font-semibold text-[#0D6E4F] tabular-nums">
             {approvedCount} / {sortedSections.length} Approved
           </span>
           {staleCount > 0 && (
-            <span className="rounded-md bg-amber-100 border border-amber-400 px-2.5 py-1 font-mono font-bold text-[#B45309] tabular-nums">
+            <span className="rounded-md bg-amber-50/70 border border-amber-200/80 px-2.5 py-1 font-mono font-semibold text-[#B45309] tabular-nums">
               {staleCount} Needs Re-Review
             </span>
           )}
@@ -238,20 +238,20 @@ export default function ICNoteTab({
             key={sec.section_id}
             className={`rounded-xl bg-white border shadow-xs overflow-hidden ${
               sec.reviewer_status === "NEEDS_RE_REVIEW"
-                ? "border-amber-400 ring-1 ring-amber-300"
+                ? "border-amber-200/80 ring-1 ring-amber-300"
                 : sec.reviewer_status === "APPROVED"
                 ? "border-emerald-200"
-                : "border-[#E3DACB]"
+                : "border-[#E4E0D8]"
             }`}
           >
             {/* Section Title Bar */}
-            <div className="px-4 py-3 bg-[#FAF7F2] border-b border-[#E3DACB] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-[#F7F6F2] border-b border-[#E4E0D8] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-6 h-6 rounded bg-[#180B29] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                <span className="w-6 h-6 rounded bg-[#F1EFE9] text-[#5A5566] font-mono text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums">
                   {String(sec.order_index).padStart(2, "0")}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-serif-display text-sm font-bold text-[#180B29] truncate">
+                  <h3 className="font-sans tracking-tight text-sm font-semibold text-[#15121C] break-words">
                     {sec.section_name}
                   </h3>
                   <span className="font-mono text-[10px] text-stone-500">
@@ -262,13 +262,13 @@ export default function ICNoteTab({
 
               <div className="flex flex-wrap items-center gap-2">
                 {!sec.is_applicable && (
-                  <span className="rounded bg-stone-200 border border-stone-300 px-2 py-0.5 font-mono text-[10px] font-bold text-stone-700">
+                  <span className="rounded bg-stone-200 border border-stone-300 px-2 py-0.5 font-mono text-[10px] font-semibold text-stone-700">
                     NOT APPLICABLE
                   </span>
                 )}
 
                 <span
-                  className={`rounded px-2 py-0.5 text-[10px] font-bold tracking-wide ${statusStyle.classes}`}
+                  className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wide ${statusStyle.classes}`}
                 >
                   {statusStyle.label}
                 </span>
@@ -278,7 +278,7 @@ export default function ICNoteTab({
                   disabled={isAuditor || isHistoricalView || isBusy}
                   onClick={() => void handleStatusAction(sec.section_key, "APPROVED")}
                   title={isAuditor ? "AUDITOR role is strictly read-only" : "Mark section approved"}
-                  className="inline-flex items-center gap-1 rounded-md bg-[#0D6E4F] hover:bg-[#09553c] disabled:opacity-45 disabled:cursor-not-allowed text-white px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200/80 disabled:opacity-45 disabled:cursor-not-allowed text-emerald-800 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   {isAuditor ? (
                     <Lock className="w-3 h-3" aria-hidden="true" />
@@ -293,7 +293,7 @@ export default function ICNoteTab({
                   disabled={isAuditor || isHistoricalView || isBusy}
                   onClick={() => void handleStatusAction(sec.section_key, "REJECTED")}
                   title={isAuditor ? "AUDITOR role is strictly read-only" : "Flag section for revision"}
-                  className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white hover:bg-rose-50 disabled:opacity-45 disabled:cursor-not-allowed text-[#9E1F3A] px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-200/80 bg-white hover:bg-rose-50 disabled:opacity-45 disabled:cursor-not-allowed text-[#9E1F3A] px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   <Flag className="w-3 h-3" aria-hidden="true" />
                   Flag for Revision
@@ -305,11 +305,11 @@ export default function ICNoteTab({
             {sec.reviewer_status === "NEEDS_RE_REVIEW" && (
               <div
                 role="status"
-                className="px-4 py-2.5 bg-amber-50 border-b border-amber-300 flex items-start gap-2 text-xs text-[#9A3412]"
+                className="px-4 py-2.5 bg-amber-50 border-b border-amber-200/80 flex items-start gap-2 text-xs text-[#9A3412]"
               >
-                <AlertTriangle className="w-4 h-4 text-[#E5621B] shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-[#C2531A] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-bold">Selectively Invalidated by DAG Cascade: </span>
+                  <span className="font-semibold">Selectively Invalidated by DAG Cascade: </span>
                   <span>
                     {sec.stale_reason ||
                       "Upstream fact or metric changed in the latest revision. Re-verify before re-approving."}
@@ -328,8 +328,8 @@ export default function ICNoteTab({
             <div className="p-4 space-y-3 text-xs">
               {/* [EXTRACTED] Block */}
               {linkedFields.length > 0 && (
-                <div className="rounded-lg bg-indigo-50/55 border border-indigo-200/80 p-3 space-y-2">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#3A3EA3]">
+                <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3 space-y-2">
+                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#5A5566]">
                     [EXTRACTED] Verified Source Facts ({linkedFields.length})
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -338,10 +338,10 @@ export default function ICNoteTab({
                         key={f.field_id}
                         type="button"
                         onClick={() => onInspectField(f)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-[11px] text-[#1D1528] shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-[#F1EFE9] border border-[#E4E0D8] px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
                       >
                         <span className="text-stone-600">{f.field_name}:</span>
-                        <span className="font-mono font-bold text-[#3A3EA3] tabular-nums">
+                        <span className="font-mono font-semibold text-[#5A5566] tabular-nums">
                           {formatExactFieldValue(f.value, f.unit)}
                         </span>
                         {f.citation.page_number !== null && (
@@ -357,8 +357,8 @@ export default function ICNoteTab({
 
               {/* [CALCULATED] Block */}
               {linkedMetrics.length > 0 && (
-                <div className="rounded-lg bg-emerald-50/55 border border-emerald-200/80 p-3 space-y-2">
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0D6E4F]">
+                <div className="rounded-lg bg-[#F7F6F2] border border-emerald-200/80 p-3 space-y-2">
+                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0D6E4F]">
                     [CALCULATED] Deterministic Python Decimal Outputs ({linkedMetrics.length})
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -367,10 +367,10 @@ export default function ICNoteTab({
                         key={m.metric_id}
                         type="button"
                         onClick={() => onInspectMetric(m)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-[#1D1528] shadow-2xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
                       >
                         <span className="text-stone-600">{m.metric_name}:</span>
-                        <span className="font-mono font-bold text-[#0D6E4F] tabular-nums">
+                        <span className="font-mono font-semibold text-[#0D6E4F] tabular-nums">
                           {m.display_value}
                         </span>
                       </button>
@@ -380,40 +380,40 @@ export default function ICNoteTab({
               )}
 
               {/* [AI NARRATIVE] Block */}
-              <div className="rounded-lg bg-[#F3EFFA]/65 border border-[#3B185F]/20 p-3.5 space-y-2">
+              <div className="rounded-lg bg-white border border-[#3B185F]/20 p-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#3B185F]">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#3B185F]">
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                     [AI NARRATIVE] Grounded Drafting Plane
                   </span>
 
                   {sec.prose_numeric_verified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold text-[#0D6E4F]">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-300 px-2 py-0.5 text-[10px] font-semibold text-[#0D6E4F]">
                       <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                       Prose Numbers Verified
                     </span>
                   ) : sec.prose_override_acknowledged && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-[10px] font-bold text-[#B45309]">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50/70 border border-amber-200/80 px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
                       <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                       Prose Override Acknowledged
                     </span>
                   )}
                 </div>
 
-                <p className="text-[12.5px] text-[#1D1528] leading-relaxed whitespace-pre-line">
+                <p className="text-[12.5px] text-[#15121C] leading-relaxed whitespace-pre-line">
                   {sec.narrative || "No narrative drafted for this section."}
                 </p>
 
                 {!sec.prose_numeric_verified && sec.prose_override_acknowledged && sec.prose_override_rationale && (
-                  <p className="whitespace-pre-wrap rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-[#9A3412]">
+                  <p className="whitespace-pre-wrap rounded border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] text-[#9A3412]">
                     {role === "REVIEWER" ? sec.prose_override_rationale : "Reviewer rationale is restricted."}
                   </p>
                 )}
 
                 {proseBlocked && (
-                  <div className="space-y-2 rounded border border-rose-300 bg-rose-50 px-2.5 py-2 text-[11px] text-[#9E1F3A]">
+                  <div className="space-y-2 rounded border border-rose-200/80 bg-rose-50 px-2.5 py-2 text-[11px] text-[#9E1F3A]">
                     <div>
-                      <p className="font-bold">Export Blocked - Unverified Tokens ({sec.unverified_tokens.length})</p>
+                      <p className="font-semibold">Export Blocked - Unverified Tokens ({sec.unverified_tokens.length})</p>
                       <p className="break-words font-mono">
                         {isAuditor ? "Flagged tokens are masked for AUDITOR." : sec.unverified_tokens.join(", ")}
                       </p>
@@ -427,7 +427,7 @@ export default function ICNoteTab({
                             rows={2}
                             value={proseReason}
                             onChange={(event) => setProseReasons({ ...proseReasons, [sec.section_id]: event.target.value })}
-                            className="mt-1 block w-full rounded border border-rose-300 bg-white px-2 py-1 text-stone-900"
+                            className="mt-1 block w-full rounded border border-rose-200/80 bg-white px-2 py-1 text-stone-900"
                           />
                         </label>
                         <button
@@ -450,7 +450,7 @@ export default function ICNoteTab({
               {/* Clickable Inline Citations */}
               {sec.sources.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mr-1">
                     Citations:
                   </span>
                   {sec.sources.map((src, idx) => (
@@ -458,12 +458,12 @@ export default function ICNoteTab({
                       key={`${src.doc_id}-${src.page_number}-${idx}`}
                       type="button"
                       onClick={() => onInspectCitation(src, sec.section_name)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#FAF7F2] hover:bg-[#F3EFFA] border border-[#D9CEBC] px-2.5 py-0.5 text-[10.5px] font-medium text-[#3B185F] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md bg-[#F7F6F2] hover:bg-[#F3EFFA] border border-[#D9CEBC] px-2.5 py-0.5 text-[10.5px] font-medium text-[#3B185F] cursor-pointer"
                     >
                       <Eye className="w-3 h-3 shrink-0" aria-hidden="true" />
                       <span className="truncate max-w-[190px]">{src.file_name}</span>
                       {src.page_number !== null && (
-                        <span className="font-mono font-bold">p.{src.page_number}</span>
+                        <span className="font-mono font-semibold">p.{src.page_number}</span>
                       )}
                     </button>
                   ))}
@@ -471,8 +471,8 @@ export default function ICNoteTab({
               )}
 
               {/* Reviewer Comments Thread (REQ-17) */}
-              <div className="pt-3 border-t border-[#EFE9DD] space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-stone-700">
+              <div className="pt-3 border-t border-[#E4E0D8] space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-700">
                   <MessageSquarePlus className="w-3.5 h-3.5 text-[#3B185F]" aria-hidden="true" />
                   Reviewer Comments ({secComments.length})
                 </div>
@@ -482,11 +482,11 @@ export default function ICNoteTab({
                     {secComments.map((cmt) => (
                       <div
                         key={cmt.comment_id}
-                        className="rounded-lg bg-[#FAF7F2] border border-[#E8E0D2] px-3 py-2 text-[11.5px]"
+                        className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] px-3 py-2 text-[11.5px]"
                       >
                         <div className="flex items-center justify-between gap-2 text-[10.5px] text-stone-500">
                           <span>
-                            <strong className="text-[#180B29]">{cmt.author}</strong>{" "}
+                            <strong className="text-[#15121C]">{cmt.author}</strong>{" "}
                             <span className="font-mono uppercase text-[#3B185F]">
                               [{cmt.author_role}]
                             </span>{" "}
@@ -494,7 +494,7 @@ export default function ICNoteTab({
                           </span>
                           <span className="font-mono">{formatIsoTimestamp(cmt.created_at)}</span>
                         </div>
-                        <p className="mt-1 text-[#1D1528]">{cmt.body}</p>
+                        <p className="mt-1 text-[#15121C]">{cmt.body}</p>
                       </div>
                     ))}
                   </div>
@@ -519,7 +519,7 @@ export default function ICNoteTab({
                         }))
                       }
                       placeholder="Add committee review note without overwriting extracted facts..."
-                      className="flex-1 rounded-md border border-[#D4C9B8] bg-white px-2.5 py-1.5 text-xs text-[#1D1528]"
+                      className="flex-1 rounded-md border border-[#D6D1C7] bg-white px-2.5 py-1.5 text-xs text-[#15121C]"
                     />
                     <button
                       type="submit"
@@ -539,28 +539,28 @@ export default function ICNoteTab({
 
       {/* Optional Anchor Book & Peer Comparison Reference Tables */}
       {anchorRows.length > 0 && (
-        <section className="rounded-xl bg-white border border-[#E3DACB] p-4 shadow-xs space-y-2.5">
-          <h3 className="font-serif-display text-sm font-bold text-[#180B29]">
+        <section className="rounded-xl bg-white border border-[#E4E0D8] p-4 shadow-xs space-y-2.5">
+          <h3 className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
             Extracted Anchor Investor Allocation Book ({anchorRows.length} Investors)
           </h3>
-          <div className="auric-table-wrapper auric-scroll max-h-64 border border-[#EFE9DD] rounded-lg">
+          <div tabIndex={0} role="region" aria-label="Anchor allocations" className="auric-table-wrapper auric-scroll max-h-64 border border-[#E4E0D8] rounded-lg">
             <table className="auric-table text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-[10px] uppercase text-stone-600">
+              <thead className="bg-[#F7F6F2] text-[10px] uppercase text-stone-600">
                 <tr>
-                  <th className="px-3 py-2 border-b border-[#E3DACB]">#</th>
-                  <th className="px-3 py-2 border-b border-[#E3DACB]">Anchor Investor</th>
-                  <th className="px-3 py-2 border-b border-[#E3DACB]">Category</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">Shares</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">% Anchor</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">Amount (₹)</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">Pg</th>
+                  <th className="px-3 py-2 border-b border-[#E4E0D8]">#</th>
+                  <th className="px-3 py-2 border-b border-[#E4E0D8]">Anchor Investor</th>
+                  <th className="px-3 py-2 border-b border-[#E4E0D8]">Category</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">Shares</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">% Anchor</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">Amount (₹)</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">Pg</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFE9DD]">
+              <tbody className="divide-y divide-[#E4E0D8]">
                 {anchorRows.map((row) => (
                   <tr key={`${row.sr_no}-${row.investor_name}`}>
                     <td className="px-3 py-1.5 font-mono text-stone-500">{row.sr_no}</td>
-                    <td className="px-3 py-1.5 font-medium text-[#1D1528]">{row.investor_name}</td>
+                    <td className="px-3 py-1.5 font-medium text-[#15121C]">{row.investor_name}</td>
                     <td className="px-3 py-1.5 font-mono text-[10px] text-[#3B185F]">{row.category}</td>
                     <td className="px-3 py-1.5 text-right font-mono tabular-nums">
                       {formatIntegerGrouping(String(row.shares_allocated))}
@@ -583,31 +583,31 @@ export default function ICNoteTab({
       )}
 
       {peerRows.length > 0 && (
-        <section className="rounded-xl bg-white border border-[#E3DACB] p-4 shadow-xs space-y-2.5">
-          <h3 className="font-serif-display text-sm font-bold text-[#180B29]">
+        <section className="rounded-xl bg-white border border-[#E4E0D8] p-4 shadow-xs space-y-2.5">
+          <h3 className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
             RHP Listed Peer Comparison ({peerRows.length} Peers)
           </h3>
-          <div className="auric-table-wrapper auric-scroll border border-[#EFE9DD] rounded-lg">
+          <div tabIndex={0} role="region" aria-label="Peer valuations" className="auric-table-wrapper auric-scroll border border-[#E4E0D8] rounded-lg">
             <table className="auric-table text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-[10px] uppercase text-stone-600">
+              <thead className="bg-[#F7F6F2] text-[10px] uppercase text-stone-600">
                 <tr>
-                  <th className="px-3 py-2 border-b border-[#E3DACB]">Listed Peer</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">FV (₹)</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">Diluted EPS</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">P/E (x)</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">RoNW (%)</th>
-                  <th className="px-3 py-2 text-right border-b border-[#E3DACB]">NAV / sh</th>
+                  <th className="px-3 py-2 border-b border-[#E4E0D8]">Listed Peer</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">FV (₹)</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">Diluted EPS</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">P/E (x)</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">RoNW (%)</th>
+                  <th className="px-3 py-2 text-right border-b border-[#E4E0D8]">NAV / sh</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFE9DD]">
+              <tbody className="divide-y divide-[#E4E0D8]">
                 {peerRows.map((p, idx) => (
                   <tr key={`${p.company_name}-${idx}`}>
-                    <td className="px-3 py-1.5 font-semibold text-[#1D1528]">{p.company_name}</td>
-                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.face_value ?? "—"}</td>
-                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.eps_diluted ?? "—"}</td>
-                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.pe_ratio ?? "—"}</td>
-                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.ronw_pct ?? "—"}</td>
-                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.nav_per_share ?? "—"}</td>
+                    <td className="px-3 py-1.5 font-semibold text-[#15121C]">{p.company_name}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.face_value ?? "Unavailable"}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.eps_diluted ?? "Unavailable"}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.pe_ratio ?? "Unavailable"}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.ronw_pct ?? "Unavailable"}</td>
+                    <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.nav_per_share ?? "Unavailable"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -619,31 +619,31 @@ export default function ICNoteTab({
       {/* Human-Only IC Decision Sign-Off Panel (NEVER auto-selected) */}
       <section
         aria-labelledby="ic-signoff-heading"
-        className="rounded-xl bg-[#180B29] text-white border-2 border-[#E5621B]/70 p-5 shadow-md space-y-3"
+        className="rounded-xl bg-white text-[#15121C] border border-[#E4E0D8] p-5 shadow-xs space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-[#E5621B]" aria-hidden="true" />
+            <UserCheck className="w-5 h-5 text-[#C2531A]" aria-hidden="true" />
             <div>
-              <h3 id="ic-signoff-heading" className="font-serif-display text-base font-bold">
+              <h3 id="ic-signoff-heading" className="font-sans tracking-tight text-base font-semibold">
                 Human-Only Investment Committee Decision Sign-Off
               </h3>
-              <p className="text-[11px] text-white/70">
+              <p className="text-[11px] text-[#5A5566]">
                 AURIC never recommends, selects, or executes investment decisions. All checkboxes remain blank for physical/committee human determination.
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-[#E5621B]/20 border border-[#E5621B] px-3 py-1 text-[10px] font-bold tracking-wider uppercase text-[#FDBA8C]">
+          <span className="rounded-md bg-[#F1EFE9] border border-[#E4E0D8] px-3 py-1 text-[10px] font-semibold tracking-wider uppercase text-[#3B185F]">
             HUMAN-OWNED DECISION
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
-          <div className="rounded-lg bg-white/8 border border-white/15 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-white/60 font-bold mb-1.5">
+          <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3">
+            <div className="text-[10px] uppercase tracking-wider text-[#5A5566] font-semibold mb-1.5">
               Committee Resolution (Manual Only)
             </div>
-            <div className="space-y-1.5 text-white/85 font-mono text-[11px]">
+            <div className="space-y-1.5 text-[#5A5566] font-mono text-[11px]">
               <div>[ &nbsp; ] Subscribe at Cut-Off / Upper Band</div>
               <div>[ &nbsp; ] Subscribe with Reduced Bid Size</div>
               <div>[ &nbsp; ] Decline / Do Not Participate</div>
@@ -651,9 +651,9 @@ export default function ICNoteTab({
             </div>
           </div>
 
-          <div className="md:col-span-2 rounded-lg bg-white/8 border border-white/15 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="md:col-span-2 rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="ic-signoff-chair" className="block text-[10.5px] font-semibold text-white/80 mb-1">
+              <label htmlFor="ic-signoff-chair" className="block text-[10.5px] font-semibold text-[#5A5566] mb-1">
                 IC Approving Authority / DCM VP Name
               </label>
               <input
@@ -662,11 +662,11 @@ export default function ICNoteTab({
                 value={humanSignoffName}
                 onChange={(e) => setHumanSignoffName(e.target.value)}
                 placeholder="Enter name for meeting minutes printout"
-                className="w-full rounded bg-[#120720] border border-white/25 px-2.5 py-1.5 text-xs text-white placeholder:text-white/40"
+                className="w-full rounded bg-white border border-[#E4E0D8] px-2.5 py-1.5 text-xs text-[#15121C] placeholder:text-[#5A5566]"
               />
             </div>
             <div>
-              <label htmlFor="ic-signoff-remarks" className="block text-[10.5px] font-semibold text-white/80 mb-1">
+              <label htmlFor="ic-signoff-remarks" className="block text-[10.5px] font-semibold text-[#5A5566] mb-1">
                 Committee Conditions / Risk Covenants
               </label>
               <input
@@ -675,7 +675,7 @@ export default function ICNoteTab({
                 value={humanSignoffRemarks}
                 onChange={(e) => setHumanSignoffRemarks(e.target.value)}
                 placeholder="e.g., Subject to final anchor book & 5% stop-loss mandate"
-                className="w-full rounded bg-[#120720] border border-white/25 px-2.5 py-1.5 text-xs text-white placeholder:text-white/40"
+                className="w-full rounded bg-white border border-[#E4E0D8] px-2.5 py-1.5 text-xs text-[#15121C] placeholder:text-[#5A5566]"
               />
             </div>
           </div>
