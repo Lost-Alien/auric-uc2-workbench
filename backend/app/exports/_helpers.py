@@ -355,11 +355,20 @@ def _field_rank(field: ExtractedFieldRecord) -> tuple[int, int, int]:
     return (active_rank, status_rank, field.source_tier)
 
 
+def _open_conflict_keys(bundle: DealBundle) -> set[str]:
+    return {
+        exc.target_key.lower()
+        for exc in bundle.exceptions
+        if exc.category == "CONFLICTING_VALUE" and exc.status == "OPEN"
+    }
+
+
 def resolve_field(
     bundle: DealBundle,
     canonical_or_aliases: str | list[str],
     period: str | None = None,
     include_inactive: bool = False,
+    include_conflicts: bool = False,
 ) -> ExtractedFieldRecord | None:
     """Resolve the authoritative ExtractedFieldRecord by canonical key or alias list."""
     if isinstance(canonical_or_aliases, str):
@@ -367,10 +376,15 @@ def resolve_field(
     else:
         aliases = canonical_or_aliases
     alias_set = {a.lower() for a in aliases}
+    open_conflicts = set() if include_conflicts else _open_conflict_keys(bundle)
 
     matches: list[ExtractedFieldRecord] = []
     for fld in bundle.fields:
         if not include_inactive and not fld.is_active:
+            continue
+        if not include_conflicts and (
+            fld.validation_status == "CONFLICT" or fld.field_key.lower() in open_conflicts
+        ):
             continue
         if period is not None and fld.period.upper() != period.upper():
             continue
@@ -456,8 +470,11 @@ def extract_financial_matrix(
     period_meta: dict[str, int | None] = {}
     grid: dict[tuple[str, str], ExtractedFieldRecord] = {}
 
+    open_conflicts = _open_conflict_keys(bundle)
     for fld in bundle.fields:
         if not fld.is_active:
+            continue
+        if fld.validation_status == "CONFLICT" or fld.field_key.lower() in open_conflicts:
             continue
         line_key = _match_financial_line(fld.field_key)
         if line_key is None:

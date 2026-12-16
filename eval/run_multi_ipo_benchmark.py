@@ -59,11 +59,13 @@ SENTINELS = (
     "revenue_latest_fy",
     "pat_latest_fy",
     "net_worth_latest_fy",
-    "total_debt_fy26",
-    "cash_equivalents_fy26",
-    "diluted_eps_fy26",
+    "total_debt_latest_fy",
+    "cash_equivalents_latest_fy",
+    "diluted_eps_latest_fy",
 )
-LATEST_FY = re.compile(r"^(revenue|pat|net_worth)_fy(\d{2}|\d{4})$")
+LATEST_FY = re.compile(
+    r"^(revenue|pat|net_worth|total_debt|cash_equivalents|diluted_eps)_fy(\d{2}|\d{4})$"
+)
 COVER_TITLE = re.compile(
     r"^[ \t]*(?P<title>DRAFT\s+RED\s+HERRING\s+PROSPECTUS|RED\s+HERRING\s+PROSPECTUS|"
     r"(?:FINAL[ \t]+)?PROSPECTUS)"
@@ -74,12 +76,12 @@ NUMBER = r"(?:\d{1,3}(?:,\d{2})*,\d{3}|\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 SIGNED_NUMBER = rf"[+-]?[ \t]*{NUMBER}"
 CURRENCY = r"(?:INR|Rs\.?|\N{INDIAN RUPEE SIGN})"
 PAGE_NUMBER_TOKEN = re.compile(
-    rf"(?<!\d)(?P<parenthesized>\([ \t]*{NUMBER}[ \t]*\))"
+    rf"(?<!\d)(?P<parenthesized>\([ \t]*{NUMBER}[ \t]*%?[ \t]*\))"
     rf"|(?<![\w.,+(-])(?:{CURRENCY}[ \t]*)?(?P<plain>{SIGNED_NUMBER})(?!\w|[.,]\d)",
     re.IGNORECASE,
 )
 RAW_NUMBER = re.compile(
-    rf"{CURRENCY}?\s*(?P<number>\([ \t]*{NUMBER}[ \t]*\)|{SIGNED_NUMBER})"
+    rf"{CURRENCY}?\s*(?P<number>\([ \t]*{NUMBER}[ \t]*%?[ \t]*\)|{SIGNED_NUMBER})"
     r"(?:\s*(?:\((?:INR(?:_[A-Z]+)?)\)|%))?",
     re.IGNORECASE,
 )
@@ -207,23 +209,35 @@ def _number_text(text: str) -> str:
 
 
 def _decimal_token(token: str) -> Decimal:
-    token = "".join(token.replace(",", "").split())
+    token = "".join(token.replace(",", "").replace("%", "").split())
     if token.startswith("("):
         token = "-" + token[1:-1].strip()
     return Decimal(token)
 
 
+_TABLE_NIL_DASH = re.compile(
+    rf"(?:(?<=\d)[ \t]+-[ \t]+(?={NUMBER})|(?<=borrowings)[ \t]+-[ \t]+(?={NUMBER}[ \t]+{NUMBER}))",
+    re.IGNORECASE,
+)
+
+
 def numeric_token_on_page(field: ExtractedFieldRecord, page_text: str) -> bool:
     # The parser can convert crore, lakh and million values. Check the source token.
-    token = RAW_NUMBER.fullmatch(_number_text(field.raw_value or "").strip())
+    raw_clean = _number_text(field.raw_value or "").strip()
+    val_clean = _number_text(field.value or "").strip()
+    norm_page = _number_text(page_text)
+    if val_clean in {"0", "0.0", "0.00"} and raw_clean.casefold() in {"-", "nil", "not applicable"}:
+        return raw_clean.casefold() in norm_page.casefold()
+    token = RAW_NUMBER.fullmatch(raw_clean)
     if token is None:
-        token = RAW_NUMBER.fullmatch(_number_text(field.value or "").strip())
+        token = RAW_NUMBER.fullmatch(val_clean)
     if token is None:
         return False
     expected = _decimal_token(token["number"])
+    search_page = _TABLE_NIL_DASH.sub(" ", norm_page) if expected >= 0 else norm_page
     return any(
         expected == _decimal_token(match["parenthesized"] or match["plain"])
-        for match in PAGE_NUMBER_TOKEN.finditer(_number_text(page_text))
+        for match in PAGE_NUMBER_TOKEN.finditer(search_page)
     )
 
 
@@ -405,8 +419,8 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         *_summary_table(summary),
         "",
         (
-            "Sentinel coverage counts populated fields. Revenue, PAT and net worth use the "
-            "latest extracted full fiscal year for each field. Debt, cash and EPS use the FY26 keys."
+            "Sentinel coverage counts populated fields. Revenue, PAT, net worth, total debt, "
+            "cash equivalents and diluted EPS each use the latest extracted full fiscal year."
         ),
         (
             "Strict traceability checks excerpt similarity and signed numeric token presence on the cited page. "

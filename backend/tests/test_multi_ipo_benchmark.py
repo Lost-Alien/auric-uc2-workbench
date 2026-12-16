@@ -103,6 +103,12 @@ def test_numeric_tokens_use_signed_source_scale_and_boundaries():
     face_value = _field("face_value", "100", unit="INR")
     assert numeric_token_on_page(face_value, "Face value INR100")
     assert numeric_token_on_page(face_value, "Face value Rs.100")
+    ronw = _field("ronw_fy26", "-67.05", unit="PCT", raw="(67.05%)")
+    assert numeric_token_on_page(ronw, "March 31, 2026 (67.05%) 3")
+    borrowing = _field("long_borrowings_fy24", "95.977", unit="INR_CR", raw="959.77")
+    assert numeric_token_on_page(borrowing, "Borrowings 1,546.08 - 959.77 - -")
+    nil_borrowing = _field("long_borrowings_fy23", "0", unit="INR_CR", raw="-")
+    assert numeric_token_on_page(nil_borrowing, "Borrowings 1,546.08 - 959.77 - -")
     assert not numeric_token_on_page(face_value, "Loss( 100 ); deficit - 100")
 
 
@@ -149,7 +155,8 @@ def test_sentinels_match_latest_annual_keys_and_preserve_missing():
     assert coverage["pat_latest_fy"] == "pat_fy2024"
     assert coverage["net_worth_latest_fy"] is None
     assert coverage["cin"] is None
-    assert coverage["diluted_eps_fy26"] is None
+    assert coverage["diluted_eps_latest_fy"] == "diluted_eps_fy24"
+    assert coverage["total_debt_latest_fy"] is None
 
 
 def _filing(kind="RHP", split="dev", toc=1.0, passed=1, total=1):

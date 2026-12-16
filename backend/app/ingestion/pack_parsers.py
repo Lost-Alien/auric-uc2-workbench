@@ -624,13 +624,17 @@ def _cell_tokens(tail: str) -> list[str] | None:
 def _row_tail(text: str) -> str:
     text = re.sub(r"^\((?:not\s+annualised|in\s+INR)\)\s*", "", text.strip(), flags=re.I)
     text = _ROW_ANNOTATION.sub("", text)
-    return re.sub(r"^\(\d+\)(?=\s+\((?:" + _UNIT_EXPRESSION + r"|%))\s*", "", text, flags=re.I)
+    text = re.sub(r"^\(\d+\)(?=\s+\(?(?:" + _UNIT_EXPRESSION + r"|%))\s*", "", text, flags=re.I)
+    return re.sub(r"^(?:" + _UNIT_EXPRESSION + r"|%)\s+", "", text, flags=re.I)
 
 
 def _bind_row(
     lines: list[str], index: int, label_end: int, expected: int, note_column: bool,
+    *, kpi_serial: bool = False,
 ) -> tuple[list[str], str] | None:
     label = _ROW_PREFIX.sub("", lines[index])
+    if kpi_serial:
+        label = re.sub(r"^\d{1,2}\s+(?=[A-Z])", "", label)
     tail = _row_tail(label[label_end:])
     for end in range(index, min(index + 5, len(lines))):
         if end > index:
@@ -679,7 +683,8 @@ _FINANCIAL_ROWS = {
     "revenue": r"(?:Total\s+)?Revenue\s+from\s+Operations\b",
     "total_income": r"Total\s+Income\b",
     "pat": r"(?:Restated\s+)?Profit(?:\s*/\s*\(?loss\)?)?(?:\s+after\s+tax)?"
-           r"\s+for\b(?:\s+the\b)?(?:\s+(?:year|period)(?:\s*/\s*(?:year|period))?)?",
+           r"\s+for\b(?:\s+the\b)?(?:\s+(?:year|period)(?:\s*/\s*(?:year|period))?)?"
+           r"(?:,\s*net\s+of\s+tax\b)?",
     "pat_label": r"(?:Restated\s+)?Profit\s+after\s+tax\b",
     "net_worth": r"Net\s+Worth\b",
     "total_equity": r"Total\s+Equity(?!\s+and\s+Liabilities)\b",
@@ -878,6 +883,8 @@ def _statement_observations(table: _FinancialTable, page: int, section: str, deb
         if _NOTE_HEADING.match(line):
             break
         label = _ROW_PREFIX.sub("", line)
+        if table.kind == "kpi":
+            label = re.sub(r"^\d{1,2}\s+(?=[A-Z])", "", label)
         group = _DEBT_GROUP.fullmatch(label)
         if table.kind == "bs" and group:
             debt_group = "long_borrowings" if group[1].lower().startswith("non") else "short_borrowings"
@@ -887,14 +894,14 @@ def _statement_observations(table: _FinancialTable, page: int, section: str, deb
                 match = re.match(r"^Borrowings\b(?!\s*\(other\s+than)", label, re.I)
             if not match:
                 continue
-            row = _bind_row(table.rows, i, match.end(), len(table.columns), table.note_column)
+            row = _bind_row(table.rows, i, match.end(), len(table.columns), table.note_column, kpi_serial=(table.kind == "kpi"))
             # A KPI footnote before a row's explicit percent or currency unit
             # is metadata. For a bare parenthesized integer require a matching note.
             if not row and table.kind == "kpi" and not table.note_column:
                 marker = re.match(r"^\s*\(([1-9]\d?)\)\s+", label[match.end():])
                 if marker and any(re.match(rf"^\({marker[1]}\)\s+{re.escape(match[0])}\b", note, re.I)
                                   for note in table.rows[i + 1:]):
-                    row = _bind_row(table.rows, i, match.end() + marker.end(), len(table.columns), False)
+                    row = _bind_row(table.rows, i, match.end() + marker.end(), len(table.columns), False, kpi_serial=True)
             if not row and contingent_comparison:
                 cells = _cell_tokens(label[match.end():])
                 if cells and len(cells) in {2, 3} and "%" in cells[-1] and "%" not in cells[0]:
@@ -933,21 +940,21 @@ def _valuation_observations(text: str, page: int):
     average_definition = False
     pro_forma = False
     for i, line in enumerate(lines):
-        if re.match(r"^[A-Z]\.\s+", line):
+        if re.match(r"^(?:[A-Z]\.|\([a-z]\))\s+", line):
             pro_forma = bool(re.search(r"\bpro\s+forma\b", " ".join(lines[i:i + 2]), re.I))
         if re.search(r"\bBasic\s+EPS\b.*\bDiluted\s+EPS\b", line, re.I):
             metric = "diluted_eps"
-        elif re.search(r"^(?:[A-Z]\.\s*)?Return\s+on\s+(?:Average\s+)?Net\s+Worth\b", line, re.I):
+        elif re.search(r"^(?:(?:[A-Z]|\d+)\.\s*|\([a-z0-9]+\)\s*)?Return\s+on\s+(?:Average\s+)?Net\s+Worth\b", line, re.I):
             metric = "ronw"
             average_definition = "average" in line.lower()
             weighted_years.clear()
-        elif re.search(r"^(?:[A-Z]\.\s*)?Net\s+Asset\s+Value\b.*\b(?:Per\s+Share|NAV)\b", line, re.I):
+        elif re.search(r"^(?:(?:[A-Z]|\d+)\.\s*|\([a-z0-9]+\)\s*)?Net\s+Asset\s+Value\b.*\b(?:Per\s+(?:Equity\s+)?Share|NAV)\b", line, re.I):
             metric = "nav_per_share"
-        elif _NOTE_HEADING.match(line) or re.match(r"^[A-Z]\.\s+", line):
+        elif _NOTE_HEADING.match(line) or re.match(r"^(?:[A-Z]\.|\([a-z]\))\s+", line):
             metric = ""
         if not metric or pro_forma:
             continue
-        date = re.match(rf"(?:(?:As\s+(?:at|of)|(?:For the )?(?:three|six|nine)[-\s]+months?(?:\s+period)?\s+ended)\s+)?({_DATE_TOKEN})[*^#]?", line, re.I)
+        date = re.match(rf"(?:(?:As\s+(?:at|of|on)|(?:For the )?(?:three|six|nine)[-\s]+months?(?:\s+period)?\s+ended)\s+)?({_DATE_TOKEN})[*^#]?", line, re.I)
         if date:
             cols = _parse_financial_columns(date[1])
             tokens = _cell_tokens(line[date.end():])
@@ -1085,10 +1092,11 @@ def _rhp_financial_fields(observations, stub_columns):
                     caveat = "[CALCULATED] Sum of the two disclosed borrowings components. See the component records for both source rows."
                     if not same_page:
                         caveat += f" Physical pages {first.page} and {second.page}."
+                    anchor = second if first.token == "-" and second.token != "-" else first
                     observations.setdefault(debt_key, []).append(_FinancialFact(
-                        first.value + second.value, first.token,
-                        first.excerpt,
-                        first.page, first.section, first.unit, first.basis,
+                        first.value + second.value, anchor.token,
+                        anchor.excerpt,
+                        anchor.page, anchor.section, anchor.unit, anchor.basis,
                         inherited=first.inherited or second.inherited, caveat=caveat,
                         binding="0.85" if same_page else "0.65",
                     ))
@@ -1571,19 +1579,27 @@ def parse_rhp(
             )
         if issuer_m:
             raw_issuer = re.sub(r"\s+", " ", issuer_m.group(1)).strip()
-            norm_issuer = raw_issuer.title() if raw_issuer.isupper() else raw_issuer
-            add_rhp_field(
-                "issuer_name",
-                "Issuer Legal Name",
-                "issuer",
-                norm_issuer,
+            raw_issuer = re.sub(
+                r"^(?:\(?\s*Page\s+\d+\s+of\s+\d+\s*\)?\s*)?"
+                r"(?:\(?\s*Please\s+scan\s+this\s+QR\s+code[^.\n]*?(?:Prospectus\.?|Code\)?)\s*)+",
+                "",
                 raw_issuer,
-                "TEXT",
-                1 if raw_issuer in p1_text else primary_cover_pg,
-                "Cover Page",
-                raw_issuer,
-                needle=raw_issuer,
-            )
+                flags=re.I,
+            ).strip()
+            if raw_issuer:
+                norm_issuer = raw_issuer.title() if raw_issuer.isupper() else raw_issuer
+                add_rhp_field(
+                    "issuer_name",
+                    "Issuer Legal Name",
+                    "issuer",
+                    norm_issuer,
+                    raw_issuer,
+                    "TEXT",
+                    1 if raw_issuer in p1_text else primary_cover_pg,
+                    "Cover Page",
+                    raw_issuer,
+                    needle=raw_issuer,
+                )
 
         # CIN
         cin_m = re.search(
@@ -1939,6 +1955,7 @@ def parse_rhp(
             "pre": r"(?:before|prior\s+to(?:\s+and\s+after)?)",
             "post": r"(?:after|prior\s+to\s+and\s+after)",
         }
+        share_counts: dict[str, Decimal | None] = {}
         for timing, qualifier in share_timing.items():
             for pno, section in share_pages:
                 lines = page_text(pno)
@@ -1950,6 +1967,7 @@ def parse_rhp(
                 )
                 if match:
                     value = parse_indian_number(match[1])
+                    share_counts[timing] = value
                     add_rhp_field(
                         f"{timing}_issue_shares", f"{timing.title()}-Issue Paid-Up Equity Shares", "issue",
                         fmt_decimal(value) if value is not None else None,
@@ -1957,11 +1975,15 @@ def parse_rhp(
                     )
                     break
 
+        pre_shares_dec = share_counts.get("pre")
+        post_shares_dec = share_counts.get("post")
+        p3_flat_cover = " ".join(p3_text.split())
+
         for pno, section in share_pages:
             if section != "Capital Structure":
                 break
             text = page_text(pno)
-            if not re.search(r"\bPre[-\s]Offer\b", text, re.I):
+            if not re.search(r"\b(?:Pre[-\s]Offer|shareholding\s+pattern)\b", text, re.I):
                 continue
             flat = " ".join(text.split())
             categories = re.search(
@@ -1999,14 +2021,65 @@ def parse_rhp(
                     # Prefer a schedule that also provides the public categories.
                     fields.pop()
             if promoter:
-                for key, title, match in (
-                    ("promoter_shares_pre", "Promoter & Promoter Group Pre-Issue Shares", promoter),
-                    ("public_shares_pre", "Public Pre-Issue Shares", public),
-                ):
-                    value = parse_indian_number(match[1]) if match else None
-                    if value is not None:
-                        add_rhp_field(key, title, "governance", fmt_decimal(value), match[1], "SHARES",
-                                      pno, section, match[0])
+                prom_pre = parse_indian_number(promoter[1])
+                pub_b = parse_indian_number(public[1]) if public else None
+                emp_trust_m = re.search(
+                    r"\(C2\)\s*Shares\s+held\s+by\s+Employee\s+Trusts?\s+\d+\s+([\d,]+)", flat, re.I
+                )
+                emp_c2 = parse_indian_number(emp_trust_m[1]) if emp_trust_m else Decimal("0")
+                if prom_pre is not None:
+                    add_rhp_field(
+                        "promoter_shares_pre", "Promoter & Promoter Group Pre-Issue Shares", "governance",
+                        fmt_decimal(prom_pre), promoter[1], "SHARES", pno, section, promoter[0],
+                    )
+                    if public and pub_b is not None:
+                        if emp_c2 and emp_c2 > 0:
+                            pub_pre = pub_b + emp_c2
+                            add_rhp_field(
+                                "public_shares_pre", "Public & Non-Promoter Pre-Issue Shares", "governance",
+                                fmt_decimal(pub_pre), public[1], "SHARES", pno, section, public[0],
+                                caveat="[CALCULATED] Sum of disclosed (B) Public and (C2) Employee Trust pre-offer shares",
+                            )
+                        elif pre_shares_dec is not None and pre_shares_dec > prom_pre + pub_b:
+                            pub_pre = pre_shares_dec - prom_pre
+                            add_rhp_field(
+                                "public_shares_pre", "Public & Non-Promoter Pre-Issue Shares", "governance",
+                                fmt_decimal(pub_pre), public[1], "SHARES", pno, section, public[0],
+                                caveat="[CALCULATED] Pre-offer paid-up shares less disclosed (A) Promoter & Group shares",
+                            )
+                        else:
+                            add_rhp_field(
+                                "public_shares_pre", "Public Pre-Issue Shares", "governance",
+                                fmt_decimal(pub_b), public[1], "SHARES", pno, section, public[0],
+                            )
+                    if post_shares_dec is not None:
+                        prom_ofs_total = Decimal("0")
+                        ofs_found = False
+                        for blk_pat in (
+                            r"OFFER\s+FOR\s+SALE.*?PROMOTER\s+SELLING\s+SHAREHOLDERS?[”\"]?\)",
+                            r"PROMOTER\s+SELLING\s+SHAREHOLDERS?[”\"]?\).*?PROMOTER\s+GROUP\s+SELLING\s+SHAREHOLDERS?[”\"]?\)",
+                        ):
+                            blk = re.search(blk_pat, p3_flat_cover, re.I)
+                            if blk:
+                                for sm in re.finditer(r"UP\s+TO\s+([\d,]+)\s+EQUITY\s+SHARES", blk[0], re.I):
+                                    d = parse_indian_number(sm[1])
+                                    if d is not None:
+                                        prom_ofs_total += d
+                                        ofs_found = True
+                        if ofs_found and prom_ofs_total <= prom_pre:
+                            prom_post = prom_pre - prom_ofs_total
+                            add_rhp_field(
+                                "promoter_shares_post", "Promoter & Promoter Group Post-Issue Shares", "governance",
+                                fmt_decimal(prom_post), promoter[1], "SHARES", pno, section, promoter[0],
+                                caveat=f"[CALCULATED] Pre-offer promoter shares less cover-page Promoter/Group OFS ({fmt_decimal(prom_ofs_total)} shares)",
+                            )
+                            if public and post_shares_dec >= prom_post:
+                                pub_post = post_shares_dec - prom_post
+                                add_rhp_field(
+                                    "public_shares_post", "Public & Non-Promoter Post-Issue Shares", "governance",
+                                    fmt_decimal(pub_post), public[1], "SHARES", pno, section, public[0],
+                                    caveat="[CALCULATED] Post-offer paid-up shares less post-offer promoter shares",
+                                )
                 break
 
         # An employee amount and allocation bounds are different fields from share counts.

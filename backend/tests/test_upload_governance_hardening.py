@@ -224,6 +224,38 @@ def test_upload_drafts_only_reconciled_facts(client: TestClient, monkeypatch: py
     assert next(m for m in updated.metrics if m.metric_key == "pat_margin_fy26_pct").result is None
 
 
+def test_export_helpers_exclude_unresolved_conflicts() -> None:
+    from app.exports._helpers import extract_financial_matrix, resolve_field
+
+    deal = DealSummary(issuer_name="SYNTHETIC DEMO DATA")
+    conflict_pat = _fact(deal.deal_id, "pat_fy26", "24680", period="FY26", validation_status="CONFLICT")
+    open_conflict_rev = _fact(deal.deal_id, "revenue_fy26", "530", period="FY26", validation_status="EXTRACTED")
+    clean_debt = _fact(deal.deal_id, "total_debt_fy26", "120", period="FY26", validation_status="VERIFIED")
+    exc = ExceptionRecord(
+        deal_id=deal.deal_id,
+        revision_id=1,
+        category="CONFLICTING_VALUE",
+        severity="HIGH",
+        target_key="revenue_fy26",
+        summary="Synthetic conflict",
+        status="OPEN",
+    )
+    bundle = DealBundle(
+        deal=deal,
+        fields=[conflict_pat, open_conflict_rev, clean_debt],
+        exceptions=[exc],
+    )
+    assert resolve_field(bundle, "pat_fy26") is None
+    assert resolve_field(bundle, "revenue_fy26") is None
+    assert resolve_field(bundle, "total_debt_fy26") is not None
+    assert resolve_field(bundle, "pat_fy26", include_conflicts=True) is not None
+    periods, grid = extract_financial_matrix(bundle)
+    assert [p["period"] for p in periods] == ["FY26"]
+    assert ("pat", "FY26") not in grid
+    assert ("revenue_from_ops", "FY26") not in grid
+    assert ("total_borrowings", "FY26") in grid
+
+
 def test_cascade_has_no_llm_or_network_imports() -> None:
     tree = ast.parse(Path(cascade.__file__).read_text(encoding="utf-8-sig"))
     forbidden = {"openai", "anthropic", "google", "boto3", "ollama", "httpx", "requests", "urllib",
