@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import docx
 import openpyxl
@@ -344,6 +344,7 @@ def _make_field(
     is_mandatory: bool = True,
     criticality: Any = "CRITICAL",
     caveat: str | None = None,
+    evidence: Literal["EXTRACTED", "CALCULATED"] = "EXTRACTED",
 ) -> ExtractedFieldRecord:
     token = evidence_token if evidence_token is not None else raw_value
     match, exact = measure_text_match(excerpt, page_text or "", token)
@@ -370,6 +371,8 @@ def _make_field(
         caveat = reason
     elif not caveat.startswith(GMP_NON_RELIANCE_CAVEAT):
         caveat = f"{caveat} | {reason}"
+    if evidence == "CALCULATED":
+        caveat = f"[CALCULATED] {caveat}"
     return ExtractedFieldRecord(
         deal_id=doc.deal_id,
         field_key=field_key,
@@ -760,6 +763,8 @@ class _FinancialFact:
     binding: str = "0.85"
     method: str = "labelled_row"
     scope: tuple[int, int] = (0, 0)
+    evidence: Literal["EXTRACTED", "CALCULATED"] = "EXTRACTED"
+    evidence_token: str | None = None
 
 
 def _issuer_columns(columns: list[tuple[str, int]], header: str, title: str) -> list[int]:
@@ -1089,22 +1094,27 @@ def _rhp_financial_fields(observations, stub_columns):
         debt_key = ("total_debt", period, months)
         if debt_key in observations:
             continue
-        for left, right in (("long_borrowings", "short_borrowings"), ("debt_securities", "other_borrowings")):
+        for left, right, left_label, right_label in (
+            ("long_borrowings", "short_borrowings", "Non-Current Borrowings", "Current Borrowings"),
+            ("debt_securities", "other_borrowings", "Debt Securities", "Other Borrowings"),
+        ):
             for first in observations.get((left, period, months), []):
                 for second in observations.get((right, period, months), []):
                     if first.scope != second.scope or abs(first.page - second.page) > 1:
                         continue
                     same_page = first.page == second.page
-                    caveat = "[CALCULATED] Sum of the two disclosed borrowings components. See the component records for both source rows."
-                    if not same_page:
-                        caveat += f" Physical pages {first.page} and {second.page}."
+                    caveat = (
+                        f"Sum of {left_label} ({first.token}, p.{first.page}) "
+                        f"+ {right_label} ({second.token}, p.{second.page})"
+                    )
                     anchor = second if first.token == "-" and second.token != "-" else first
                     observations.setdefault(debt_key, []).append(_FinancialFact(
-                        first.value + second.value, anchor.token,
+                        first.value + second.value, f"{first.token} + {second.token}",
                         anchor.excerpt,
                         anchor.page, anchor.section, anchor.unit, anchor.basis,
                         inherited=first.inherited or second.inherited, caveat=caveat,
                         binding="0.85" if same_page else "0.65",
+                        evidence="CALCULATED", evidence_token=anchor.token,
                     ))
 
     hidden = {"total_income", "pat_label", "total_equity", "closing_cash"}
@@ -1529,8 +1539,10 @@ def parse_rhp(
             corroboration: str = "0.50",
             caveat: str | None = None,
             evidence_token: str | None = None,
+            evidence: Literal["EXTRACTED", "CALCULATED"] = "EXTRACTED",
         ) -> None:
-            bbox, crop_path = cite_crop(pno, needle or excerpt[:60], raw_value if method == "labelled_row" else None)
+            token = evidence_token if evidence_token is not None else raw_value
+            bbox, crop_path = cite_crop(pno, needle or excerpt[:60], token if method == "labelled_row" else None)
             fields.append(
                 _make_field(
                     doc=doc,
@@ -1554,7 +1566,8 @@ def parse_rhp(
                     unit_certainty=unit_certainty,
                     corroboration=corroboration,
                     caveat=caveat,
-                    evidence_token=evidence_token if evidence_token is not None else raw_value,
+                    evidence_token=token,
+                    evidence=evidence,
                     is_mandatory=is_mandatory,
                     criticality=criticality,
                 )
@@ -2161,6 +2174,7 @@ def parse_rhp(
                 period=period, period_months=months, binding=fact.binding, method=fact.method,
                 unit_certainty="0.80" if fact.inherited else "1",
                 corroboration=corroboration, caveat=fact.caveat,
+                evidence=fact.evidence, evidence_token=fact.evidence_token,
                 is_mandatory=category != "risk",
                 criticality="NON_CRITICAL" if category == "risk" else "CRITICAL",
             )

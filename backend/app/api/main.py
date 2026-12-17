@@ -28,7 +28,7 @@ import pypdfium2 as pdfium
 from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from app.api.demos import (
     DEFAULT_OFFICIAL_PACK_DIR,
@@ -58,7 +58,7 @@ from app.contracts.schemas import (
 from app.engine.calculator import compute_metrics
 from app.engine.cascade import apply_override_cascade
 from app.engine.conflict_gate import reconcile_fields
-from app.engine.policy import evaluate_policy, load_policy_config, simulate_bid
+from app.engine.policy import bid_sizing_conflicts, evaluate_policy, load_policy_config, simulate_bid
 from app.exports._helpers import MASKED_PLACEHOLDER, resolve_field, to_decimal
 from app.exports.audit_exporter import (
     export_audit_csv,
@@ -276,6 +276,11 @@ def _require_writable_role(role: UserRole, action: str) -> None:
         )
 
 
+def _require_reviewer_role(role: UserRole, action: str) -> None:
+    if role != "REVIEWER":
+        raise HTTPException(status_code=403, detail=f"Only REVIEWER may perform '{action}'.")
+
+
 def _mask_bid_sim_for_auditor(sim: BidSimulationResult) -> BidSimulationResult:
     """Mask AU Bank internal CME / pipeline headroom values for read-only AUDITOR responses."""
     return sim.model_copy(
@@ -292,46 +297,57 @@ def _mask_bid_sim_for_auditor(sim: BidSimulationResult) -> BidSimulationResult:
 def _build_deal_bid_request(bundle: DealBundle) -> BidSimulationRequest | None:
     """Reconstruct the deal's active BidSimulationRequest when `proposed_application_cr` is present."""
     prop_fld = resolve_field(bundle, "proposed_application_cr")
-    if prop_fld is None or prop_fld.value is None or to_decimal(prop_fld.value) is None:
+    proposed = to_decimal(prop_fld.value) if prop_fld else None
+    if proposed is None or not proposed.is_finite() or proposed <= 0:
         return None
     oversub_fld = resolve_field(bundle, "expected_qib_oversubscription_x")
     grp_fld = resolve_field(bundle, "existing_industry_group_allotment_cr")
     au_sh_fld = resolve_field(bundle, "existing_au_shares")
 
-    kwargs: dict[str, Any] = {
-        "proposed_application_cr": str(prop_fld.value).strip(),
-        "expected_qib_oversubscription_x": (
-            str(oversub_fld.value).strip()
-            if oversub_fld is not None and oversub_fld.value and to_decimal(oversub_fld.value) is not None
-            else "1"
-        ),
-    }
-    if grp_fld is not None and grp_fld.value and to_decimal(grp_fld.value) is not None:
-        kwargs["existing_industry_group_allotment_cr"] = str(grp_fld.value).strip()
+    kwargs: dict[str, Any] = {"proposed_application_cr": str(proposed)}
+    if oversub_fld is not None and oversub_fld.value is not None:
+        oversub = to_decimal(oversub_fld.value)
+        if oversub is None or not oversub.is_finite() or oversub <= 0:
+            return None
+        kwargs["expected_qib_oversubscription_x"] = str(oversub)
+    group = to_decimal(grp_fld.value) if grp_fld else None
+    if group is not None and group.is_finite() and group >= 0:
+        kwargs["existing_industry_group_allotment_cr"] = str(group)
     # The engine resolves exposures from the active revision and local configuration.
-    if au_sh_fld is not None and au_sh_fld.value and to_decimal(au_sh_fld.value) is not None:
-        kwargs["existing_au_shares"] = int(to_decimal(au_sh_fld.value) or 0)
+    if au_sh_fld is not None and au_sh_fld.value is not None:
+        shares = to_decimal(au_sh_fld.value)
+        if shares is None or not shares.is_finite() or shares < 0 or shares != shares.to_integral_value():
+            return None
+        kwargs["existing_au_shares"] = int(shares)
     return BidSimulationRequest(**kwargs)
 
 
 def _compute_export_bid_sim(bundle: DealBundle, role: UserRole) -> BidSimulationResult | None:
     bid_req = _build_deal_bid_request(bundle)
-    if bid_req is None:
-        return None
     active_map, _ = reconcile_fields(
         bundle.deal.deal_id,
         bundle.deal.active_revision,
         bundle.fields,
         bundle.documents,
     )
-    sim = simulate_bid(
-        deal=bundle.deal,
-        active_fields=active_map,
-        metrics=bundle.metrics,
-        compliance_tests=bundle.compliance_tests,
-        bid_request=bid_req,
-        policy_config=load_policy_config(),
-    )
+    sim = None
+    if bid_req is not None:
+        try:
+            sim = simulate_bid(
+                bundle.deal, active_map, bundle.metrics, bundle.compliance_tests, bid_req,
+                exceptions=bundle.exceptions,
+            )
+        except ValueError:
+            # A stored request can predate current validation. Render deal evidence without that scenario.
+            pass
+    if sim is None and bid_sizing_conflicts(active_map, bundle.exceptions):
+        _, sim, _ = evaluate_policy(
+            bundle.deal, active_map, bundle.metrics,
+            bid_request=BidSimulationRequest(proposed_application_cr="0"),
+            exceptions=bundle.exceptions,
+        )
+    if sim is None:
+        return None
     return _mask_bid_sim_for_auditor(sim) if role == "AUDITOR" else sim
 
 
@@ -365,6 +381,7 @@ class OverrideResponseModel(BaseModel):
 class ResolveExceptionRequest(BaseModel):
     selected_value: str
     selected_source: str = "Human Selection"
+    selected_field_id: str | None = None
     rationale: str = ""
     actor: str = "DCM_Reviewer"
 
@@ -378,6 +395,17 @@ class UpdateSectionStatusRequest(BaseModel):
     status: SectionReviewStatus
     actor: str = "DCM_Reviewer"
     reason: str = ""
+
+
+class LiveBidSimulationRequest(BidSimulationRequest):
+    expected_qib_oversubscription_x: str
+    existing_au_shares: int = Field(default=0, strict=True, ge=0)
+    existing_industry_group_allotment_cr: str | None = None
+    existing_sme_pipeline_cr: str | None = None
+    existing_equity_portfolio_cr: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("existing_equity_portfolio_cr", "existing_direct_equity_cme_cr"),
+    )
 
 
 class AcknowledgeProseRequest(BaseModel):
@@ -815,7 +843,16 @@ def create_app(
             deal_id, new_rev, [f for f in all_fields if f.is_active], all_docs,
             mandatory_keys=mandatory_keys,
         )
-        active_map = {key: f for key, f in reconciled.items() if f.is_active and f.validation_status != "CONFLICT"}
+        regenerated_conflicts = {e.target_key for e in gate_exc if e.category == "CONFLICTING_VALUE"}
+        stored_conflicts = [
+            e for e in current.exceptions
+            if e.status == "OPEN" and e.category == "CONFLICTING_VALUE" and e.target_key not in regenerated_conflicts
+        ]
+        open_conflict_keys = {e.target_key for e in stored_conflicts}
+        active_map = {
+            key: f for key, f in reconciled.items()
+            if f.is_active and f.validation_status != "CONFLICT" and key not in open_conflict_keys
+        }
         missing_records = {
             f.field_id: f for f in active_map.values()
             if f.validation_status in {"MISSING_CRITICAL", "MISSING_NON_CRITICAL"}
@@ -834,6 +871,7 @@ def create_app(
             metrics,
             bid_request=_build_deal_bid_request(current),
             policy_config=load_policy_config(),
+            exceptions=gate_exc + stored_conflicts,
         )
 
         # Filing-type warnings are tied to the original upload and are not regenerated.
@@ -853,7 +891,7 @@ def create_app(
             for e in (gate_exc + calc_exc + pol_exc)
             if (e.category, e.target_key) not in resolved_untouched
         ]
-        all_exc = preserved_exc + fresh_exc
+        all_exc = preserved_exc + stored_conflicts + fresh_exc
         if cover_warning is not None:
             all_exc.append(cover_warning)
 
@@ -950,10 +988,10 @@ def create_app(
     def override_field(
         deal_id: str,
         req: OverrideRequest,
-        x_user_role: str | None = Header(default="REVIEWER"),
+        x_user_role: str = Header(default="ANALYST"),
     ) -> OverrideResponseModel:
         role = _parse_role(x_user_role)
-        _require_writable_role(role, "override_field")
+        _require_reviewer_role(role, "override_field")
         if not req.reason or not req.reason.strip():
             raise HTTPException(
                 status_code=422,
@@ -994,10 +1032,10 @@ def create_app(
         deal_id: str,
         exception_id: str,
         req: ResolveExceptionRequest,
-        x_user_role: str | None = Header(default="REVIEWER"),
+        x_user_role: str = Header(default="ANALYST"),
     ) -> ResolveExceptionResponseModel:
         role = _parse_role(x_user_role)
-        _require_writable_role(role, "resolve_exception")
+        _require_reviewer_role(role, "resolve_exception")
         if not req.rationale or not req.rationale.strip():
             raise HTTPException(
                 status_code=422,
@@ -1010,59 +1048,28 @@ def create_app(
         target_exc = next((e for e in current.exceptions if e.exception_id == exception_id), None)
         if not target_exc:
             raise HTTPException(status_code=404, detail=f"Exception '{exception_id}' not found.")
+        if target_exc.status != "OPEN":
+            raise HTTPException(status_code=409, detail="Only open exceptions can be resolved.")
 
         actor_name = req.actor.strip() or role
         cleaned_rationale = req.rationale.strip()
 
         if target_exc.category in _FIELD_RESOLVABLE_EXC_CATEGORIES:
-            new_bundle, impact, override_event = apply_override_cascade(
-                bundle=current,
-                field_key=target_exc.target_key,
-                new_value=req.selected_value,
-                new_source_file=req.selected_source,
-                reason=cleaned_rationale,
-                actor=actor_name,
-                actor_role=role,
-                bid_request=_build_deal_bid_request(current),
-                policy_config=load_policy_config(),
-            )
-            # Mark matching exception resolved inside the newly minted revision
-            updated_excs = []
-            found_in_new = False
-            for exc in new_bundle.exceptions:
-                if exc.exception_id == exception_id or (
-                    exc.target_key == target_exc.target_key and exc.category == target_exc.category
-                ):
-                    found_in_new = True
-                    updated_excs.append(
-                        exc.model_copy(
-                            update={
-                                "status": "RESOLVED",
-                                "resolved_by": actor_name,
-                                "selected_value": req.selected_value,
-                                "selected_source": req.selected_source,
-                                "resolution_rationale": cleaned_rationale,
-                                "resolved_at": utc_now(),
-                            }
-                        )
-                    )
-                else:
-                    updated_excs.append(exc)
-            if not found_in_new:
-                updated_excs.append(
-                    target_exc.model_copy(
-                        update={
-                            "revision_id": new_bundle.deal.active_revision,
-                            "status": "RESOLVED",
-                            "resolved_by": actor_name,
-                            "selected_value": req.selected_value,
-                            "selected_source": req.selected_source,
-                            "resolution_rationale": cleaned_rationale,
-                            "resolved_at": utc_now(),
-                        }
-                    )
+            try:
+                new_bundle, impact, override_event = apply_override_cascade(
+                    bundle=current,
+                    field_key=target_exc.target_key,
+                    new_value=req.selected_value,
+                    new_source_file=req.selected_source,
+                    reason=cleaned_rationale,
+                    actor=actor_name,
+                    actor_role=role,
+                    bid_request=_build_deal_bid_request(current),
+                    policy_config=load_policy_config(),
+                    selected_field_id=req.selected_field_id,
                 )
-            new_bundle = new_bundle.model_copy(update={"exceptions": updated_excs})
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
             store.save_revision(new_bundle)
             store.append_audit(override_event)
             store.append_audit(
@@ -1074,7 +1081,8 @@ def create_app(
                     action="CONFLICT_RESOLVED",
                     target_type="EXCEPTION",
                     target_key=target_exc.target_key,
-                    source_file=req.selected_source,
+                    source_file=override_event.source_file,
+                    page_or_section=override_event.page_or_section,
                     before_value=override_event.before_value,
                     after_value=req.selected_value,
                     reason=cleaned_rationale,
@@ -1138,7 +1146,7 @@ def create_app(
     @app.post("/api/deals/{deal_id}/simulate-bid", response_model=BidSimulationResult)
     def run_bid_simulation(
         deal_id: str,
-        req: BidSimulationRequest,
+        req: LiveBidSimulationRequest,
         revision: int | None = Query(default=None),
         x_user_role: str | None = Header(default="REVIEWER"),
     ) -> BidSimulationResult:
@@ -1147,14 +1155,13 @@ def create_app(
         if not current:
             raise HTTPException(status_code=404, detail=f"Deal '{deal_id}' (rev={revision}) not found.")
         active_map, _ = reconcile_fields(deal_id, current.deal.active_revision, current.fields, current.documents)
-        result = simulate_bid(
-            deal=current.deal,
-            active_fields=active_map,
-            metrics=current.metrics,
-            compliance_tests=current.compliance_tests,
-            bid_request=req,
-            policy_config=load_policy_config(),
-        )
+        try:
+            result = simulate_bid(
+                current.deal, active_map, current.metrics, current.compliance_tests, req,
+                exceptions=current.exceptions,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         if role != "AUDITOR":
             store.append_audit(
                 AuditEvent(
@@ -1177,10 +1184,10 @@ def create_app(
         deal_id: str,
         section_key: str,
         req: UpdateSectionStatusRequest,
-        x_user_role: str | None = Header(default="REVIEWER"),
+        x_user_role: str = Header(default="ANALYST"),
     ) -> DealBundle:
         role = _parse_role(x_user_role)
-        _require_writable_role(role, "update_section_status")
+        _require_reviewer_role(role, "update_section_status")
         if not req.reason or not req.reason.strip():
             raise HTTPException(status_code=422, detail="Mandatory reason required when changing section approval status.")
         current = store.get_revision(deal_id)
@@ -1237,14 +1244,10 @@ def create_app(
         section_key: str,
         req: AcknowledgeProseRequest,
         revision: int | None = Query(default=None),
-        x_user_role: str | None = Header(default="REVIEWER"),
+        x_user_role: str = Header(default="ANALYST"),
     ) -> DealBundle:
         role = _parse_role(x_user_role)
-        if role != "REVIEWER":
-            raise HTTPException(
-                status_code=403,
-                detail="Only REVIEWER role may acknowledge unverified numeric prose overrides.",
-            )
+        _require_reviewer_role(role, "acknowledge unverified numeric prose overrides")
         reason = req.reason.strip()
         if not reason:
             raise HTTPException(

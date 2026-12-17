@@ -363,6 +363,10 @@ def _open_conflict_keys(bundle: DealBundle) -> set[str]:
     }
 
 
+def field_evidence_tag(field: ExtractedFieldRecord) -> str:
+    return "[CALCULATED]" if (field.caveat or "").startswith("[CALCULATED]") else "[EXTRACTED]"
+
+
 def resolve_field(
     bundle: DealBundle,
     canonical_or_aliases: str | list[str],

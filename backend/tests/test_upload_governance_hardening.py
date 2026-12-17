@@ -201,6 +201,7 @@ def test_upload_drafts_only_reconciled_facts(client: TestClient, monkeypatch: py
     assert first_pat.field_id in financial.verified_facts
     approval = client.post(
         f"/api/deals/{deal_id}/sections/{financial.section_key}/status",
+        headers={"X-User-Role": "REVIEWER"},
         json={"status": "APPROVED", "actor": "Reviewer", "reason": "Reviewed the synthetic draft."},
     )
     assert approval.status_code == 200, approval.text

@@ -35,12 +35,14 @@ from app.contracts.schemas import (
     ICNoteSection,
     UserRole,
 )
+from app.engine.policy import BID_CONFLICT_NOTICE
 from app.exports._helpers import (
     DEFAULT_BANK_CAPITAL,
     MASKED_PLACEHOLDER,
     NOT_APPLICABLE_LABEL,
     UNAVAILABLE_LABEL,
     extract_financial_matrix,
+    field_evidence_tag,
     format_citation,
     format_decimal,
     format_inr,
@@ -508,7 +510,7 @@ def _field_display(fld: ExtractedFieldRecord | None) -> tuple[str, str]:
     if fld is None or fld.value is None or fld.value == "":
         return UNAVAILABLE_LABEL, "[UNAVAILABLE]"
     if fld.value == MASKED_PLACEHOLDER:
-        return f"{MASKED_PLACEHOLDER} {format_citation(fld.citation)}", "[EXTRACTED]"
+        return f"{MASKED_PLACEHOLDER} {format_citation(fld.citation)}", field_evidence_tag(fld)
     if fld.validation_status == "NOT_APPLICABLE":
         return NOT_APPLICABLE_LABEL, "[NOT APPLICABLE]"
 
@@ -525,7 +527,7 @@ def _field_display(fld: ExtractedFieldRecord | None) -> tuple[str, str]:
             val_str = format_pct(dec)
         elif fld.unit == "X":
             val_str = format_mult(dec)
-    return f"{val_str} {format_citation(fld.citation)}", "[EXTRACTED]"
+    return f"{val_str} {format_citation(fld.citation)}", field_evidence_tag(fld)
 
 
 def _compute_valuation_snapshot(bundle: DealBundle) -> dict[str, Decimal | None]:
@@ -781,6 +783,9 @@ def export_ic_note_docx(
         else (format_inr(val_snap["upper"]["price"]) if val_snap["upper"]["price"] is not None else UNAVAILABLE_LABEL)
     )
     pb_cite = format_citation(p_high_fld.citation) if p_high_fld else (format_citation(p_low_fld.citation) if p_low_fld else "")
+    price_band_detail = f"{price_band_str} {pb_cite}".strip()
+    if p_low_fld and p_high_fld and p_low_fld.citation.doc_id != p_high_fld.citation.doc_id:
+        price_band_detail = f"Lower: {_field_display(p_low_fld)[0]} | Upper: {_field_display(p_high_fld)[0]}"
 
     rating_fld = resolve_field(safe_bundle, "credit_rating")
     rating_disp, rating_badge = _field_display(rating_fld)
@@ -791,7 +796,7 @@ def export_ic_note_docx(
     snap_rows = [
         [("Issuer Name", None), (safe_bundle.deal.issuer_name, "[EXTRACTED]")],
         [("Segment & Offer Structure", None), (f"{safe_bundle.deal.segment} · {struct_label}", "[EXTRACTED]")],
-        [("Price Band (per Equity Share)", None), (f"{price_band_str} {pb_cite}".strip(), "[EXTRACTED]" if pb_cite else "[UNAVAILABLE]")],
+        [("Price Band (per Equity Share)", None), (price_band_detail, "[EXTRACTED]" if price_band_str != UNAVAILABLE_LABEL else "[UNAVAILABLE]")],
         [("Face Value & Bid Lot Size", None), (f"{_field_display(resolve_field(safe_bundle, 'face_value'))[0]} | Lot: {_field_display(resolve_field(safe_bundle, 'lot_size'))[0]}", "[EXTRACTED]")],
         [("Gross Offer Size (Lower / Upper)", None), (f"{format_inr_cr(val_snap['lower']['gross'])} / {format_inr_cr(val_snap['upper']['gross'])}", "[CALCULATED]")],
         [("Net Offer Size (Upper Band, net of Emp. Disc.)", None), (format_inr_cr(val_snap["upper"]["net"]), "[CALCULATED]")],
@@ -810,6 +815,9 @@ def export_ic_note_docx(
         [("Registrar to the Offer", None), _field_display(resolve_field(safe_bundle, "registrar"))],
     ]
     _add_styled_table(doc, ["Issuer / Issue Parameter", "Verified Detail & Source Citation"], snap_rows)
+    if p_high_fld and p_high_fld.validation_status == "OVERRIDDEN" and p_high_fld.citation.excerpt:
+        citation = p_high_fld.citation
+        doc.add_paragraph(f"Upper offer price source {pb_cite} · {citation.section}\n{citation.excerpt}")
 
     fallback_s1 = (
         f"{safe_bundle.deal.issuer_name} is launching a {safe_bundle.deal.segment} IPO structured as {struct_label}. "
@@ -997,14 +1005,17 @@ def export_ic_note_docx(
         fin_cites: list[str] = []
 
         for l_key, l_lbl in fin_lines:
-            row_cells: list[tuple[str, str | None]] = [(l_lbl, None), ("", "[EXTRACTED]")]
+            tags = {field_evidence_tag(fld) for p in periods if (fld := grid.get((l_key, p["period"])))}
+            row_cells: list[tuple[str, str | None]] = [(l_lbl, None), ("", next(iter(tags)) if len(tags) == 1 else None)]
             for p in periods:
                 fld = grid.get((l_key, p["period"]))
                 if fld is not None and fld.value is not None:
                     dec_cr = normalize_to_cr(to_decimal(fld.value), fld.unit)
                     fin_vals[(l_key, p["period"])] = dec_cr
-                    fin_cites.append(format_citation(fld.citation))
-                    row_cells.append((format_decimal(dec_cr), None))
+                    tag = field_evidence_tag(fld)
+                    citation = format_citation(fld.citation)
+                    fin_cites.append(f"{citation} {fld.caveat}" if tag == "[CALCULATED]" else citation)
+                    row_cells.append((format_decimal(dec_cr), tag if len(tags) > 1 else None))
                 else:
                     fin_vals[(l_key, p["period"])] = None
                     row_cells.append((UNAVAILABLE_LABEL, None))
@@ -1508,20 +1519,28 @@ def export_ic_note_docx(
         )
 
     if bid_sim is not None:
+        conflict_blocked = any(reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons)
+        status = (
+            BID_CONFLICT_NOTICE if conflict_blocked
+            else "ELIGIBLE (Subject to Human IC Approval)" if bid_sim.is_deal_eligible
+            else "BLOCKED"
+        )
         max_app_disp = (
             MASKED_PLACEHOLDER
             if (role == "AUDITOR" or MASKED_PLACEHOLDER in bid_sim.max_valid_application_cr)
             else format_inr_cr(bid_sim.max_valid_application_cr)
         )
         sim_rows = [
-            [("Deal Policy Eligibility Status", None), ("ELIGIBLE (Subject to Human IC Approval)" if bid_sim.is_deal_eligible else f"BLOCKED: {'; '.join(bid_sim.blocking_reasons)}", "[CALCULATED]")],
+            [("Deal Policy Eligibility Status", None), (status, "[CALCULATED]")],
             [("Proposed Bid Application / Expected Oversubscription", None), (f"{format_inr_cr(bid_sim.proposed_application_cr)} @ {bid_sim.expected_oversubscription_x}x QIB", "[CALCULATED]")],
             [("Expected Lot-Floored Allotment", None), (f"{bid_sim.lot_floored_allotment_shares:,} shares ({format_inr_cr(bid_sim.lot_floored_allotment_cr)}) | Lot Size: {bid_sim.lot_size}", "[CALCULATED]")],
-            [("Post-Allotment Bank Holding vs Cap", None), (f"{format_pct(bid_sim.post_allotment_bank_holding_pct)} vs < {format_pct(bid_sim.bank_holding_cap_pct)} ({'PASS' if bid_sim.bank_holding_pass else 'FAIL'})", "[CALCULATED]")],
+            [("Post-Allotment Bank Holding vs Cap", None), (UNAVAILABLE_LABEL if conflict_blocked else f"{format_pct(bid_sim.post_allotment_bank_holding_pct)} vs < {format_pct(bid_sim.bank_holding_cap_pct)} ({'PASS' if bid_sim.bank_holding_pass else 'FAIL'})", "[CALCULATED]")],
             [("Max Compliant Allotment / Application Headroom", None), (f"Allotment <= {format_inr_cr(bid_sim.max_valid_allotment_cr)} | Application <= {max_app_disp}", "[CALCULATED]")],
             [("5% Stop-Loss Trigger Price", None), (format_inr(bid_sim.stop_loss_trigger_price), "[CALCULATED]")],
         ]
         _add_styled_table(doc, ["Bid Simulation & Headroom Parameter", "Deterministic Output"], sim_rows)
+        for reason in bid_sim.blocking_reasons:
+            doc.add_paragraph(reason)
 
     render_section_narrative(sec9, "")
 
