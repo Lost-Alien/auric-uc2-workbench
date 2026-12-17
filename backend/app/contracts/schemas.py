@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 
 def utc_now() -> datetime:
@@ -351,7 +351,7 @@ class BidSimulationRequest(BaseModel):
 
     proposed_application_cr: str  # Decimal string (e.g. "595.00" or "15.00")
     expected_qib_oversubscription_x: str = "25"  # "1" for direct allotment, "25"/"50" for pro-rata QIB
-    existing_au_shares: int = 0
+    existing_au_shares: StrictInt = 0
     existing_industry_group_allotment_cr: str = "0"
     existing_mainboard_pipeline_cr: str | None = None
     existing_equity_portfolio_cr: str | None = None

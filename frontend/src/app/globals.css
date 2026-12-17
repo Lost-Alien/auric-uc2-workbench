@@ -226,8 +226,14 @@ input[type="range"].auric-slider {
 .auric-table th, .auric-table td { overflow-wrap: anywhere; }
 .auric-policy-table thead th,
 .auric-policy-table td { white-space: nowrap; }
+.auric-policy-table td:first-of-type {
+  white-space: normal;
+  max-width: 14rem;
+  min-width: 9rem;
+  overflow-wrap: break-word;
+}
 .auric-policy-table tbody th {
-  min-width: 15rem;
+  min-width: 14rem;
   overflow-wrap: normal;
 }
 .font-mono { font-variant-numeric: tabular-nums; }

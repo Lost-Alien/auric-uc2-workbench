@@ -221,7 +221,7 @@ export default function ICBriefTab({
           {bidResult && !blocked && <p className="mt-1 text-[10px] text-[#5A5566]">Last simulated scenario · [CALCULATED]</p>}
         </BriefCard>
 
-        <BriefCard title="Open Blockers & Escalation Owners">
+        <BriefCard title={readiness.blockerCount > 0 ? "Open Blockers & Escalation Owners" : "Open Review Items & Owners"}>
           {escalation.length === 0 ? <p className="text-[#5A5566]">No open exceptions or failed policy rules.</p> : (
             <ul className="divide-y divide-[#E4E0D8]">
               {escalation.map((issue) => (

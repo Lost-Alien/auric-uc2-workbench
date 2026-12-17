@@ -157,6 +157,9 @@ export default function WorkbenchClient() {
   function navigateTab(tab: WorkbenchTab, target: string | null = null) {
     setTabTarget(target);
     setActiveTab(tab);
+    if (typeof window !== "undefined" && window.innerWidth < 1360 && (tab === "policy" || tab === "brief")) {
+      setRightRailCollapsed(true);
+    }
   }
   function updateTabFades() {
     const list = tablistRef.current;
@@ -1056,7 +1059,7 @@ export default function WorkbenchClient() {
                   <p className="leading-relaxed">Price band missing from this deal. Add the dated price-band notice or exchange filing to calculate valuation and bid size.</p>
                   <div className="flex gap-2 shrink-0">
                     <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload("PRICE_BAND_AD")} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 disabled:opacity-40">Upload ad</button>
-                    <button type="button" disabled={role === "AUDITOR" || isHistoricalView} onClick={() => setOverrideTarget(priceField ?? {
+                    <button type="button" disabled={role !== "REVIEWER" || isHistoricalView} title={role !== "REVIEWER" ? "Overrides require REVIEWER role" : undefined} onClick={() => setOverrideTarget(priceField ?? {
                       field_key: "offer_price_upper", field_name: "Upper offer price", value: null, unit: "INR", period: "Not supplied",
                     })} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 text-[#3B185F] disabled:opacity-40">Override</button>
                   </div>

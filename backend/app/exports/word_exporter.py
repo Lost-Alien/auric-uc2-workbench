@@ -35,7 +35,7 @@ from app.contracts.schemas import (
     ICNoteSection,
     UserRole,
 )
-from app.engine.policy import BID_CONFLICT_NOTICE
+from app.engine.policy import BID_CONFLICT_NOTICE, bid_sizing_conflicts
 from app.exports._helpers import (
     DEFAULT_BANK_CAPITAL,
     MASKED_PLACEHOLDER,
@@ -1476,8 +1476,25 @@ def export_ic_note_docx(
             ("BR Act Sec. 19(2) Cap (30% Investee Capital)", val_snap["upper"]["mcap"] * Decimal("0.30"), Decimal("0"), exp_allot if exp_allot is not None else Decimal("0"))
         )
 
+    word_active_fields = {f.field_key: f for f in safe_bundle.fields if f.is_active or f.validation_status == "CONFLICT"}
+    word_conflict_blocked = bool(bid_sizing_conflicts(word_active_fields, safe_bundle.exceptions)) or (
+        bid_sim is not None and any(reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons)
+    )
     lim_tbl_data = []
     for l_lbl, l_amt, cur_u, add_u in lim_rows:
+        if word_conflict_blocked:
+            lim_tbl_data.append(
+                [
+                    (l_lbl, None),
+                    (format_decimal(l_amt) if l_amt is not None else MASKED_PLACEHOLDER, None),
+                    (format_decimal(cur_u) if cur_u is not None else MASKED_PLACEHOLDER, None),
+                    (UNAVAILABLE_LABEL, None),
+                    (UNAVAILABLE_LABEL, None),
+                    (UNAVAILABLE_LABEL, None),
+                    (BID_CONFLICT_NOTICE, None),
+                ]
+            )
+            continue
         if l_amt is None or cur_u is None or add_u is None:
             lim_tbl_data.append(
                 [
@@ -1519,7 +1536,7 @@ def export_ic_note_docx(
         )
 
     if bid_sim is not None:
-        conflict_blocked = any(reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons)
+        conflict_blocked = word_conflict_blocked
         status = (
             BID_CONFLICT_NOTICE if conflict_blocked
             else "ELIGIBLE (Subject to Human IC Approval)" if bid_sim.is_deal_eligible

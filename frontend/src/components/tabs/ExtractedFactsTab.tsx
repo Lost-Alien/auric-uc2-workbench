@@ -74,7 +74,7 @@ export default function ExtractedFactsTab({
   const [category, setCategory] = useState<"all" | FieldCategory>("all");
   const [showInactive, setShowInactive] = useState(false);
 
-  const isAuditor = role === "AUDITOR";
+  const isAuditor = role !== "REVIEWER";
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 };
@@ -276,10 +276,10 @@ export default function ExtractedFactsTab({
                       <div className="mt-1.5">
                       <button
                         type="button"
-                        disabled={isAuditor || isHistoricalView}
+                        disabled={role !== "REVIEWER" || isHistoricalView}
                         title={
-                          isAuditor
-                            ? "AUDITOR role is strictly read-only"
+                          role !== "REVIEWER"
+                            ? "Field overrides require REVIEWER role"
                             : isHistoricalView
                             ? "Switch to latest revision to apply overrides"
                             : `Override ${field.field_key} with mandatory written rationale`

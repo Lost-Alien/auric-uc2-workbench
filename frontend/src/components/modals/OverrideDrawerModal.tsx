@@ -116,7 +116,7 @@ export default function OverrideDrawerModal({
     }
   }
 
-  const isAuditor = role === "AUDITOR";
+  const isAuditor = role !== "REVIEWER";
 
   return (
     <dialog
@@ -187,7 +187,7 @@ export default function OverrideDrawerModal({
                 <div>
                   <div className="font-semibold">AUDITOR Role is Strictly Read-Only</div>
                   <p className="text-[11px] mt-0.5">
-                    Switch RBAC role to REVIEWER or ANALYST in the top bar to execute governed overrides.
+                    Switch RBAC role to REVIEWER in the top bar to execute governed overrides.
                   </p>
                 </div>
               </div>
@@ -326,7 +326,7 @@ export default function OverrideDrawerModal({
               </button>
               <button
                 type="submit"
-                disabled={submitting || isAuditor}
+                disabled={submitting || role !== "REVIEWER"}
                 className="rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-4 py-2 text-xs font-semibold shadow-sm transition-colors cursor-pointer"
               >
                 {submitting

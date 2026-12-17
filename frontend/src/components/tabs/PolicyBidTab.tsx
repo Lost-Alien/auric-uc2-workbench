@@ -98,7 +98,9 @@ function getDefaultBidInputs(
     return match?.value?.trim() ?? null;
   };
 
-  const groupField = findActiveVal("group_exposure_existing");
+  const groupField =
+    findActiveVal("existing_industry_group_allotment_cr") ??
+    findActiveVal("group_exposure_existing");
   const proposed = findActiveVal("proposed_application_cr");
   const oversub = findActiveVal("expected_qib_oversubscription_x");
   const shares = findActiveVal("existing_au_shares") ?? "0";
@@ -740,6 +742,24 @@ function PolicyBidForm({
                 Eligibility gate failed. Maximum allotment and application are ₹0
               </div>
               <ul className="list-disc pl-5 text-rose-800 space-y-0.5 text-[11px]">
+                {simResult.blocking_reasons.map((reason, i) => (
+                  <li key={i}>{reason}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Manual-Review Exposure / Input Warnings when otherwise eligible */}
+          {simResult && !blocked && simResult.is_deal_eligible && simResult.blocking_reasons.length > 0 && (
+            <div
+              role="status"
+              className="rounded-lg bg-amber-50/70 border border-amber-400/70 px-3.5 py-2.5 text-xs space-y-1"
+            >
+              <div className="font-semibold text-amber-900 flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                Manual review warnings ({simResult.blocking_reasons.length})
+              </div>
+              <ul className="list-disc pl-5 text-amber-900 space-y-0.5 text-[11px]">
                 {simResult.blocking_reasons.map((reason, i) => (
                   <li key={i}>{reason}</li>
                 ))}

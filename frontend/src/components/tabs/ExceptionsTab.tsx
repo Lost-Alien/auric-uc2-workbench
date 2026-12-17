@@ -240,7 +240,7 @@ Select the authoritative source
       {role !== "REVIEWER" && <p className="text-[11px] text-[#5A5566]">Resolution requires REVIEWER role</p>}
       {chosenCandidate && (
         <p aria-live="polite" className="text-[11px] text-[#3B185F]">
-          Selected value {formatExactFieldValue(chosenCandidate.value, chosenCandidate.unit ?? "TEXT")} ? {chosenCandidate.file_name}
+          Selected value {formatExactFieldValue(chosenCandidate.value, chosenCandidate.unit ?? "TEXT")} · {chosenCandidate.file_name}
         </p>
       )}
       {errorBanner && (

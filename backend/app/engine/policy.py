@@ -73,6 +73,7 @@ BID_CONFLICT_NOTICE = "BLOCKED PENDING REVIEW"
 
 _BID_SIZING_KEYS = frozenset({
     "offer_price_upper", "offer_price_lower", "post_issue_shares", "min_bid_lot_shares", "lot_size",
+    "proposed_application_cr", "expected_qib_oversubscription_x",
     "net_worth_cr", "paid_up_capital_and_reserves_cr", "cme_existing_exposure_cr",
     "existing_cme_total_cr", "existing_direct_equity_cme_cr", "existing_mainboard_pipeline_cr",
     "existing_sme_pipeline_cr", "existing_industry_group_allotment_cr", "existing_au_shares",
@@ -277,10 +278,23 @@ def _compute_bid_mechanics(
     if offer_price is None:
         offer_price = _field_decimal(active_fields, "offer_price_upper")
     post_shares = _field_decimal(active_fields, "post_issue_shares")
+    if post_shares is not None and not post_shares.is_finite():
+        post_shares = None
+    if offer_price is not None and not offer_price.is_finite():
+        offer_price = None
+    lot_field = active_fields.get("lot_size") or active_fields.get("min_bid_lot_shares")
     lot_dec = _field_decimal(active_fields, "lot_size")
     if lot_dec is None:
         lot_dec = _field_decimal(active_fields, "min_bid_lot_shares")
-    lot_size = int(lot_dec) if lot_dec is not None and lot_dec >= 1 else 1
+    lot_invalid = False
+    if lot_field is not None and lot_field.value is not None and str(lot_field.value).strip() != "":
+        if lot_dec is None or not lot_dec.is_finite() or lot_dec < 1 or lot_dec != lot_dec.to_integral_value():
+            lot_invalid = True
+            lot_size = 1
+        else:
+            lot_size = int(lot_dec)
+    else:
+        lot_size = int(lot_dec) if lot_dec is not None and lot_dec.is_finite() and lot_dec >= 1 else 1
 
     # Policy snapshots may evaluate current utilisation with no proposed bid.
     proposed_app_cr = _bid_decimal("proposed_application_cr", bid_request.proposed_application_cr, positive=False)
@@ -347,6 +361,7 @@ def _compute_bid_mechanics(
         "existing_eq_cr": existing_eq_cr,
         "existing_sme_cr": existing_sme_cr,
         "group_unknown": group_unknown,
+        "lot_invalid": lot_invalid,
         "exposure_warnings": exposure_warnings,
     }
 
@@ -532,10 +547,12 @@ def _simulate_bid(
     existing_eq_cr: Decimal = mech["existing_eq_cr"]
     existing_sme_cr: Decimal = mech["existing_sme_cr"]
 
-    if offer_price is None or offer_price <= 0:
+    if offer_price is None or not offer_price.is_finite() or offer_price <= 0:
         hard_blocks.append("Missing or non-positive offer price.")
-    if post_shares is None or post_shares <= 0:
+    if post_shares is None or not post_shares.is_finite() or post_shares <= 0:
         hard_blocks.append("Missing or non-positive post-issue share count.")
+    if mech.get("lot_invalid"):
+        hard_blocks.append("Invalid stored lot size (must be a positive whole integer).")
 
     is_eligible = len(hard_blocks) == 0
     blocking_reasons = hard_blocks + manual_review_warnings

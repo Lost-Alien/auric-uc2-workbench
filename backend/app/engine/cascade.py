@@ -91,13 +91,24 @@ def _resolve_field_override(
     else:
         selected = next(
             (f for f in source_matches if (f.value or "").strip() == new_value.strip()),
-            source_matches[0] if source_matches else None,
+            None,
         )
-    external_source = (
-        selected is None and has_original_source
-        and new_source_file.strip() not in ("", "Reviewer Override", original_citation.file_name)
+    is_conflict_field = any(f.validation_status == "CONFLICT" for f in matching) or any(
+        e.status == "OPEN" and e.category == "CONFLICTING_VALUE" and e.target_key == field_key
+        for e in new_bundle.exceptions
     )
-    source = selected or (original if has_original_source else None)
+    external_source = (
+        selected is None
+        and new_source_file.strip() not in ("", "Reviewer Override")
+        and (not has_original_source or new_source_file.strip() != original_citation.file_name or is_conflict_field)
+    )
+    # Never bind a disputed field's unmatched value to the losing candidate's citation/crop.
+    if selected is not None:
+        source = selected
+    elif has_original_source and not is_conflict_field:
+        source = original
+    else:
+        source = None
     citation = source.citation if source is not None else None
     page_or_section = (
         f"p.{citation.page_number} / {citation.section}"
@@ -118,13 +129,34 @@ def _resolve_field_override(
         new_bundle.fields[idx] = existing.model_copy(update={"is_active": False})
 
     caveat = f"Human override by {actor}: {reason}"
-    override_citation = SourceCitation(doc_id="", file_name=new_source_file, section="Human Override")
+    # Preserve [CALCULATED] provenance & component expression when confirming a derived summed fact.
+    calc_origin = selected or (
+        original if (original is not None and (original.value or "").strip() == new_value.strip()) else None
+    )
+    preserve_calc = (
+        calc_origin is not None
+        and (calc_origin.caveat or "").startswith("[CALCULATED]")
+        and (calc_origin.value or "").strip() == new_value.strip()
+    )
+    if preserve_calc and calc_origin is not None:
+        prior_note = (calc_origin.caveat or "").strip()
+        caveat = f"{prior_note} | Confirmed by {actor}: {reason}"
+    override_raw = calc_origin.raw_value if (preserve_calc and calc_origin is not None and calc_origin.raw_value) else new_value
+    override_citation = SourceCitation(
+        doc_id="",
+        file_name=new_source_file.strip() or "Human Selection",
+        section="Human Override",
+        excerpt=f"Human reviewer selection: {new_value} ({reason})",
+        ocr_engine="manual",
+    )
     if citation is not None:
         override_citation = citation.model_copy(deep=True)
     if selected is not None:
         template = selected
         orig_field_id = selected.field_id
         new_source_file = selected.citation.file_name
+    elif source is None:
+        orig_field_id = None
     if external_source:
         caveat += f"\nReviewer-supplied source: {new_source_file.strip()}"
 
@@ -135,7 +167,7 @@ def _resolve_field_override(
         field_key=field_key,
         field_name=template.field_name if template is not None else field_key,
         category=template.category if template is not None else "issue",
-        raw_value=new_value,
+        raw_value=override_raw,
         value=new_value,
         unit=template.unit if template is not None else "TEXT",
         period=template.period if template is not None else "ISSUE",
@@ -264,6 +296,7 @@ def apply_override_cascade(
         metrics=new_metrics,
         bid_request=bid_request,
         policy_config=policy_config,
+        exceptions=new_bundle.exceptions + gate_exceptions,
     )
 
     # Build directed dependency graph and traverse BFS from field_key

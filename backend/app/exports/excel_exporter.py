@@ -30,7 +30,7 @@ from app.contracts.schemas import (
     DealBundle,
     UserRole,
 )
-from app.engine.policy import BID_CONFLICT_NOTICE
+from app.engine.policy import BID_CONFLICT_NOTICE, bid_sizing_conflicts
 from app.exports._helpers import (
     DEFAULT_BANK_CAPITAL,
     FIELD_ALIASES,
@@ -1679,6 +1679,14 @@ def _write_limits_sheet(
     key_refs: dict[str, str] = input_meta["key_refs"]
     val_rows: dict[str, int] = val_meta["rows"]
     is_sme = bundle.deal.segment == "SME"
+    limits_active_fields = {
+        f.field_key: f for f in bundle.fields if f.is_active or f.validation_status == "CONFLICT"
+    }
+    conflict_blocked = bool(bid_sizing_conflicts(limits_active_fields, bundle.exceptions)) or (
+        bid_sim is not None and any(
+            reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons
+        )
+    )
 
     subtitle = (
         f"{bundle.deal.issuer_name} | Segment: {bundle.deal.segment} | "
@@ -1872,7 +1880,7 @@ def _write_limits_sheet(
         c_avail.number_format = FMT_CR
         c_avail.alignment = ALIGN_RIGHT
 
-        c_prop = ws.cell(row, 8, prop_f)
+        c_prop = ws.cell(row, 8, f'="{BID_CONFLICT_NOTICE}"' if conflict_blocked else prop_f)
         c_prop.number_format = FMT_CR
         c_prop.alignment = ALIGN_RIGHT
 
@@ -1928,9 +1936,6 @@ def _write_limits_sheet(
     p_postsh_row = row + 3
     p_existsh_row = row + 4
     p_cap_row = row + 5
-    conflict_blocked = bid_sim is not None and any(
-        reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons
-    )
     bid_input_ref = f'="{BID_CONFLICT_NOTICE}"' if conflict_blocked else f"={prop_app_ref}"
     bid_price_ref = f'="{BID_CONFLICT_NOTICE}"' if conflict_blocked else f"={price_upper_ref}"
 
