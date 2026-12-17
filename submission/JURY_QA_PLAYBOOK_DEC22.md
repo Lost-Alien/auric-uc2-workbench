@@ -8,13 +8,13 @@ Use the three-sentence answers below, then open the cited evidence if challenged
 
 ### 1. DCM Head: Why would my analyst use this instead of Excel and a summary
 
-AURIC connects a cited fact to its Decimal workings, policy result and draft IC-note sections, so a late correction identifies what needs review. In the synthetic Rs 102 to Rs 99 example, market cap changes from Rs 2,040 Cr to Rs 1,980 Cr, the Rs 2,000 Cr gate fails and the eligible bid ceiling becomes Rs 0. The reviewer supplies the reason, preserves v1 in the audit trail and owns approval and every investment decision.
+IC Brief shows the review gates and identifies the synthetic Rs 102 / Rs 99 dispute that blocks sizing. A REVIEWER compares the Jansatta excerpt and crop, selects the Rs 99 cap and records a reason. Upper-band market cap moves from Rs 2,040 Cr to Rs 1,980 Cr, the eligibility verdict flips from PASS to FAIL, and the audit preserves v1 alongside v2.
 
 Evidence: deck slide 6; README.md, architectural boundaries; eval/EVALUATION_REPORT.md, 8.9 ms deterministic cascade.
 
 ### 2. Credit: Is the 100% extraction claim just one favourable issuer
 
-The 100.0% extraction result applies only to 35/35 public-gold Tonbo fields. Across 11 public RHPs and 5,610 pages, median 18-sentinel coverage is 83.33%, while 6-holdout semantic gold gives 100.00% emitted precision (39/39) and 88.64% exact accuracy (39/44), with 5 explicit missing abstentions. Untouched holdout accuracy was 81.82% and precision 92.31% before a universal fiscal-year fix, so the post-fix result used holdout feedback and is not a fresh blind score.
+The 100.0% extraction result applies only to 35/35 public-gold Tonbo fields. Across 11 public RHPs and 5,610 pages, median 18-sentinel coverage is 83.33%, while 6-holdout semantic gold gives 100.00% emitted precision (39/39) and 88.64% exact accuracy (39/44), with 5 explicit missing abstentions. The FY YYYY-YY fix used holdout feedback, moving exact accuracy from 36/44 to 39/44 and emitted precision from 36/39 to 39/39.
 
 Evidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, filing and semantic-gold tables; P13, pre-fix baseline. Six holdouts cover 5 Mainboard and 1 SME RHP with 44 primary-source PDF labels; there is zero issuer-specific branching.
 
@@ -86,14 +86,14 @@ Before screen share, start the full repository's prepared local stack, confirm t
 
 | Elapsed | Owner | Live action and exact checkpoint | Spoken point / fallback |
 |---|---|---|---|
-| 00:00-00:35 | Dev | Show AURIC header and sample switcher; select BharatOptics with SYNTHETIC DEMO DATA visible. | State UC2 scope and human decision boundary; declare fixture-backed offline_mock if that provider is active. |
+| 00:00-00:35 | Dev | Select BharatOptics and stop on IC Brief with SYNTHETIC DEMO DATA visible. | Read the blocker, mandatory-field and citation counts, then the human decision request. Declare fixture-backed offline_mock if active. |
 | 00:35-01:20 | Dev | Expand Document Vault and Source Evidence rails; select a cited field and show document ID, filename, physical page, section and excerpt/crop. | Evidence is inspectable; no missing price band is guessed. If crop rendering stalls, use the corresponding prepared capture and label it recorded evidence. |
 | 01:20-02:00 | Dev; Abhay on call | Open Evidence Quality; explain 6 signals and caps at 0.49 / 0.74. | Score is not correctness probability; missing values remain null. Do not claim a live unseen OCR run from cached data. |
-| 02:00-03:10 | Dev | Resolve seeded Rs 102 / Rs 99 conflict with rationale: Corrigendum price-band notice verified against the synthetic source. | Show market cap Rs 2,040 Cr to Rs 1,980 Cr, PASS to FAIL, bid ceiling Rs 0 and NEEDS_RE_REVIEW. If mutation fails, stop retrying and use the prepared v1/v2 recording without editing audit history. |
-| 03:10-03:55 | Dev; Ayushi on call | Open version comparison and AuditEvent; show v1 preserved and the reason recorded for v2. | State HTTP 403 auditor, HTTP 409 prose export and HTTP 422 blank-reason controls; distinguish supplied API-test evidence from a response actually shown live. |
+| 02:00-03:10 | Dev | Show BLOCKED PENDING REVIEW in bid sizing. As REVIEWER, open Exceptions, compare source values, read Jansatta_Ad_HI.pdf p. 1 and inspect its excerpt and crop. Select This Source and save with rationale. | Point to the upper-band market-cap change from Rs 2,040 Cr to Rs 1,980 Cr, the PASS to FAIL policy row, the Rs 0 ceiling and NEEDS_RE_REVIEW. If mutation fails, stop retrying and use the prepared v1/v2 recording without editing audit history. |
+| 03:10-03:55 | Dev; Ayushi on call | Open version comparison and AuditEvent; show v1 preserved and the reason recorded for v2. | Show Jansatta named in the resolution and audit. The active fact still has the Financial Express citation. UI sign-off and resolution require REVIEWER. |
 | 03:55-04:45 | Dev; Saket on call | Switch to NovaPrecision, SYNTHETIC DEMO DATA; open policy and light-surface Bid Sizing & CME Headroom. | Show the 6-rule SME profile and lot flooring; compare the 14-rule Mainboard profile. Read pre-bid available and post-bid remaining labels without exposing confidential baselines. |
-| 04:45-05:35 | Dev | Generate a synthetic workbook and note; open a live formula cell, evidence tag and audit CSV. | If generation fails, immediately open prepared outputs, label them pre-generated, and cite the reported Tonbo 560-formula / 10-cell oracle evidence separately. |
-| 05:35-06:25 | Dev; Saket on call | Show multi-IPO filing table and semantic-gold aggregate, then supplied CI evidence. | Say 11 RHPs / 5,610 pages, 627/627 strict traces, 39/39 emitted and 39/44 exact with 5 missing. Disclose holdout feedback, then 220 local tests and 5/5 CI gates. |
+| 04:45-05:35 | Dev | Generate the v2 synthetic workbook and note. Compare their revised values and policy text with the review screen, then open the workbook Lineage and audit CSV. | The audit records Jansatta. Lineage keeps the prior Financial Express citation, so source verification remains open. If generation fails, show labelled prepared outputs and distinguish the separate Tonbo oracle. |
+| 05:35-06:25 | Dev; Saket on call | Show multi-IPO filing table and semantic-gold aggregate, then supplied CI evidence. | Say 11 RHPs / 5,610 pages, 627/627 strict traces and five abstentions. The FY YYYY-YY fix used holdout feedback (36/44 to 39/44 exact, 39/39 emitted precision after the fix). Then show 220 local tests and 5/5 CI gates. |
 | 06:25-07:00 | Dev | Show public scorecard and close on review ownership. | State 89.5% assumption-based saving, separate cold ingest and pilot SSO/security work. End at 07:00: Every investment decision remains human. |
 
 ## Offline and failure fallback

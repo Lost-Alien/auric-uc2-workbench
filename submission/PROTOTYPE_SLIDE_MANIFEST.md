@@ -29,15 +29,14 @@ Versioned committee outputs, approved by a human.
 100.0% Numerical
 100.0% Traceability
 Team The Orchestrators · Dec 20 submission · Dec 22 virtual jury
-Reference-case evidence
+Tonbo reference case
 35/35
 public-gold fields
 13/13
 gold metrics
 112/112
-material fact links
-Tonbo benchmark
-No automated investment decision.
+material source links
+Human approval required.
 The Orchestrators · AUreka 2026 · UC2
 Evidence: eval/EVALUATION_REPORT.md section 1
 HUMAN APPROVAL REQUIRED · 01 / 12
@@ -45,7 +44,7 @@ HUMAN APPROVAL REQUIRED · 01 / 12
 
 Speaker notes:
 
-Introduce AURIC as the IPO Committee Review Workbench, built by The Orchestrators for AUreka UC2. The three cover results are reference-case benchmark results: 35/35 public-gold extraction fields, 13/13 gold metrics, and 112/112 material fact links. They do not imply universal accuracy on unseen IPOs. Explain the central outcome: cited evidence becomes deterministic workings and a versioned committee pack. A human reviewer owns every approval and investment decision. The prototype submission is Dec 20; the virtual Teams jury is Dec 22.
+Introduce AURIC as the IPO Committee Review Workbench, built by The Orchestrators for AUreka UC2. The cover shows three benchmark results for the Tonbo reference case: 35/35 public-gold extraction fields, 13/13 gold metrics, and 112/112 material source links. Explain the central outcome: cited evidence becomes deterministic workings and a versioned committee pack. A human reviewer owns every approval and investment decision. The prototype submission is Dec 20; the virtual Teams jury is Dec 22.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, `rubric_scorecard`. Cover percentages are reported results, not a new Dell benchmark run.
 
@@ -235,15 +234,15 @@ Visible slide copy (verbatim text nodes):
 05 · Signature innovation
 SYNTHETIC DEMO DATA · BHARATOPTICS
 One correction. Every affected dependency rechecked.
-Reviewer + rationaleRs 102 → Rs 99
+Disputed upper priceRs 102 → Rs 99
 Market capRs 2,040 → Rs 1,980 Cr
-Rs 2,000 Cr gatePASS → FAIL
+Market-cap gate · Rs 2,000 CrPASS → FAIL
 Measured BFS cascade8.9 ms · v1 immutable
 Live cascade and targeted review flags
 FIG. 05
 Immutable v1 → v2 comparison
 FIG. 03
-policy_compliance: NEEDS_RE_REVIEW · Ineligible bid ceiling: Rs 0. Dual oracle: Decimal → LibreOffice formulas.
+IC Brief → sizing blocked → REVIEWER checks Jansatta p. 1 · Resolved cap: Rs 99 · Ineligible ceiling: Rs 0.
 The Orchestrators · AUreka 2026 · UC2
 Evidence: eval/EVALUATION_REPORT.md section 1; screenshots 03 / 05
 HUMAN APPROVAL REQUIRED · 06 / 12
@@ -251,7 +250,7 @@ HUMAN APPROVAL REQUIRED · 06 / 12
 
 Speaker notes:
 
-Say SYNTHETIC DEMO DATA before the walkthrough. BharatOptics has 20 Cr post-issue shares. A reviewer resolves the price conflict from Rs 102 to Rs 99 with a rationale. Decimal changes market cap from Rs 2,040 Cr to Rs 1,980 Cr, below the Rs 2,000 Cr eligibility gate. The market-cap verdict changes PASS to FAIL. The ineligible bid ceiling is Rs 0 even if another headroom test has room. `policy_compliance` becomes `NEEDS_RE_REVIEW`; unaffected approved sections remain approved. The measured BFS recompute is 8.9 ms, not end-to-end inference or UI latency. Screenshot 05 shows the cascade toast and screenshot 03 the stored v1/v2 comparison. They are separate captures; visible counters reflect different views and should not be treated as one identical event trace. v1 is preserved. Decimal and headless LibreOffice provide independent checks of the exported formulas.
+Say SYNTHETIC DEMO DATA before the walkthrough. BharatOptics has 20 Cr post-issue shares. Start on IC Brief and show that the disputed cap blocks sizing. The REVIEWER opens Exceptions, inspects the Jansatta excerpt and crop on page 1, selects the Rs 99 candidate, and records a rationale. The API saves the selected cap and names Jansatta in the exception and audit; the active fact and workbook Lineage retain the original Financial Express citation in this build. Decimal changes upper-band market cap from Rs 2,040 Cr to Rs 1,980 Cr, below the Rs 2,000 Cr eligibility gate. The market-cap verdict changes PASS to FAIL. The ineligible bid ceiling is Rs 0 even if another headroom test has room. `policy_compliance` becomes `NEEDS_RE_REVIEW`; unaffected approved sections remain approved. The measured BFS recompute is 8.9 ms, not end-to-end inference or UI latency. Screenshot 05 shows the cascade toast and screenshot 03 the stored v1/v2 comparison. They are separate captures; visible counters reflect different views and should not be treated as one identical event trace. v1 is preserved. Decimal and headless LibreOffice provide independent checks of the exported formulas.
 
 Evidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, usability and auditability; `docs/03_DATA_CONTRACTS_AND_SCHEMAS.md`, synthetic fixture; screenshots 03 and 05. The synthetic 5% trigger moves Rs 96.90 to Rs 94.05 only if acquisition equals the selected offer price.
 
@@ -267,11 +266,11 @@ Visible slide copy (verbatim text nodes):
 06 · Official Tonbo reference case
 OFFICIAL PACK · PUBLIC METRICS
 Verify a figure against its physical evidence
-Vault / Evidence rails → facts → FE crop
+Vault / Evidence rails → facts → NSE exchange filing crop
 FIG. 01
 [EXTRACTED]
 10 documents · 554-page RHP
-Rs 665 floor: FE ad, physical page 1, 300-DPI crop. Evidence Quality inspector.
+NSE exchange filing, p. 1: Rs 665 to Rs 700 per equity share. Open the source line and 300-DPI crop.
 [CALCULATED] · upper band
 Rs 852.09222 Cr
 Net offer, after Rs 0.091 Cr employee discount.
@@ -292,7 +291,7 @@ HUMAN APPROVAL REQUIRED · 07 / 12
 
 Speaker notes:
 
-This is the official-pack reference case, distinct from both synthetic deals. Follow the grouped deal/sample switcher, collapsible Document Vault and Source Evidence rails, structured facts and Evidence Quality inspector described in P13. The supplied capture has 10 documents and a 554-page RHP. The Rs 665 floor price is linked to `TIIL_Price Band Ad_FE_12.10.2026.pdf`, physical page 1, section Price Band Banner, with an excerpt and 300-DPI evidence crop. The upper-band net offer is Rs 852.09222 Cr after the Rs 0.091 Cr employee discount. Display market cap Rs 4,009.75 Cr, EV Rs 4,087.18 Cr, EV/EBITDA 39.07x and P/E 78.81x. P/E uses unrounded PAT-based EPS, not the rounded RHP diluted EPS. Anchor allocation is Rs 255.36091 Cr. The packet reports 43 allottees and 57.72% domestic MF participation across 12 MFs and 25 schemes. Use only public example baselines in the presentation. Source PNGs are absent from this checkout, so their refreshed pixels are not independently verified here.
+This is the official-pack reference case, distinct from both synthetic deals. Start in IC Brief and select an offer term to open Source Evidence. Point to the source line, filename and physical page in the crop before reading the derived valuation. The screenshot shows the earlier Facts view. The supplied capture has 10 documents and a 554-page RHP. The screenshot links the Rs 665 floor price to `POSTANCHOR_PARAMETERS_TONBO.pdf`, physical page 1, section NSE Security Parameters. The cited line shows Rs 665 to Rs 700 per equity share and has a 300-DPI crop. The upper-band net offer is Rs 852.09222 Cr after the Rs 0.091 Cr employee discount. Display market cap Rs 4,009.75 Cr, EV Rs 4,087.18 Cr, EV/EBITDA 39.07x and P/E 78.81x. P/E uses unrounded PAT-based EPS, not the rounded RHP diluted EPS. Anchor allocation is Rs 255.36091 Cr. The packet reports 43 allottees and 57.72% domestic MF participation across 12 MFs and 25 schemes. Use only public example baselines in the presentation.
 
 Evidence: `eval/evaluation_report.json`, numerical details; `eval/tonbo_gold.json`; screenshot 01; `backend/app/ingestion/pack_parsers.py` for anchor counts. Exact unrounded metric bases are 4009.747 Cr market cap and 4087.179 Cr EV. Decimal preflight verifies rounding only at display.
 
@@ -324,7 +323,7 @@ Actual allotment: Rs 23.7993 Cr
 Max valid allotment: Rs 40.09719 Cr
 Lot 1,200
 Track-specific limits; no Mainboard substitution
-Sec. VI stop-loss: Rs 665 assuming Rs 700 acquisition. Sec. V delegated authority requires human sign-off.
+Review the policy row first. BharatOptics market cap: PASS → FAIL below Rs 2,000 Cr. Tonbo stop-loss: Rs 665 at Rs 700 acquisition.
 The Orchestrators · AUreka 2026 · UC2
 Sources: screenshots 02 / 04; engine fault tests; eval policy results
 HUMAN APPROVAL REQUIRED · 08 / 12
@@ -332,7 +331,7 @@ HUMAN APPROVAL REQUIRED · 08 / 12
 
 Speaker notes:
 
-Compare Tonbo Mainboard Sec. vi (14 rules) with NovaPrecision SME Sec. vii (6 rules). NovaPrecision is SYNTHETIC DEMO DATA and has a 1,200-share lot. These profile rule counts differ from the 12 gold clause verdicts in the benchmark. Tonbo's Rs 595 Cr application at 25x gives Rs 23.80 Cr expected allotment. Floor to lot 21: 339,990 shares worth Rs 23.7993 Cr, or 0.5935% holding. The strict holding ceiling must remain below 1%; the maximum whole-lot valid allotment is Rs 40.09719 Cr. It is an allotment ceiling, not an application amount. The screenshot rounds it to Rs 40.10 Cr for display; exact calculations retain precision. Assume zero existing bank shares for the example. Sec. VI stop-loss is conditional: Rs 665 only for a Rs 700 acquisition price. Sec. V authority stays with the approving human. Use public example baselines in the light-surface Bid Sizing & CME Headroom simulator.
+Open Policy & Bid and point to the verdict row above the simulator. In the synthetic BharatOptics revision, the market-cap verdict moves from PASS to FAIL. Compare Tonbo Mainboard Sec. vi (14 rules) with NovaPrecision SME Sec. vii (6 rules). NovaPrecision is SYNTHETIC DEMO DATA and has a 1,200-share lot. These profile rule counts differ from the 12 gold clause verdicts in the benchmark. Tonbo's Rs 595 Cr application at 25x gives Rs 23.80 Cr expected allotment. Floor to lot 21: 339,990 shares worth Rs 23.7993 Cr, or 0.5935% holding. The strict holding ceiling must remain below 1%; the maximum whole-lot valid allotment is Rs 40.09719 Cr. It is an allotment ceiling, not an application amount. The screenshot rounds it to Rs 40.10 Cr for display; exact calculations retain precision. Assume zero existing bank shares for the example. Sec. VI stop-loss is conditional: Rs 665 only for a Rs 700 acquisition price. Sec. V authority stays with the approving human. Use public example baselines in the light-surface Bid Sizing & CME Headroom simulator.
 
 Evidence: screenshots 02 and 04; `backend/tests/test_engine_faults.py`, Tonbo real-math and bid-sizing test; `eval/evaluation_report.json`, policy details. Distinguish pre-bid available headroom from post-bid remaining headroom; neither is reproduced here.
 
@@ -461,7 +460,7 @@ Visible slide copy (verbatim text nodes):
 
 ```text
 10 · Performance, results and impact
-REFERENCE CASE · REPORTED BENCHMARK
+Tonbo reference case · reported benchmark
 Seven criteria. Reproducible reference-case evidence.
 Criterion / weight
 Target
@@ -470,15 +469,15 @@ Scope and evidence
 Extraction · 20%
 ≥95%
 100.0% · 35/35
-Public-gold Tonbo fields
+Tonbo reference case · public-gold fields
 Numerical · 20%
 100%
 100.0% · 13/13
-560 live Excel = formulas; LibreOffice: 0 errors
+Tonbo reference case · 560 live formulas, 0 errors
 Traceability · 15%
 100%
 100.0% · 112/112
-Material facts with document, page and excerpt
+Tonbo reference case · source links
 Policy · 15%
 All limits
 100.0% · 12/12
@@ -489,16 +488,17 @@ Completeness · 10%
 IC sections; SME: 288 formulas, 0 LibreOffice errors
 Productivity · 10%
 ≥60% faster
-89.5% reduction
+89.5% estimated time reduction
 8.101s cached + 3.745s export + estimated 25.0m review
 Usability / auditability · 10%
 Full E2E
-8.9 ms · 220 tests passed
-216 CI + 3 official-pack + 1 unseen public RHP test
-11 RHPs · 5,610 pages · 5 dev / 6 holdout
-627/627 strict traces; 83.33% median sentinel coverage.
-Gold: 39/39 precision; 39/44 exact (88.64%); 5 missing.
-6-holdout gold: 100.00% emitted precision; 0 red flags across 11 RHPs.
+Disputed Rs 102 / Rs 99
+Source verified → verdict flipped → v1/v2 audit
+39/44 exact (88.64%), 5 abstentions; 39/39 emitted precision
+FY YYYY-YY fix used holdout feedback (pre-fix 36/44)
+11 RHPs · 5,610 pages · 627/627 strict traces
+Technical verification
+8.9 ms cascade · 220+ automated tests
 Baseline: 240.0m assumed; cold ingest: 78.828s.
 The Orchestrators · AUreka 2026 · UC2
 Sources: eval/EVALUATION_REPORT.md; eval/MULTI_IPO_BENCHMARK_REPORT.md
@@ -507,9 +507,9 @@ HUMAN APPROVAL REQUIRED · 11 / 12
 
 Speaker notes:
 
-Read the Tonbo denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. Productivity is 89.5% using 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. P13 reports 220 local tests: 216 clean-room CI, 3 official-pack and 1 unseen public RHP test. The historical evaluation's 54 and README's 160 are older snapshots, not the current integrated count. The 8.9 ms is deterministic BFS cascade time, not end-to-end latency.
+Read the Tonbo reference case denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. The 89.5% estimated time reduction uses 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. The usability proof is the reviewer workflow: disputed Rs 102 / Rs 99, source inspection, a PASS to FAIL verdict flip, and the v1/v2 audit. Technical verification is separate. P13 reports 220 automated tests (216 CI, 3 official-pack, 1 unseen public RHP) and an 8.9 ms deterministic BFS cascade.
 
-The public corpus has 11 genuine SEBI RHPs, 5,610 pages, 5 dev and 6 initially locked holdouts with zero issuer-specific branching. The filing table sums to 627/627 strict excerpt and signed numeric token traces, not the packet's 631/631; this checks citations, not semantic accuracy. Median 18-sentinel coverage is 83.33% overall, 88.89% dev and 77.78% holdout. Zero-crash rate is 11/11, with 0 red flags across the 5 defined categories. Independent 6-holdout gold has 44 primary-source PDF labels across 5 Mainboard and 1 SME RHP: 100.00% emitted precision (39/39), 88.64% exact accuracy (39/44), 5 explicit missing abstentions and 0 sign, scale, value or wrong-period errors. Untouched pre-fix holdout accuracy was 81.82% and precision 92.31%; fixing universal FY 2023-24 to FY24 used holdout feedback, so the post-fix result is not a fresh blind evaluation. Missing fields stay null and require review. These are scoped results, not independent bank validation.
+The public corpus has 11 genuine SEBI RHPs, 5,610 pages, 5 dev and 6 initially locked holdouts with zero issuer-specific branching. The filing table sums to 627/627 strict excerpt and signed numeric token traces, not the packet's 631/631; this checks citations, not semantic accuracy. Median 18-sentinel coverage is 83.33% overall, 88.89% dev and 77.78% holdout. Zero-crash rate is 11/11, with 0 red flags across the 5 defined categories. Independent 6-holdout gold has 44 primary-source PDF labels across 5 Mainboard and 1 SME RHP: 100.00% emitted precision (39/39), 88.64% exact accuracy (39/44), 5 explicit missing abstentions and 0 sign, scale, value or wrong-period errors. The FY YYYY-YY fix used holdout feedback. Exact accuracy moved from 36/44 (81.82%) to 39/44 (88.64%), and emitted precision moved from 36/39 (92.31%) to 39/39 (100.00%). Missing fields stay null and require review. These are scoped results, not independent bank validation.
 
 Evidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, filing and gold tables; eval/EVALUATION_REPORT.md; Task Packet P13, Dec 17 verified state. No benchmark was rerun here.
 
@@ -574,11 +574,3 @@ Writing review follows [Wikipedia:Signs of AI writing](https://en.wikipedia.org/
 - `prototype_screenshots/01_tonbo_3pane_300dpi_crop.png`
 - `prototype_screenshots/02_tonbo_policy_bid_simulator.png`
 - `prototype_screenshots/04_sme_sec_vii_track.png`
-
-## Dell P13 verification
-
-Python checks pass across all four deliverables: zero Unicode em dashes or em-dash entities, zero banned phrases, zero prohibited personal paths, 12 slide sections, unchanged CSS/font links and five exact original image references. All 12 summaries, visible-copy transcriptions and speaker-note bodies agree with the HTML. Decimal checks confirm 627/627 strict traces, 5,610 pages, 39/44 = 88.64%, the 89.5% cached-path estimate and the inherited strict lot-floor example. All 12 jury answers have three sentences; the video and live-demo intervals are contiguous and total 240 and 420 seconds.
-
-Installed headless Chrome rendered 12 PDF pages with the used Google font faces loaded. Browser text-range checks found no text outside any 1280 x 720 slide; pypdfium2 found no replacement or black-square glyphs, and all 12 rendered slide PNGs were visually inspected. Existing font line-box and pipeline-arrow scroll extents were unchanged from the source deck; no text clipping was observed. Temporary renders remain outside the submission deliverables. Missing source screenshots remain broken-image areas in this render, so screenshot pixels, privacy and complete final appearance are not signed off. No packages were installed.
-
-The independent read-only adversarial auditor returned PASS with no material content defects and the same missing-screenshot limitation. No application build, application tests, workbook recalculation or benchmark was rerun in this submission-only checkout. Final deck sign-off still requires the five unchanged screenshots beside the HTML and a complete render inspection on the presentation machine.

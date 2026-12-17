@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Scale,
+  ClipboardList,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
@@ -35,8 +36,10 @@ import {
   type ExportArtifactType,
   type UploadDocumentParams,
 } from "@/lib/api";
+import { findSizingConflict, getReviewReadiness } from "@/lib/committee";
 import { formatExactFieldValue } from "@/lib/format";
 import type {
+  BidSimulationResult,
   CalculatedMetricRecord,
   CascadeImpactSummary,
   CreateDealPayload,
@@ -50,6 +53,7 @@ import type {
   ExtractedFieldRecord,
   HealthStatus,
   RevisionMeta,
+  ResolveExceptionPayload,
   SectionReviewStatus,
   SourceCitation,
   SourceTier,
@@ -67,6 +71,7 @@ import OverrideDrawerModal, { type OverrideTarget } from "./modals/OverrideDrawe
 import AuditTrailTab from "./tabs/AuditTrailTab";
 import ExceptionsTab from "./tabs/ExceptionsTab";
 import ExtractedFactsTab from "./tabs/ExtractedFactsTab";
+import ICBriefTab from "./tabs/ICBriefTab";
 import ICNoteTab from "./tabs/ICNoteTab";
 import MetricsTab from "./tabs/MetricsTab";
 import PolicyBidTab from "./tabs/PolicyBidTab";
@@ -78,9 +83,10 @@ const TAB_DEFINITIONS: {
   shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
+  { id: "brief", label: "Investment Committee Readout", shortLabel: "IC Brief", icon: ClipboardList },
+  { id: "policy", label: "Policy & Bid What-If", shortLabel: "Policy & Bid", icon: Scale },
   { id: "facts", label: "Extracted Facts", shortLabel: "Facts", icon: Database },
   { id: "metrics", label: "Deterministic Metrics", shortLabel: "Metrics", icon: Calculator },
-  { id: "policy", label: "Policy & Bid What-If", shortLabel: "Policy & Bid", icon: Scale },
   { id: "exceptions", label: "Exceptions & Conflicts", shortLabel: "Exceptions", icon: AlertTriangle },
   { id: "ic_note", label: "Draft IC Note", shortLabel: "IC Note", icon: BookOpen },
   { id: "diff", label: "Version Diff", shortLabel: "Diff", icon: GitCompare },
@@ -126,12 +132,18 @@ export default function WorkbenchClient() {
     };
   }, [dealId, role, traceabilityRevision, traceabilityKey]);
 
-  const [activeTab, setActiveTab] = useState<WorkbenchTab>("facts");
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>("brief");
+  const [tabTarget, setTabTarget] = useState<string | null>(null);
+  const [bidSimulation, setBidSimulation] = useState<{ key: string; result: BidSimulationResult } | null>(null);
+  const bidResult = bidSimulation?.key === traceabilityKey ? bidSimulation.result : null;
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
   const [rightRailCollapsed, setRightRailCollapsed] = useState(false);
+  useEffect(() => {
+    if (window.innerWidth < 1360) setRightRailCollapsed(true);
+  }, []);
   const [uploadRequest, setUploadRequest] = useState(0);
   const [uploadDocType, setUploadDocType] = useState<DocType>("RHP");
   function openUpload(docType: DocType = "RHP") {
@@ -140,7 +152,12 @@ export default function WorkbenchClient() {
     setUploadRequest((value) => value + 1);
   }
   const tablistRef = useRef<HTMLDivElement>(null);
+  const tabPanelRef = useRef<HTMLDivElement>(null);
   const tabButtonRefs = useRef<Partial<Record<WorkbenchTab, HTMLButtonElement | null>>>({});
+  function navigateTab(tab: WorkbenchTab, target: string | null = null) {
+    setTabTarget(target);
+    setActiveTab(tab);
+  }
   function updateTabFades() {
     const list = tablistRef.current;
     if (!list) return;
@@ -157,7 +174,13 @@ export default function WorkbenchClient() {
   }, [bundle !== null]);
   useEffect(() => {
     tabButtonRefs.current[activeTab]?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [activeTab]);
+    if (tabPanelRef.current) tabPanelRef.current.scrollTop = 0;
+    const target = tabTarget ? document.getElementById(tabTarget) : null;
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeTab, tabTarget]);
 
   // Evidence Rail state
   const [evidenceSelection, setEvidenceSelection] = useState<EvidenceSelection | null>(null);
@@ -345,7 +368,7 @@ export default function WorkbenchClient() {
       setActiveRevision(loaded.deal.active_revision);
       hydrateEvidenceFromBundle(loaded);
       await refreshDealsList();
-      setActiveTab("facts");
+      navigateTab("brief");
     } catch (err) {
       if (requestVersion !== navigationVersion.current) return;
       setGlobalError(
@@ -372,7 +395,7 @@ export default function WorkbenchClient() {
     setActiveRevision(created.deal.active_revision);
     hydrateEvidenceFromBundle(created);
     await refreshDealsList();
-    setActiveTab("facts");
+    navigateTab("brief");
   }
 
   async function handleRoleChange(nextRole: UserRole) {
@@ -433,14 +456,9 @@ export default function WorkbenchClient() {
 
   async function handleResolveException(
     exceptionId: string,
-    payload: {
-      selected_value: string;
-      selected_source: string;
-      rationale: string;
-      actor: string;
-    }
+    payload: ResolveExceptionPayload
   ) {
-    if (!bundle) return;
+    if (!bundle || role !== "REVIEWER" || isHistoricalView) return;
     const res = await resolveException(bundle.deal.deal_id, exceptionId, payload, role);
     const revs = await getDealRevisions(res.bundle.deal.deal_id);
     setBundle(res.bundle);
@@ -448,6 +466,18 @@ export default function WorkbenchClient() {
     setActiveRevision(res.bundle.deal.active_revision);
     setCascadeToast(res.impact);
     setDiffRange({ from: res.impact.from_revision, to: res.impact.to_revision });
+    if (payload.selected_field_id) {
+      const candidate = bundle.fields.find((field) => field.field_id === payload.selected_field_id);
+      const saved = res.bundle.fields.find((field) => field.is_active && field.field_key === res.impact.trigger_key);
+      if (candidate && saved && (
+        candidate.citation.doc_id !== saved.citation.doc_id ||
+        candidate.citation.page_number !== saved.citation.page_number ||
+        candidate.citation.excerpt !== saved.citation.excerpt ||
+        candidate.citation.crop_image_path !== saved.citation.crop_image_path
+      )) {
+        setGlobalError("The review saved the selected value and source name. The active fact still cites its original document. Verify the selected source before circulating exports.");
+      }
+    }
     await refreshDealsList();
   }
 
@@ -456,8 +486,8 @@ export default function WorkbenchClient() {
     status: SectionReviewStatus,
     reason: string
   ) {
-    if (!bundle) return;
-    const actor = role === "ANALYST" ? "DCM Analyst" : "DCM VP Reviewer";
+    if (!bundle || role !== "REVIEWER" || isHistoricalView) return;
+    const actor = "DCM VP Reviewer";
     const updated = await updateSectionStatus(
       bundle.deal.deal_id,
       sectionKey,
@@ -536,14 +566,15 @@ export default function WorkbenchClient() {
     );
   }
 
-  const handleBidSimulated = useCallback(() => {
+  const handleBidSimulated = useCallback((result: BidSimulationResult) => {
+    setBidSimulation({ key: traceabilityKey, result });
     if (!bundle || role === "AUDITOR") return;
     void refreshAuditAndComments(
       bundle.deal.deal_id,
       role,
       activeRevision ?? undefined
     );
-  }, [bundle, role, activeRevision, refreshAuditAndComments]);
+  }, [bundle, role, activeRevision, refreshAuditAndComments, traceabilityKey]);
 
   const handleExportComplete = useCallback(
     (artifact: ExportArtifactType) => {
@@ -718,7 +749,7 @@ export default function WorkbenchClient() {
           file_name: String(cand.file_name || "Unknown source"),
           page_number: typeof cand.page_number === "number" ? cand.page_number : null,
           section: String(cand.section || exc.category),
-          excerpt: exc.summary,
+          excerpt: typeof cand.excerpt === "string" ? cand.excerpt : "",
           bbox: null,
           crop_image_path: null,
           ocr_engine: "conflict_gate",
@@ -742,7 +773,7 @@ export default function WorkbenchClient() {
     if (nextIdx !== null) {
       e.preventDefault();
       const targetTab = TAB_DEFINITIONS[nextIdx].id;
-      setActiveTab(targetTab);
+      navigateTab(targetTab);
       const btn = tabButtonRefs.current[targetTab];
       btn?.focus();
       btn?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -761,12 +792,13 @@ export default function WorkbenchClient() {
   const isHistoricalView =
     bundle !== null && activeRevision !== null && activeRevision < latestRevisionNum;
 
-  // Dynamic badge counts for the 7 tabs
+  // Dynamic tab badge counts
   const tabCounts = useMemo(() => {
     if (!bundle) {
-      return { facts: 0, metrics: 0, policy: 0, exceptions: 0, ic_note: 0, diff: 0, audit: 0 };
+      return { brief: null, facts: 0, metrics: 0, policy: 0, exceptions: 0, ic_note: 0, diff: 0, audit: 0 };
     }
     return {
+      brief: null,
       facts: bundle.fields.filter((f) => f.is_active || f.validation_status === "CONFLICT").length,
       metrics: bundle.metrics.length,
       policy: bundle.compliance_tests.length,
@@ -777,10 +809,8 @@ export default function WorkbenchClient() {
     };
   }, [bundle, revisions.length]);
 
-  const policyFailCount = useMemo(
-    () => (bundle?.compliance_tests ?? []).filter((t) => t.status === "FAIL").length,
-    [bundle]
-  );
+  const readiness = useMemo(() => bundle ? getReviewReadiness(bundle) : null, [bundle]);
+  const sizingConflict = bundle ? findSizingConflict(bundle.exceptions) : undefined;
 
   const priceField = bundle?.fields.find((field) => field.field_key === "offer_price_upper" && field.is_active);
   const pendingPrice = bundle?.deal.segment === "MAINBOARD" &&
@@ -800,7 +830,10 @@ export default function WorkbenchClient() {
         activeRevision={activeRevision}
         role={role}
         busyAction={busyAction}
-        onSelectDeal={(id) => void openDeal(id, role)}
+        onSelectDeal={(id) => {
+          if (id !== dealId) navigateTab("brief");
+          void openDeal(id, role);
+        }}
         onSelectRevision={(rev) => void handleSelectRevision(rev)}
         onChangeRole={(nextRole) => void handleRoleChange(nextRole)}
         onLoadTonbo={() => void handleDemoLoad("tonbo")}
@@ -892,7 +925,7 @@ export default function WorkbenchClient() {
 
         {/* Center Main Workbench */}
         <main className="auric-workspace flex-1 min-w-0 flex flex-col min-h-0 bg-[#F7F6F2]">
-          {!bundle ? (
+          {!bundle || !readiness ? (
             /* Executive Empty-State Launchpad */
             <div className="flex-1 overflow-y-auto auric-scroll p-6 flex items-center justify-center">
               <div className="max-w-2xl w-full rounded-2xl bg-white border border-[#E4E0D8] shadow-sm overflow-hidden">
@@ -1003,25 +1036,24 @@ export default function WorkbenchClient() {
                     <span>{bundle.deal.segment}</span><span aria-hidden="true">·</span><span>{bundle.deal.offer_structure.replace(/_/g, " ")}</span><span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">Rev v{activeRevision ?? bundle.deal.active_revision}</span>
                     {bundle.deal.is_synthetic && <span className="text-amber-800">· SYNTHETIC DEMO DATA</span>}
-                    <span className="font-mono tabular-nums text-[#6B6577]" title={traceability ? `${traceability.passed_count}/${traceability.total_material_fields} material fields passed · ${traceability.failures.length} failed · ${traceability.page_text_checked_count} page text checked. Strict traceability checks citation metadata and available PDF text.` : "Strict source traceability status"}>
-                      · {traceability ? `Traceability ${Number(traceability.coverage_pct.toFixed(2))}%${traceability.all_passed ? "" : " · Review"}` : traceability === null ? "Traceability unavailable" : "Checking traceability…"}
+                    <span aria-hidden="true">·</span>
+                    <button type="button" onClick={() => navigateTab("brief")} className="font-mono tabular-nums hover:underline">Blockers: {readiness.blockerCount}</button>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">Mandatory: {readiness.mandatoryPresent}/{readiness.mandatoryTotal}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums" title="Material fields that passed citation checks">
+                      Citations: {traceability ? `${traceability.passed_count}/${traceability.total_material_fields} checked` : traceability === null ? "unavailable" : "checking…"}
                     </span>
                   </div>
 
                 </div>
                 <div className="flex items-center justify-end gap-2 flex-wrap text-[10px] text-[#5A5566] shrink-0 max-w-[220px]">
-                  <button type="button" onClick={() => setActiveTab("exceptions")} className="inline-flex items-center gap-1.5 hover:underline rounded py-1">
-                    <span className={`w-1.5 h-1.5 rounded-full ${tabCounts.exceptions > 0 ? "bg-amber-600" : "bg-emerald-700"}`} aria-hidden="true" /><span className="font-mono tabular-nums">{tabCounts.exceptions}</span> Open Exceptions
-                  </button>
-                  <button type="button" onClick={() => setActiveTab("policy")} className="inline-flex items-center gap-1.5 hover:underline rounded py-1">
-                    <span className={`w-1.5 h-1.5 rounded-full ${policyFailCount > 0 ? "bg-rose-700" : "bg-emerald-700"}`} aria-hidden="true" /><span className="font-mono tabular-nums">{policyFailCount}</span> Policy Fail
-                  </button>
                   <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload()} className="border border-[#E4E0D8] rounded-md px-2 py-1 text-[#3B185F] hover:bg-[#F7F6F2] disabled:opacity-40 disabled:cursor-not-allowed">+ Upload</button>
                 </div>
               </div>
               {pendingPrice && (
                 <div role="note" className="px-4 py-2 border-b border-amber-200/70 bg-[#F6F3E9] text-[11px] text-[#665B40] flex items-center justify-between gap-3">
-                  <p className="leading-relaxed">Price band pending (standard for Mainboard RHPs under <a href="https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1762938017891.pdf" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">SEBI ICDR</a>). Upload the statutory Price Band Ad or enter an Override to activate valuation &amp; bid sizing.</p>
+                  <p className="leading-relaxed">Price band missing from this deal. Add the dated price-band notice or exchange filing to calculate valuation and bid size.</p>
                   <div className="flex gap-2 shrink-0">
                     <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload("PRICE_BAND_AD")} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 disabled:opacity-40">Upload ad</button>
                     <button type="button" disabled={role === "AUDITOR" || isHistoricalView} onClick={() => setOverrideTarget(priceField ?? {
@@ -1031,7 +1063,7 @@ export default function WorkbenchClient() {
                 </div>
               )}
 
-              {/* 7-Tab Accessible Tablist */}
+              {/* Workbench tablist */}
               <div className="bg-white border-b border-[#E4E0D8] px-2.5">
                 <div
                   ref={tablistRef}
@@ -1059,7 +1091,7 @@ export default function WorkbenchClient() {
                         aria-controls="workbench-tabpanel"
                         tabIndex={selected ? 0 : -1}
                         onClick={() => {
-                          setActiveTab(tab.id);
+                          navigateTab(tab.id);
                           if (tab.id === "diff") setCascadeToast(null);
                           tabButtonRefs.current[tab.id]?.scrollIntoView({
                             block: "nearest",
@@ -1075,8 +1107,8 @@ export default function WorkbenchClient() {
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{tab.shortLabel}</span>
-                        {tab.id === "exceptions" && count > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-600" aria-hidden="true" />}
-                        <span className="font-mono text-[10px] tabular-nums text-[#6B6577]">{count}</span>
+                        {tab.id === "exceptions" && (count ?? 0) > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-600" aria-hidden="true" />}
+                        {count !== null && <span className="font-mono text-[10px] tabular-nums text-[#6B6577]">{count}</span>}
                       </button>
                     );
                   })}
@@ -1085,12 +1117,29 @@ export default function WorkbenchClient() {
 
               {/* Active Tab Panel Content */}
               <div
+                ref={tabPanelRef}
                 id="workbench-tabpanel"
                 role="tabpanel"
                 tabIndex={0}
                 aria-labelledby={`tab-${activeTab}`}
                 className="flex-1 overflow-y-auto auric-scroll p-4"
               >
+                {activeTab === "brief" && (
+                  <ICBriefTab
+                    bundle={bundle}
+                    readiness={readiness}
+                    traceability={traceability}
+                    revision={activeRevision ?? bundle.deal.active_revision}
+                    asOf={revisions.find((revision) => revision.revision_id === activeRevision)?.created_at ?? bundle.deal.updated_at}
+                    bidResult={bidResult}
+                    onInspectField={handleInspectField}
+                    onInspectMetric={handleInspectMetric}
+                    onOpenExceptions={(id) => navigateTab("exceptions", id ? `exception-${id}` : null)}
+                    onOpenPolicy={(key) => navigateTab("policy", key ? `policy-${key}` : null)}
+                    onOpenSizing={() => navigateTab("policy", "bid-sim-heading")}
+                    onOpenNote={() => navigateTab("ic_note")}
+                  />
+                )}
                 {activeTab === "facts" && (
                   <ExtractedFactsTab
                     fields={bundle.fields}
@@ -1118,6 +1167,8 @@ export default function WorkbenchClient() {
                     fields={bundle.fields}
                     role={role}
                     activeRevision={activeRevision ?? bundle.deal.active_revision}
+                    sizingConflict={sizingConflict}
+                    onResolveDispute={() => navigateTab("exceptions", sizingConflict ? `exception-${sizingConflict.exception_id}` : null)}
                     onSimulationComplete={handleBidSimulated}
                   />
                 )}
@@ -1225,7 +1276,7 @@ export default function WorkbenchClient() {
         onDismiss={() => setCascadeToast(null)}
         onInspectDiff={(fromRev, toRev) => {
           setDiffRange({ from: fromRev, to: toRev });
-          setActiveTab("diff");
+          navigateTab("diff");
           setCascadeToast(null);
         }}
       />

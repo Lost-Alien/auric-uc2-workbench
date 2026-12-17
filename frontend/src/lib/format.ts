@@ -378,6 +378,11 @@ export function complianceBadgeStyle(status: ComplianceStatus): {
   classes: string;
 } {
   switch (status) {
+    case "NOT_APPLICABLE":
+      return {
+        label: "NOT APPLICABLE",
+        classes: "bg-stone-100 text-stone-700 border border-stone-200",
+      };
     case "PASS":
       return {
         label: "PASS",
@@ -499,6 +504,7 @@ export function confidentialityBadgeStyle(tier: ConfidentialityTier): {
 }
 
 export const EXCEPTION_CATEGORY_LABELS: Record<ExceptionCategory, string> = {
+  MISSING_CRITICAL: "Missing Critical",
   CONFLICTING_VALUE: "Conflicting Values",
   MISSING_FIELD: "Missing Mandatory",
   STALE_MARKET_DATA: "Stale Snapshot",

@@ -8,6 +8,7 @@ import {
   Search,
 } from "lucide-react";
 import { EvidenceQualityBadge, evidenceQualityDescription } from "@/components/EvidenceRail";
+import { fieldEvidenceLabel } from "@/lib/committee";
 import {
   formatExactFieldValue,
   UNIT_LABELS,
@@ -26,6 +27,25 @@ interface ExtractedFactsTabProps {
   isHistoricalView: boolean;
   onInspectField: (field: ExtractedFieldRecord) => void;
   onOpenOverride: (field: ExtractedFieldRecord) => void;
+}
+
+function rawFactValue(field: ExtractedFieldRecord, fields: ExtractedFieldRecord[]) {
+  const raw = field.raw_value;
+  if (!field.caveat?.startsWith("[CALCULATED] Sum") || !field.field_key.startsWith("total_debt_") || raw?.includes("+")) {
+    return raw;
+  }
+  const suffix = field.field_key.slice("total_debt".length);
+  const component = (key: string) => fields.find((candidate) =>
+    candidate.field_key === key + suffix && candidate.is_active &&
+    candidate.validation_status !== "CONFLICT" && candidate.raw_value?.trim() &&
+    candidate.citation.doc_id === field.citation.doc_id && candidate.period_months === field.period_months
+  )?.raw_value;
+  for (const [left, right] of [["long_borrowings", "short_borrowings"], ["debt_securities", "other_borrowings"]]) {
+    const first = component(left);
+    const second = component(right);
+    if (first && second && (first === raw || second === raw)) return `${first} + ${second}`;
+  }
+  return raw;
 }
 
 const CATEGORIES: ("all" | FieldCategory)[] = [
@@ -132,6 +152,8 @@ export default function ExtractedFactsTab({
                 const badge = validationBadgeStyle(field.validation_status);
                 const isSelected = selectedFieldId === field.field_id;
                 const isMissing = field.value === null || field.value === "";
+                const evidence = fieldEvidenceLabel(field);
+                const raw = rawFactValue(field, fields);
 
                 return (
                   <tr
@@ -162,7 +184,7 @@ export default function ExtractedFactsTab({
                         </span>
                         {!isMissing && (
                           <span className="font-mono text-[9px] text-[#6B6577]">
-                            {field.validation_status === "OVERRIDDEN" ? "[HUMAN REVIEW]" : "[EXTRACTED]"}
+                            [{evidence}]
                           </span>
                         )}
                       </div>
@@ -204,17 +226,16 @@ export default function ExtractedFactsTab({
                         }`}
                         title={
                           field.value
-                            ? `${formatExactFieldValue(field.value, field.unit)}${field.raw_value ? ` (raw: ${field.raw_value})` : ""}`
+                            ? `${formatExactFieldValue(field.value, field.unit)}${raw ? ` (raw: ${raw})` : ""}`
                             : undefined
                         }
                       >
                         {formatExactFieldValue(field.value, field.unit)}
                       </div>
-                      {field.raw_value &&
-                        field.raw_value.trim().toLowerCase() !== (field.value || "").trim().toLowerCase() &&
-                        field.unit !== "TEXT" && (
-                          <div className="font-mono text-[10px] text-stone-500 line-clamp-1 ml-auto" title={field.raw_value}>
-                            raw: {field.raw_value}
+                      {raw && (evidence === "CALCULATED" ||
+                        (field.unit !== "TEXT" && raw.trim().toLowerCase() !== (field.value || "").trim().toLowerCase())) && (
+                          <div className="font-mono text-[10px] text-stone-500" title={raw}>
+                            raw: {raw}
                           </div>
                         )}
                     </td>
