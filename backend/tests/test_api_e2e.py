@@ -133,13 +133,13 @@ def test_health_and_synthetic_cascade_e2e(api_client: TestClient, tmp_path: Path
     )
     assert any(d["rule_key"] == "RULE_MIN_MCAP_2000CR" and d["to_status"] == "FAIL" for d in diff["policy_diffs"])
 
-    # Historical revision=1 simulation remains eligible (2040 Cr >= 2000 Cr), while v2 is ineligible!
+    # Historical revision=1 still has the unresolved price conflict.
     sim_v1 = api_client.post(
         f"/api/deals/{deal_id}/simulate-bid?revision=1",
         json={"proposed_application_cr": "15.00", "expected_qib_oversubscription_x": "1"},
     )
     assert sim_v1.status_code == 200
-    assert sim_v1.json()["is_deal_eligible"] is True
+    assert sim_v1.json()["is_deal_eligible"] is False
 
     # 6. Simulate bid on failed v2 deal -> max bid clamped to 0!
     sim = api_client.post(

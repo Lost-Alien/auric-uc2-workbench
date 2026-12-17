@@ -1125,7 +1125,9 @@ def test_bid_mechanics_resolve_optional_configured_exposures() -> None:
     assert Decimal(exposure["RULE_REG_DIRECT_EQUITY_CME_20PCT"]) == Decimal("2418.00")
     assert Decimal(exposure["RULE_REG_TOTAL_CME_40PCT"]) == Decimal("3301.75")
     assert sim.mainboard_or_sme_headroom_before_cr == "524.75"
-    assert simulate_bid(deal, {}, [], tests, request, policy_config=cfg) == sim
+    # Policy snapshots may use a zero addition. The public what-if simulator requires a proposed bid.
+    with pytest.raises(ValueError, match="proposed_application_cr"):
+        simulate_bid(deal, {}, [], tests, request, policy_config=cfg)
 
     zero_request = request.model_copy(update={
         "existing_mainboard_pipeline_cr": "0",

@@ -2,7 +2,7 @@
 
 When a human reviewer overrides a single field (e.g. offer_price_upper
 from ₹102 to ₹99):
-1. Rejects blank/whitespace rationale (ValueError) and forbids AUDITOR writes
+1. Rejects blank/whitespace rationale (ValueError) and requires a REVIEWER
    (PermissionError).
 2. Deep-copies the input DealBundle without mutating v(N) and mints v(N+1).
 3. Preserves original extracted field records untouched while adding the new
@@ -60,11 +60,12 @@ def _resolve_field_override(
     actor: str,
     new_rev: int,
     prev_active_record: ExtractedFieldRecord | None = None,
-) -> tuple[str | None, str | None, str | None]:
+    selected_field_id: str | None = None,
+) -> tuple[str | None, str | None, str | None, str]:
     """Append an OVERRIDDEN record for field_key without deleting raw extractions.
 
     Returns:
-        ``(before_value, original_field_id, page_or_section)``.
+        ``(before_value, original_field_id, page_or_section, source_file)``.
     """
     matching = [f for f in new_bundle.fields if f.field_key == field_key]
     active_matches = [f for f in matching if f.is_active]
@@ -81,12 +82,26 @@ def _resolve_field_override(
     original = next((f for f in matching if f.field_id == orig_field_id), template)
     original_citation = original.citation if original is not None else None
     has_original_source = original_citation is not None and bool(original_citation.doc_id)
+    source_file = new_source_file.strip().lower()
+    source_matches = [f for f in matching if f.citation.file_name.strip().lower() == source_file] if source_file else []
+    if selected_field_id is not None:
+        selected = next((f for f in matching if f.field_id == selected_field_id), None)
+        if selected is None or (selected.value or "").strip() != new_value.strip():
+            raise ValueError("selected_field_id must identify a source record for the field and selected value.")
+    else:
+        selected = next(
+            (f for f in source_matches if (f.value or "").strip() == new_value.strip()),
+            source_matches[0] if source_matches else None,
+        )
     external_source = (
-        has_original_source and new_source_file.strip() not in ("", "Reviewer Override", original_citation.file_name)
+        selected is None and has_original_source
+        and new_source_file.strip() not in ("", "Reviewer Override", original_citation.file_name)
     )
+    source = selected or (original if has_original_source else None)
+    citation = source.citation if source is not None else None
     page_or_section = (
-        f"p.{original_citation.page_number} / {original_citation.section}"
-        if has_original_source and not external_source and original_citation.page_number is not None
+        f"p.{citation.page_number} / {citation.section}"
+        if citation is not None and not external_source and citation.page_number is not None
         else None
     )
 
@@ -102,11 +117,14 @@ def _resolve_field_override(
             existing = existing.model_copy(update={"citation": original_citation.model_copy(deep=True)})
         new_bundle.fields[idx] = existing.model_copy(update={"is_active": False})
 
-    # A reviewer-supplied filename alone cannot rebind a PDF page or excerpt.
     caveat = f"Human override by {actor}: {reason}"
     override_citation = SourceCitation(doc_id="", file_name=new_source_file, section="Human Override")
-    if has_original_source:
-        override_citation = original_citation.model_copy(deep=True)
+    if citation is not None:
+        override_citation = citation.model_copy(deep=True)
+    if selected is not None:
+        template = selected
+        orig_field_id = selected.field_id
+        new_source_file = selected.citation.file_name
     if external_source:
         caveat += f"\nReviewer-supplied source: {new_source_file.strip()}"
 
@@ -124,7 +142,7 @@ def _resolve_field_override(
         period_months=template.period_months if template is not None else None,
         source_tier=template.source_tier if template is not None else 2,
         citation=override_citation,
-        confidence=original.confidence if has_original_source else 0.0,
+        confidence=source.confidence if source is not None else 0.0,
         validation_status="OVERRIDDEN",
         is_active=True,
         is_mandatory=template.is_mandatory if template is not None else True,
@@ -144,6 +162,7 @@ def _resolve_field_override(
         ):
             new_bundle.exceptions[idx] = exc.model_copy(
                 update={
+                    "revision_id": new_rev,
                     "status": "RESOLVED",
                     "resolved_by": actor,
                     "selected_value": new_value,
@@ -153,7 +172,7 @@ def _resolve_field_override(
                 }
             )
 
-    return before_value, orig_field_id, page_or_section
+    return before_value, orig_field_id, page_or_section, new_source_file
 
 
 def apply_override_cascade(
@@ -166,6 +185,7 @@ def apply_override_cascade(
     actor_role: UserRole = "REVIEWER",
     bid_request: BidSimulationRequest | None = None,
     policy_config: dict[str, Any] | None = None,
+    selected_field_id: str | None = None,
 ) -> tuple[DealBundle, CascadeImpactSummary, AuditEvent]:
     """Apply a human-governed field override and cascade across the deterministic DAG.
 
@@ -176,21 +196,20 @@ def apply_override_cascade(
         new_source_file: Source filename supporting the override.
         reason: Mandatory non-empty human rationale.
         actor: Identifier/name of the human user performing the override.
-        actor_role: RBAC role (``AUDITOR`` is strictly forbidden).
+        actor_role: RBAC role (must be ``REVIEWER``).
         bid_request: Optional bid-sizing request for policy re-evaluation.
         policy_config: Optional custom policy YAML dictionary.
+        selected_field_id: Optional ID of the selected extracted source record.
 
     Returns:
         Tuple of ``(new_bundle, cascade_impact_summary, audit_event)``.
 
     Raises:
-        PermissionError: If ``actor_role == "AUDITOR"``.
+        PermissionError: If the actor is not a reviewer.
         ValueError: If ``reason`` is empty/whitespace or ``field_key`` is blank.
     """
-    if actor_role == "AUDITOR":
-        raise PermissionError(
-            "AUDITOR role is strictly read-only and cannot override deal fields."
-        )
+    if actor_role != "REVIEWER":
+        raise PermissionError(f"Role {actor_role} cannot override deal fields. REVIEWER is required.")
     cleaned_reason = reason.strip() if reason is not None else ""
     if not cleaned_reason:
         raise ValueError("Mandatory non-empty rationale is required to override a field.")
@@ -213,7 +232,7 @@ def apply_override_cascade(
     new_bundle.deal.active_revision = new_rev
     new_bundle.deal.updated_at = utc_now()
 
-    before_value, orig_field_id, page_or_section = _resolve_field_override(
+    before_value, orig_field_id, page_or_section, source_file = _resolve_field_override(
         new_bundle,
         field_key=field_key,
         new_value=new_value,
@@ -222,6 +241,7 @@ def apply_override_cascade(
         actor=actor,
         new_rev=new_rev,
         prev_active_record=prev_active_map.get(field_key),
+        selected_field_id=selected_field_id,
     )
 
     # Reconcile active fields and recompute full deterministic DAG
@@ -352,12 +372,14 @@ def apply_override_cascade(
             if sec.reviewer_status == "APPROVED":
                 preserved_approved_sections.append(sec.section_key)
 
-    # Document-level reconciliation warnings are not regenerated by the field gate.
+    # Keep open findings that cannot be reconstructed from the current candidates.
     document_ids = {doc.doc_id for doc in new_bundle.documents}
+    regenerated_conflicts = {exc.target_key for exc in gate_exceptions if exc.category == "CONFLICTING_VALUE"}
     retained_exceptions = [
         exc for exc in new_bundle.exceptions
         if exc.status != "OPEN"
         or (exc.category == "RECONCILIATION_DIFF" and exc.target_key in document_ids)
+        or (exc.category == "CONFLICTING_VALUE" and exc.target_key not in regenerated_conflicts)
     ]
     new_bundle.metrics = new_metrics
     new_bundle.compliance_tests = new_tests
@@ -371,7 +393,7 @@ def apply_override_cascade(
         action="FIELD_OVERRIDDEN",
         target_type="FIELD",
         target_key=field_key,
-        source_file=new_source_file,
+        source_file=source_file,
         page_or_section=page_or_section,
         before_value=before_value,
         after_value=new_value,

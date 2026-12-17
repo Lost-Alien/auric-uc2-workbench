@@ -30,6 +30,7 @@ from app.contracts.schemas import (
     DealBundle,
     UserRole,
 )
+from app.engine.policy import BID_CONFLICT_NOTICE
 from app.exports._helpers import (
     DEFAULT_BANK_CAPITAL,
     FIELD_ALIASES,
@@ -40,6 +41,7 @@ from app.exports._helpers import (
     UNAVAILABLE_LABEL,
     cr_conversion_factor,
     extract_financial_matrix,
+    field_evidence_tag,
     format_citation,
     get_doc_confidentiality_map,
     has_gmp_data,
@@ -361,6 +363,8 @@ def _write_inputs_sheet(
                 f"Section: {fld.citation.section or 'N/A'}\n"
                 f"Excerpt: {excerpt or 'Verbatim excerpt in Lineage sheet'}"
             )
+            if field_evidence_tag(fld) == "[CALCULATED]":
+                comment_text += f"\n{fld.caveat}"
         val_cell.comment = Comment(comment_text, "AURIC")
         val_cell.comment.width = 340
         val_cell.comment.height = 110
@@ -728,7 +732,8 @@ def _write_financials_sheet(
         line_rows[line_key] = row
         ws.cell(row, 1, label).alignment = ALIGN_LEFT
         ws.cell(row, 1).font = FONT_BOLD if line_key in {"revenue_from_ops", "ebitda", "pat", "total_equity"} else FONT_BODY
-        tag_cell = ws.cell(row, 2, "[EXTRACTED]")
+        tags = {field_evidence_tag(fld) for p in periods if (fld := grid.get((line_key, p["period"])))}
+        tag_cell = ws.cell(row, 2, " / ".join(sorted(tags)) if tags else "[EXTRACTED]")
         tag_cell.alignment = ALIGN_CENTER
         tag_cell.fill = FILL_EXTRACTED
         tag_cell.font = FONT_EXTRACTED
@@ -1923,10 +1928,15 @@ def _write_limits_sheet(
     p_postsh_row = row + 3
     p_existsh_row = row + 4
     p_cap_row = row + 5
+    conflict_blocked = bid_sim is not None and any(
+        reason.startswith(BID_CONFLICT_NOTICE) for reason in bid_sim.blocking_reasons
+    )
+    bid_input_ref = f'="{BID_CONFLICT_NOTICE}"' if conflict_blocked else f"={prop_app_ref}"
+    bid_price_ref = f'="{BID_CONFLICT_NOTICE}"' if conflict_blocked else f"={price_upper_ref}"
 
     param_specs = [
-        ("Proposed Application Amount (INR Cr)", f"={prop_app_ref}", FMT_CR),
-        ("Bid / Offer Price Used (Upper Band, INR)", f"={price_upper_ref}", FMT_INR),
+        ("Proposed Application Amount (INR Cr)", bid_input_ref, FMT_CR),
+        ("Bid / Offer Price Used (Upper Band, INR)", bid_price_ref, FMT_INR),
         ("Bid Lot Size (Shares)", f"={lot_ref}" if lot_ref else '="UNAVAILABLE"', FMT_INT),
         ("Post-Issue Total Equity Shares", f"={post_sh_ref}", FMT_INT),
         ("Existing AU Bank Shareholding (Shares)", f"={au_sh_ref}", FMT_INT),
@@ -1960,7 +1970,7 @@ def _write_limits_sheet(
 
         sim_r = p_bid_row
         sim_items: list[tuple[str, Decimal | str]] = [
-            ("Simulator Eligible", "YES" if bid_sim.is_deal_eligible else "NO (BLOCKED)"),
+            ("Simulator Eligible", BID_CONFLICT_NOTICE if conflict_blocked else ("YES" if bid_sim.is_deal_eligible else "NO (BLOCKED)")),
             ("Max Compliant Allotment (Cr)", _sim_num_or_masked(bid_sim.max_valid_allotment_cr)),
             (
                 "Max Compliant Application (Cr)",
@@ -1969,7 +1979,7 @@ def _write_limits_sheet(
             ("5% Stop-Loss Trigger (INR)", _sim_num_or_masked(bid_sim.stop_loss_trigger_price)),
             (
                 "Blocking Reasons",
-                "; ".join(bid_sim.blocking_reasons) if bid_sim.blocking_reasons else "None",
+                "\n".join(bid_sim.blocking_reasons) if bid_sim.blocking_reasons else "None",
             ),
         ]
         for s_lbl, s_val in sim_items:
@@ -1983,6 +1993,9 @@ def _write_limits_sheet(
                 sc.alignment = ALIGN_RIGHT
             else:
                 sc.alignment = ALIGN_LEFT
+            if s_lbl == "Blocking Reasons" and bid_sim.blocking_reasons:
+                line_count = sum(1 + len(reason) // 100 for reason in bid_sim.blocking_reasons)
+                ws.row_dimensions[sim_r].height = min(390, 18 * line_count)
             sc.fill = FILL_ERROR if (s_lbl == "Simulator Eligible" and not bid_sim.is_deal_eligible) else FILL_WHITE
             sc.font = FONT_ERROR if (s_lbl == "Simulator Eligible" and not bid_sim.is_deal_eligible) else FONT_BODY
             for col_i in range(5, 13):

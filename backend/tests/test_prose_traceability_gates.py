@@ -113,7 +113,7 @@ def client(tmp_path: Path, store: AuricStore) -> TestClient:
         uploads_root=tmp_path / "uploads",
         exports_root=tmp_path / "exports",
         pack_dir=tmp_path / "synthetic-only",
-    ))
+    ), headers={"X-User-Role": "REVIEWER"})
 
 
 def save_fixture(store: AuricStore, bundle: DealBundle) -> None:

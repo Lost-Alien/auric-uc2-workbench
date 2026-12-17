@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import os
 import re
-from decimal import ROUND_FLOOR, Decimal
+from decimal import ROUND_FLOOR, Decimal, DecimalException, InvalidOperation, getcontext
 from pathlib import Path
 from typing import Any
 
@@ -68,6 +68,30 @@ SME_HARD_ELIGIBILITY_RULES = frozenset(
         "RULE_SME_FREE_FLOAT_20PCT",
     }
 )
+
+BID_CONFLICT_NOTICE = "BLOCKED PENDING REVIEW"
+
+_BID_SIZING_KEYS = frozenset({
+    "offer_price_upper", "offer_price_lower", "post_issue_shares", "min_bid_lot_shares", "lot_size",
+    "net_worth_cr", "paid_up_capital_and_reserves_cr", "cme_existing_exposure_cr",
+    "existing_cme_total_cr", "existing_direct_equity_cme_cr", "existing_mainboard_pipeline_cr",
+    "existing_sme_pipeline_cr", "existing_industry_group_allotment_cr", "existing_au_shares",
+    "bank_net_worth_cr", "bank_paid_up_capital_and_reserves_cr", "bank_existing_cme_total_cr",
+    "bank_capital_funds_tier1_tier2_cr", "capital_funds_tier1_tier2_cr", "existing_equity_portfolio_cr",
+    "group_exposure_existing", "existing_issuer_exposure_cr",
+})
+
+
+def bid_sizing_conflicts(
+    active_fields: dict[str, ExtractedFieldRecord],
+    exceptions: list[ExceptionRecord] | None = None,
+) -> list[str]:
+    conflicts = {key for key, field in active_fields.items() if field.validation_status == "CONFLICT"}
+    conflicts.update(
+        exc.target_key for exc in exceptions or ()
+        if exc.status == "OPEN" and exc.category == "CONFLICTING_VALUE"
+    )
+    return sorted(conflicts & _BID_SIZING_KEYS)
 
 _AGENCY_STOPWORDS = frozenset(
     {
@@ -220,55 +244,84 @@ def _bank_capital_baselines(
     }
 
 
+def _bid_decimal(
+    name: str, value: str | None, *, optional: bool = False, positive: bool = True,
+) -> Decimal | None:
+    if optional and (value is None or (isinstance(value, str) and not value.strip())):
+        return None
+    requirement = "greater than zero" if positive else "greater than or equal to zero"
+    error = f"{name} must be a finite decimal {requirement}."
+    if not isinstance(value, str):
+        raise ValueError(error)
+    try:
+        parsed = Decimal(value.strip())
+    except InvalidOperation as exc:
+        raise ValueError(error) from exc
+    if not parsed.is_finite() or parsed < 0 or (positive and parsed == 0):
+        raise ValueError(error)
+    context = getcontext()
+    if parsed and not context.Emin <= parsed.adjusted() <= context.Emax:
+        raise ValueError(f"{name} is outside the supported decimal calculation range.")
+    return parsed
+
+
 def _compute_bid_mechanics(
     active_fields: dict[str, ExtractedFieldRecord],
     bid_request: BidSimulationRequest,
     baselines: dict[str, Decimal] | None = None,
+    *,
+    sizing_blocked: bool = False,
 ) -> dict[str, Any]:
     """Compute exact lot-floored allotment shares, amounts, and post-allotment holding."""
-    offer_price = (
-        to_decimal(bid_request.offer_price_override)
-        if bid_request.offer_price_override is not None
-        else _field_decimal(active_fields, "offer_price_upper")
-    )
+    offer_price = _bid_decimal("offer_price_override", bid_request.offer_price_override, optional=True)
+    if offer_price is None:
+        offer_price = _field_decimal(active_fields, "offer_price_upper")
     post_shares = _field_decimal(active_fields, "post_issue_shares")
     lot_dec = _field_decimal(active_fields, "lot_size")
     if lot_dec is None:
         lot_dec = _field_decimal(active_fields, "min_bid_lot_shares")
     lot_size = int(lot_dec) if lot_dec is not None and lot_dec >= 1 else 1
 
-    proposed_app_cr = to_decimal(bid_request.proposed_application_cr)
-    if proposed_app_cr is None or proposed_app_cr < 0:
-        proposed_app_cr = Decimal("0")
+    # Policy snapshots may evaluate current utilisation with no proposed bid.
+    proposed_app_cr = _bid_decimal("proposed_application_cr", bid_request.proposed_application_cr, positive=False)
+    oversub_x = _bid_decimal("expected_qib_oversubscription_x", bid_request.expected_qib_oversubscription_x)
+    assert proposed_app_cr is not None and oversub_x is not None
+    if type(bid_request.existing_au_shares) is not int or bid_request.existing_au_shares < 0:
+        raise ValueError("existing_au_shares must be an integer greater than or equal to zero.")
 
-    oversub_x = to_decimal(bid_request.expected_qib_oversubscription_x)
-    if oversub_x is None or oversub_x <= 0:
-        oversub_x = Decimal("1")
-
-    expected_allot_cr = proposed_app_cr / oversub_x
-    raw_group_cr = to_decimal(bid_request.existing_industry_group_allotment_cr)
-    existing_group_cr = raw_group_cr if raw_group_cr is not None else Decimal("0")
+    expected_allot_cr = Decimal("0") if sizing_blocked else proposed_app_cr / oversub_x
     baselines = baselines if baselines is not None else _bank_capital_baselines({}, active_fields)
-    existing_mb_cr = (
-        baselines["existing_mainboard_pipeline_cr"]
-        if bid_request.existing_mainboard_pipeline_cr is None
-        else to_decimal(bid_request.existing_mainboard_pipeline_cr) or Decimal("0")
+    exposure_warnings = []
+    existing_group_cr = _bid_decimal(
+        "existing_industry_group_allotment_cr",
+        bid_request.existing_industry_group_allotment_cr
+        if "existing_industry_group_allotment_cr" in bid_request.model_fields_set else None,
+        optional=True, positive=False,
     )
-    existing_eq_cr = (
-        baselines["existing_direct_equity_cme_cr"]
-        if bid_request.existing_equity_portfolio_cr is None
-        else to_decimal(bid_request.existing_equity_portfolio_cr) or Decimal("0")
-    )
-    existing_sme_cr = (
-        to_decimal(bid_request.existing_sme_pipeline_cr) or Decimal("0")
-        if "existing_sme_pipeline_cr" in bid_request.model_fields_set
-        else baselines["existing_sme_pipeline_cr"]
-    )
+    if existing_group_cr is None:
+        existing_group_cr = _field_cr(active_fields, "existing_industry_group_allotment_cr", "group_exposure_existing")
+    group_unknown = existing_group_cr is None or not existing_group_cr.is_finite() or existing_group_cr < 0
+    if group_unknown:
+        existing_group_cr = Decimal("0")
+
+    def exposure(request_key: str, baseline_key: str) -> Decimal:
+        supplied = getattr(bid_request, request_key) if request_key in bid_request.model_fields_set else None
+        value = _bid_decimal(baseline_key, supplied, optional=True, positive=False)
+        if value is not None:
+            return value
+        exposure_warnings.append(
+            f"MANUAL_REVIEW: {baseline_key} was not supplied. Verify the exposure used from deal evidence or bank baselines."
+        )
+        return baselines[baseline_key]
+
+    existing_mb_cr = exposure("existing_mainboard_pipeline_cr", "existing_mainboard_pipeline_cr")
+    existing_eq_cr = exposure("existing_equity_portfolio_cr", "existing_direct_equity_cme_cr")
+    existing_sme_cr = exposure("existing_sme_pipeline_cr", "existing_sme_pipeline_cr")
 
     lot_floored_shares = 0
     lot_floored_allot_cr = Decimal("0")
     holding_pct: Decimal | None = None
-    if offer_price is not None and offer_price > 0:
+    if not sizing_blocked and offer_price is not None and offer_price > 0:
         raw_shares = int(
             (expected_allot_cr * CRORE / offer_price).to_integral_value(rounding=ROUND_FLOOR)
         )
@@ -293,6 +346,8 @@ def _compute_bid_mechanics(
         "existing_mb_cr": existing_mb_cr,
         "existing_eq_cr": existing_eq_cr,
         "existing_sme_cr": existing_sme_cr,
+        "group_unknown": group_unknown,
+        "exposure_warnings": exposure_warnings,
     }
 
 
@@ -325,6 +380,24 @@ def simulate_bid(
     compliance_tests: list[ComplianceTestRecord] | None,
     bid_request: BidSimulationRequest,
     policy_config: dict[str, Any] | None = None,
+    exceptions: list[ExceptionRecord] | None = None,
+) -> BidSimulationResult:
+    """Validate a proposed bid and calculate what-if headroom."""
+    _bid_decimal("proposed_application_cr", bid_request.proposed_application_cr)
+    try:
+        return _simulate_bid(deal, active_fields, metrics, compliance_tests, bid_request, policy_config, exceptions)
+    except DecimalException as exc:
+        raise ValueError("Bid sizing inputs are outside the supported decimal calculation range.") from exc
+
+
+def _simulate_bid(
+    deal: DealSummary,
+    active_fields: dict[str, ExtractedFieldRecord],
+    metrics: list[CalculatedMetricRecord],
+    compliance_tests: list[ComplianceTestRecord] | None,
+    bid_request: BidSimulationRequest,
+    policy_config: dict[str, Any] | None = None,
+    exceptions: list[ExceptionRecord] | None = None,
 ) -> BidSimulationResult:
     """Run deterministic what-if bid sizing with strict hard eligibility gate first.
 
@@ -339,75 +412,77 @@ def simulate_bid(
     """
     cfg = policy_config if policy_config is not None else load_policy_config()
 
-    eval_active_fields = active_fields
+    conflicts = bid_sizing_conflicts(active_fields, exceptions)
+    eval_active_fields = {key: field for key, field in active_fields.items() if key not in conflicts}
     eval_metrics = metrics
     eval_compliance_tests = compliance_tests
     eval_bid_request = bid_request
+    ovr_dec = _bid_decimal("offer_price_override", bid_request.offer_price_override, optional=True)
 
-    if bid_request.offer_price_override is not None:
-        ovr_dec = to_decimal(bid_request.offer_price_override)
-        if ovr_dec is not None and ovr_dec > 0:
-            ovr_str = decimal_to_str(ovr_dec)
-            sim_active = dict(active_fields)
-            orig_upper = sim_active.get("offer_price_upper")
-            if orig_upper is not None:
-                sim_active["offer_price_upper"] = orig_upper.model_copy(
+    if conflicts:
+        eval_bid_request = bid_request.model_copy(update={"offer_price_override": None})
+    elif ovr_dec is not None:
+        ovr_str = decimal_to_str(ovr_dec)
+        sim_active = dict(active_fields)
+        orig_upper = sim_active.get("offer_price_upper")
+        if orig_upper is not None:
+            sim_active["offer_price_upper"] = orig_upper.model_copy(
+                update={"value": ovr_str, "raw_value": ovr_str, "is_active": True}
+            )
+        else:
+            sim_active["offer_price_upper"] = ExtractedFieldRecord(
+                deal_id=deal.deal_id,
+                revision_id=deal.active_revision,
+                field_key="offer_price_upper",
+                field_name="Offer Price (Upper Band Override)",
+                category="issue",
+                raw_value=ovr_str,
+                value=ovr_str,
+                unit="INR",
+                source_tier=2,
+                citation=SourceCitation(
+                    doc_id="sim_override",
+                    file_name="BidSimulationOverride",
+                    section="offer_price_override",
+                    excerpt=f"Simulated offer price override: {ovr_str}",
+                    ocr_engine="manual",
+                ),
+                confidence=1.0,
+                validation_status="OVERRIDDEN",
+                is_active=True,
+            )
+        # Keep lower band <= simulated upper override so M-Cap reflects the override price cleanly
+        orig_lower = sim_active.get("offer_price_lower")
+        if orig_lower is not None:
+            lo_dec = to_decimal(orig_lower.value)
+            if lo_dec is not None and lo_dec > ovr_dec:
+                sim_active["offer_price_lower"] = orig_lower.model_copy(
                     update={"value": ovr_str, "raw_value": ovr_str, "is_active": True}
                 )
-            else:
-                sim_active["offer_price_upper"] = ExtractedFieldRecord(
-                    deal_id=deal.deal_id,
-                    revision_id=deal.active_revision,
-                    field_key="offer_price_upper",
-                    field_name="Offer Price (Upper Band Override)",
-                    category="issue",
-                    raw_value=ovr_str,
-                    value=ovr_str,
-                    unit="INR",
-                    source_tier=2,
-                    citation=SourceCitation(
-                        doc_id="sim_override",
-                        file_name="BidSimulationOverride",
-                        section="offer_price_override",
-                        excerpt=f"Simulated offer price override: {ovr_str}",
-                        ocr_engine="manual",
-                    ),
-                    confidence=1.0,
-                    validation_status="OVERRIDDEN",
-                    is_active=True,
-                )
-            # Keep lower band <= simulated upper override so M-Cap reflects the override price cleanly
-            orig_lower = sim_active.get("offer_price_lower")
-            if orig_lower is not None:
-                lo_dec = to_decimal(orig_lower.value)
-                if lo_dec is not None and lo_dec > ovr_dec:
-                    sim_active["offer_price_lower"] = orig_lower.model_copy(
-                        update={"value": ovr_str, "raw_value": ovr_str, "is_active": True}
-                    )
-            sim_metrics, _ = compute_metrics(
-                deal=deal,
-                active_fields=sim_active,
-                anchor_rows=[],
-                peer_rows=[],
-            )
-            # Clear offer_price_override on inner call to prevent recursive re-entry
-            sim_bid_req = bid_request.model_copy(update={"offer_price_override": None})
-            sim_tests, _, _ = evaluate_policy(
-                deal=deal,
-                active_fields=sim_active,
-                metrics=sim_metrics,
-                bid_request=sim_bid_req,
-                policy_config=cfg,
-            )
-            eval_active_fields = sim_active
-            eval_metrics = sim_metrics
-            eval_compliance_tests = sim_tests
-            eval_bid_request = sim_bid_req
+        sim_metrics, _ = compute_metrics(
+            deal=deal,
+            active_fields=sim_active,
+            anchor_rows=[],
+            peer_rows=[],
+        )
+        # Clear offer_price_override on inner call to prevent recursive re-entry
+        sim_bid_req = bid_request.model_copy(update={"offer_price_override": None})
+        sim_tests, _, _ = evaluate_policy(
+            deal=deal,
+            active_fields=sim_active,
+            metrics=sim_metrics,
+            bid_request=sim_bid_req,
+            policy_config=cfg,
+        )
+        eval_active_fields = sim_active
+        eval_metrics = sim_metrics
+        eval_compliance_tests = sim_tests
+        eval_bid_request = sim_bid_req
 
     baselines = _bank_capital_baselines(cfg, eval_active_fields)
-    mech = _compute_bid_mechanics(eval_active_fields, eval_bid_request, baselines)
+    mech = _compute_bid_mechanics(eval_active_fields, eval_bid_request, baselines, sizing_blocked=bool(conflicts))
 
-    if eval_compliance_tests is None:
+    if eval_compliance_tests is None and not conflicts:
         eval_compliance_tests, _, _ = evaluate_policy(
             deal=deal,
             active_fields=eval_active_fields,
@@ -421,9 +496,16 @@ def simulate_bid(
         if deal.segment == "MAINBOARD"
         else SME_HARD_ELIGIBILITY_RULES
     )
-    hard_blocks: list[str] = []
-    manual_review_warnings: list[str] = []
-    for test in eval_compliance_tests:
+    hard_blocks = [
+        f"{BID_CONFLICT_NOTICE}: Unresolved source conflict on '{key}' must be resolved by a REVIEWER before bid sizing."
+        for key in conflicts
+    ]
+    manual_review_warnings: list[str] = mech["exposure_warnings"]
+    if deal.segment == "MAINBOARD" and mech["group_unknown"]:
+        manual_review_warnings.append(
+            "MANUAL_REVIEW: existing_industry_group_allotment_cr is unknown. Verify group exposure before relying on headroom."
+        )
+    for test in eval_compliance_tests or ():
         if test.rule_key in hard_keys:
             if test.status == "FAIL":
                 hard_blocks.append(
@@ -461,7 +543,7 @@ def simulate_bid(
 
     bank_holding_pass = (holding_pct is not None) and (holding_pct < cap_pct)
     post_group_cr = existing_group_cr + expected_allot_cr
-    industry_group_pass = True if deal.segment == "SME" else (post_group_cr <= Decimal("50"))
+    industry_group_pass = deal.segment == "SME" or (not mech["group_unknown"] and post_group_cr <= Decimal("50"))
 
     nw_cr = baselines["net_worth_cr"]
     paidup_cr = baselines["paid_up_and_reserves_cr"]
@@ -549,9 +631,9 @@ def simulate_bid(
         lot_floored_allotment_cr=decimal_to_str(lot_floored_allot_cr),
         post_allotment_bank_holding_pct=decimal_to_str(holding_pct) if holding_pct is not None else "0",
         bank_holding_cap_pct=decimal_to_str(cap_pct),
-        bank_holding_pass=bank_holding_pass,
-        industry_group_post_allotment_cr=decimal_to_str(post_group_cr),
-        industry_group_pass=industry_group_pass,
+        bank_holding_pass=bank_holding_pass and not conflicts,
+        industry_group_post_allotment_cr="UNAVAILABLE" if mech["group_unknown"] else decimal_to_str(post_group_cr),
+        industry_group_pass=industry_group_pass and not conflicts,
         mainboard_or_sme_limit_cr=decimal_to_str(seg_limit_cr),
         mainboard_or_sme_headroom_before_cr=decimal_to_str(seg_headroom_before),
         mainboard_or_sme_headroom_after_cr=decimal_to_str(seg_headroom_after),
@@ -567,6 +649,7 @@ def evaluate_policy(
     metrics: list[CalculatedMetricRecord],
     bid_request: BidSimulationRequest | None = None,
     policy_config: dict[str, Any] | None = None,
+    exceptions: list[ExceptionRecord] | None = None,
 ) -> tuple[list[ComplianceTestRecord], BidSimulationResult, list[ExceptionRecord]]:
     """Evaluate all segment policy rules and compute deterministic bid sizing.
 
@@ -574,6 +657,7 @@ def evaluate_policy(
         Tuple of ``(compliance_tests, bid_simulation_result, policy_exceptions)``.
     """
     cfg = policy_config if policy_config is not None else load_policy_config()
+    deal_exceptions = exceptions
     deal_id = deal.deal_id
     rev_id = deal.active_revision
     policy_version = str(cfg.get("policy_version", deal.policy_version))
@@ -588,25 +672,35 @@ def evaluate_policy(
         eff_bid_req = bid_request
     else:
         fb_prop_app = _field_cr(active_fields, "proposed_application_cr")
+        stored_oversub = active_fields.get("expected_qib_oversubscription_x")
         fb_oversub = _field_decimal(active_fields, "expected_qib_oversubscription_x")
         fb_group = _field_cr(
             active_fields,
             "existing_industry_group_allotment_cr",
             "group_exposure_existing",
         )
+        if fb_prop_app is not None and (not fb_prop_app.is_finite() or fb_prop_app < 0):
+            fb_prop_app = None
+        if stored_oversub is not None and stored_oversub.value is not None and (
+            fb_oversub is None or not fb_oversub.is_finite() or fb_oversub <= 0
+        ):
+            # An invalid stored multiple leaves only a zero-addition policy snapshot.
+            fb_prop_app = None
+            fb_oversub = None
 
         bid_kwargs: dict[str, Any] = {
             "proposed_application_cr": (
                 decimal_to_str(fb_prop_app) if fb_prop_app is not None else "0"
             ),
-            "expected_qib_oversubscription_x": (
-                decimal_to_str(fb_oversub) if fb_oversub is not None else "1"
-            ),
         }
-        if fb_group is not None:
+        if fb_oversub is not None:
+            bid_kwargs["expected_qib_oversubscription_x"] = str(fb_oversub)
+        if fb_group is not None and fb_group.is_finite() and fb_group >= 0:
             bid_kwargs["existing_industry_group_allotment_cr"] = decimal_to_str(fb_group)
         eff_bid_req = BidSimulationRequest(**bid_kwargs)
-    mech = _compute_bid_mechanics(active_fields, eff_bid_req, baselines)
+    mech = _compute_bid_mechanics(
+        active_fields, eff_bid_req, baselines, sizing_blocked=bool(bid_sizing_conflicts(active_fields, deal_exceptions)),
+    )
     metrics_by_key = {m.metric_key: m for m in metrics}
 
     segment_cfg = cfg.get("segments", {}).get(deal.segment)
@@ -856,16 +950,20 @@ def evaluate_policy(
                 "group_exposure_existing",
             ]
             thresh = Decimal(str(rule_cfg.get("threshold", "50.0")))
-            existing_grp = mech["existing_group_cr"]
-            exp_allot = mech["expected_allot_cr"]
-            post_grp = existing_grp + exp_allot
             limit_amount = decimal_to_str(thresh)
-            current_util = decimal_to_str(existing_grp)
-            proposed_add = decimal_to_str(exp_allot)
-            post_util = decimal_to_str(post_grp)
-            actual_value = post_util
-            headroom = decimal_to_str(thresh - post_grp)
-            status = "PASS" if post_grp <= thresh else "FAIL"
+            if mech["group_unknown"]:
+                status = "MANUAL_REVIEW"
+                reviewer_note = "Existing industry/group exposure is unknown. Verify it before sizing a bid."
+            else:
+                existing_grp = mech["existing_group_cr"]
+                exp_allot = mech["expected_allot_cr"]
+                post_grp = existing_grp + exp_allot
+                current_util = decimal_to_str(existing_grp)
+                proposed_add = decimal_to_str(exp_allot)
+                post_util = decimal_to_str(post_grp)
+                actual_value = post_util
+                headroom = decimal_to_str(thresh - post_grp)
+                status = "PASS" if post_grp <= thresh else "FAIL"
 
         elif rule_key == "RULE_STOP_LOSS_5PCT":
             upstream_keys = ["offer_price_upper", "stop_loss_trigger_price", "stop_loss_drop_inr"]
@@ -1108,12 +1206,13 @@ def evaluate_policy(
                 )
             )
 
-    bid_result = simulate_bid(
+    bid_result = _simulate_bid(
         deal=deal,
         active_fields=active_fields,
         metrics=metrics,
         compliance_tests=tests,
         bid_request=eff_bid_req,
         policy_config=cfg,
+        exceptions=deal_exceptions,
     )
     return tests, bid_result, exceptions

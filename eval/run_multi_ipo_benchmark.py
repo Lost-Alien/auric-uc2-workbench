@@ -220,26 +220,69 @@ _TABLE_NIL_DASH = re.compile(
     rf"(?:(?<=\d)[ \t]+-[ \t]+(?={NUMBER})|(?<=borrowings)[ \t]+-[ \t]+(?={NUMBER}[ \t]+{NUMBER}))",
     re.IGNORECASE,
 )
+_COMPONENT_FOOTNOTE = re.compile(r"(?:[*^#@]+|\[\d+\]|(?<=[\d)%])\(\d+\))+$")
+_BORROWING_NIL = re.compile(
+    rf"(?im)(?:\b(?:borrowings|debt securities)(?:[^\r\n\d]*?)|{NUMBER})"
+    rf"[ \t]+(?:nil|[-–—])(?=[ \t]+{NUMBER}|[ \t]*$)"
+)
 
 
-def numeric_token_on_page(field: ExtractedFieldRecord, page_text: str) -> bool:
+def numeric_token_on_page(
+    field: ExtractedFieldRecord,
+    page_text: str,
+    page_texts: dict[tuple[str, int], str] | None = None,
+) -> bool:
     # The parser can convert crore, lakh and million values. Check the source token.
     raw_clean = _number_text(field.raw_value or "").strip()
     val_clean = _number_text(field.value or "").strip()
     norm_page = _number_text(page_text)
+    caveat = getattr(field, "caveat", None) or ""
+    if caveat.startswith("[CALCULATED] Sum of ") and field.field_key.startswith("total_debt_"):
+        tokens = raw_clean.split(" + ")
+        if len(tokens) != 2:
+            return False
+        caveat = _number_text(caveat)
+        component_pages = re.search(
+            rf"\({re.escape(tokens[0])}, p\.(\d+)\) \+ .+? \({re.escape(tokens[1])}, p\.(\d+)\)",
+            caveat,
+        )
+        if component_pages is None:
+            return False
+        cite = field.citation
+        if cite.page_number not in map(int, component_pages.groups()):
+            return False
+        counts: Counter[tuple[int, Decimal | None]] = Counter()
+        for token, page in zip(tokens, map(int, component_pages.groups()), strict=True):
+            source_text = page_text if page == cite.page_number else (page_texts or {}).get((cite.doc_id, page), "")
+            source_text = _number_text(source_text)
+            if token.casefold() in {"-", "–", "—", "nil"}:
+                expected = None
+                matches = _BORROWING_NIL.finditer(source_text)
+            else:
+                raw = RAW_NUMBER.fullmatch(_COMPONENT_FOOTNOTE.sub("", token).replace("–", "-"))
+                if raw is None:
+                    return False
+                expected = _decimal_token(raw["number"])
+                matches = _numeric_occurrences(expected, source_text.replace("–", "-"))
+            counts[page, expected] += 1
+            if sum(1 for _ in islice(matches, counts[page, expected])) < counts[page, expected]:
+                return False
+        return True
     if val_clean in {"0", "0.0", "0.00"} and raw_clean.casefold() in {"-", "nil", "not applicable"}:
         return raw_clean.casefold() in norm_page.casefold()
-    token = RAW_NUMBER.fullmatch(raw_clean)
-    if token is None:
-        token = RAW_NUMBER.fullmatch(val_clean)
-    if token is None:
-        return False
-    expected = _decimal_token(token["number"])
+    return _matches_numeric_token(raw_clean if RAW_NUMBER.fullmatch(raw_clean) else val_clean, norm_page)
+
+
+def _matches_numeric_token(raw: str, norm_page: str) -> bool:
+    token = RAW_NUMBER.fullmatch(raw)
+    return token is not None and next(_numeric_occurrences(_decimal_token(token["number"]), norm_page), None) is not None
+
+
+def _numeric_occurrences(expected: Decimal, norm_page: str) -> Iterable[re.Match[str]]:
     search_page = _TABLE_NIL_DASH.sub(" ", norm_page) if expected >= 0 else norm_page
-    return any(
-        expected == _decimal_token(match["parenthesized"] or match["plain"])
-        for match in PAGE_NUMBER_TOKEN.finditer(search_page)
-    )
+    for match in PAGE_NUMBER_TOKEN.finditer(search_page):
+        if expected == _decimal_token(match["parenthesized"] or match["plain"]):
+            yield match
 
 
 def _pct(numerator: int | Decimal, denominator: int) -> Decimal | None:
@@ -482,7 +525,7 @@ def strict_traceability(
         if not page_text.strip():
             reasons.append("PAGE_TEXT_UNAVAILABLE")
         elif field.unit in NUMERIC_UNITS and not numeric_token_on_page(
-            field, page_text
+            field, page_text, page_texts
         ):
             reasons.append("NUMERIC_TOKEN_MISSING")
         if reasons:
