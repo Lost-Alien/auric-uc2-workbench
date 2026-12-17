@@ -81,6 +81,7 @@ export default function ICNoteTab({
   const [humanSignoffRemarks, setHumanSignoffRemarks] = useState("");
 
   const isAuditor = role === "AUDITOR";
+  const canApprove = role === "REVIEWER";
 
   const fieldsById = useMemo(() => {
     const map = new Map<string, ExtractedFieldRecord>();
@@ -133,6 +134,7 @@ export default function ICNoteTab({
     sectionKey: string,
     status: SectionReviewStatus
   ) {
+    if (!canApprove || isHistoricalView) return;
     setBusySectionKey(sectionKey);
     setSectionErrors((prev) => ({ ...prev, [sectionKey]: "" }));
     try {
@@ -182,28 +184,15 @@ export default function ICNoteTab({
   return (
     <div className="space-y-4">
       {/* IC Note Evidence Tag Legend & Progress Header */}
-      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="rounded-lg bg-white border border-[#E4E0D8] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-            <h2 className="font-serif-display text-[21px] font-semibold text-[#15121C]">
+            <h2 className="text-sm font-semibold text-[#15121C]">
               Draft Investment Committee Note (10 Standard Sections)
             </h2>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center rounded bg-indigo-50 border border-[#E4E0D8] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5A5566]">
-              [EXTRACTED]
-            </span>
-            <span className="inline-flex items-center rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0D6E4F]">
-              [CALCULATED]
-            </span>
-            <span className="inline-flex items-center rounded bg-[#F3EFFA] border border-[#3B185F]/25 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#3B185F]">
-              [AI NARRATIVE]
-            </span>
-            <span className="text-stone-500">
-              Click any fact, metric, or citation pill to verify its source page crop.
-            </span>
-          </div>
+
         </div>
 
         <div className="flex items-center gap-2 text-xs">
@@ -223,7 +212,7 @@ export default function ICNoteTab({
         const statusStyle = sectionStatusBadgeStyle(sec.reviewer_status);
         const linkedFields = sec.verified_facts
           .map((id) => fieldsById.get(id))
-          .filter((f): f is ExtractedFieldRecord => Boolean(f));
+          .filter((f): f is ExtractedFieldRecord => Boolean(f?.value?.trim()));
         const linkedMetrics = sec.calculated_facts
           .map((id) => metricsById.get(id))
           .filter((m): m is CalculatedMetricRecord => Boolean(m));
@@ -275,12 +264,12 @@ export default function ICNoteTab({
 
                 <button
                   type="button"
-                  disabled={isAuditor || isHistoricalView || isBusy}
+                  disabled={!canApprove || isHistoricalView || isBusy}
                   onClick={() => void handleStatusAction(sec.section_key, "APPROVED")}
-                  title={isAuditor ? "AUDITOR role is strictly read-only" : "Mark section approved"}
+                  title={!canApprove ? "Section approval requires REVIEWER role" : "Mark section approved"}
                   className="inline-flex items-center gap-1 rounded-md bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200/80 disabled:opacity-45 disabled:cursor-not-allowed text-emerald-800 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
-                  {isAuditor ? (
+                  {!canApprove ? (
                     <Lock className="w-3 h-3" aria-hidden="true" />
                   ) : (
                     <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
@@ -290,9 +279,9 @@ export default function ICNoteTab({
 
                 <button
                   type="button"
-                  disabled={isAuditor || isHistoricalView || isBusy}
+                  disabled={!canApprove || isHistoricalView || isBusy}
                   onClick={() => void handleStatusAction(sec.section_key, "REJECTED")}
-                  title={isAuditor ? "AUDITOR role is strictly read-only" : "Flag section for revision"}
+                  title={!canApprove ? "Section approval requires REVIEWER role" : "Flag section for revision"}
                   className="inline-flex items-center gap-1 rounded-md border border-rose-200/80 bg-white hover:bg-rose-50 disabled:opacity-45 disabled:cursor-not-allowed text-[#9E1F3A] px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   <Flag className="w-3 h-3" aria-hidden="true" />
@@ -326,59 +315,6 @@ export default function ICNoteTab({
 
             {/* Section Evidence Body */}
             <div className="p-4 space-y-3 text-xs">
-              {/* [EXTRACTED] Block */}
-              {linkedFields.length > 0 && (
-                <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3 space-y-2">
-                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#5A5566]">
-                    [EXTRACTED] Verified Source Facts ({linkedFields.length})
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {linkedFields.map((f) => (
-                      <button
-                        key={f.field_id}
-                        type="button"
-                        onClick={() => onInspectField(f)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-[#F1EFE9] border border-[#E4E0D8] px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
-                      >
-                        <span className="text-stone-600">{f.field_name}:</span>
-                        <span className="font-mono font-semibold text-[#5A5566] tabular-nums">
-                          {formatExactFieldValue(f.value, f.unit)}
-                        </span>
-                        {f.citation.page_number !== null && (
-                          <span className="font-mono text-[9.5px] text-stone-400">
-                            [p.{f.citation.page_number}]
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* [CALCULATED] Block */}
-              {linkedMetrics.length > 0 && (
-                <div className="rounded-lg bg-[#F7F6F2] border border-emerald-200/80 p-3 space-y-2">
-                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0D6E4F]">
-                    [CALCULATED] Deterministic Python Decimal Outputs ({linkedMetrics.length})
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {linkedMetrics.map((m) => (
-                      <button
-                        key={m.metric_id}
-                        type="button"
-                        onClick={() => onInspectMetric(m)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
-                      >
-                        <span className="text-stone-600">{m.metric_name}:</span>
-                        <span className="font-mono font-semibold text-[#0D6E4F] tabular-nums">
-                          {m.display_value}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* [AI NARRATIVE] Block */}
               <div className="rounded-lg bg-white border border-[#3B185F]/20 p-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -446,6 +382,61 @@ export default function ICNoteTab({
                   </div>
                 )}
               </div>
+
+
+              {/* [EXTRACTED] Block */}
+              {linkedFields.length > 0 && (
+                <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] p-3 space-y-2">
+                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#5A5566]">
+                    [EXTRACTED] Verified Source Facts ({linkedFields.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {linkedFields.map((f) => (
+                      <button
+                        key={f.field_id}
+                        type="button"
+                        onClick={() => onInspectField(f)}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-[#F1EFE9] border border-[#E4E0D8] px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
+                      >
+                        <span className="text-stone-600">{f.field_name}:</span>
+                        <span className="font-mono font-semibold text-[#5A5566] tabular-nums">
+                          {formatExactFieldValue(f.value, f.unit)}
+                        </span>
+                        {f.citation.page_number !== null && (
+                          <span className="font-mono text-[9.5px] text-stone-400">
+                            [p.{f.citation.page_number}]
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* [CALCULATED] Block */}
+              {linkedMetrics.length > 0 && (
+                <div className="rounded-lg bg-[#F7F6F2] border border-emerald-200/80 p-3 space-y-2">
+                  <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0D6E4F]">
+                    [CALCULATED] Deterministic Python Decimal Outputs ({linkedMetrics.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {linkedMetrics.map((m) => (
+                      <button
+                        key={m.metric_id}
+                        type="button"
+                        onClick={() => onInspectMetric(m)}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] text-[#15121C] shadow-2xs cursor-pointer"
+                      >
+                        <span className="text-stone-600">{m.metric_name}:</span>
+                        <span className="font-mono font-semibold text-[#0D6E4F] tabular-nums">
+                          {m.display_value}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
 
               {/* Clickable Inline Citations */}
               {sec.sources.length > 0 && (

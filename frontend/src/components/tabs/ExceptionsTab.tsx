@@ -22,6 +22,7 @@ import type {
   ExceptionCategory,
   ExceptionRecord,
   ExtractedFieldRecord,
+  ResolveExceptionPayload,
   UserRole,
 } from "@/lib/types";
 
@@ -38,18 +39,14 @@ interface ExceptionsTabProps {
   ) => void;
   onResolveException: (
     exceptionId: string,
-    payload: {
-      selected_value: string;
-      selected_source: string;
-      rationale: string;
-      actor: string;
-    }
+    payload: ResolveExceptionPayload
   ) => Promise<void>;
 }
 
 const ALL_CATEGORIES: ExceptionCategory[] = [
   "CONFLICTING_VALUE",
   "MISSING_FIELD",
+  "MISSING_CRITICAL",
   "STALE_MARKET_DATA",
   "UNSUPPORTED_CALCULATION",
   "LOW_CONFIDENCE",
@@ -83,28 +80,29 @@ function ConflictResolverCard({
 }: ConflictResolverCardProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [rationale, setRationale] = useState("");
-  const [actor, setActor] = useState(
-    role === "ANALYST" ? "DCM Analyst" : "DCM VP Reviewer"
-  );
+  const [actor, setActor] = useState("DCM VP Reviewer");
   const [submitting, setSubmitting] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  const isAuditor = role === "AUDITOR";
+  const canResolve = role === "REVIEWER" && !isHistoricalView;
   const chosenCandidate =
     selectedIdx !== null ? exc.candidates[selectedIdx] ?? null : null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!canResolve || submitting || !rationale.trim()) return;
     setErrorBanner(null);
-    if (!chosenCandidate) {
+    if (!chosenCandidate?.value || !chosenCandidate.file_name) {
       setErrorBanner("Select one candidate source above before committing resolution.");
       return;
     }
     setSubmitting(true);
     try {
       await onResolveException(exc.exception_id, {
-        selected_value: String(chosenCandidate.value ?? ""),
-        selected_source: String(chosenCandidate.file_name ?? "Selected Source"),
+        selected_value: String(chosenCandidate.value),
+        selected_source: chosenCandidate.file_name,
+        selected_field_id: chosenCandidate.field_id && fieldsById.has(chosenCandidate.field_id)
+          ? chosenCandidate.field_id : undefined,
         rationale,
         actor: actor.trim() || "DCM VP Reviewer",
       });
@@ -128,7 +126,7 @@ function ConflictResolverCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B185F]">
           <GitMerge className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
-          Inline Conflict Resolution Drawer (Human Selection Required; Never Auto-Resolved)
+          Compare competing sources
         </div>
         <span className="font-mono text-[10.5px] text-stone-600">
           Target: {exc.target_key}
@@ -138,9 +136,9 @@ function ConflictResolverCard({
       {/* Side-by-side Tier Candidates */}
       <fieldset className="space-y-2">
         <legend className="text-[11px] font-semibold text-[#15121C] mb-1">
-          Select Authoritative Source Value (Side-by-Side Comparison)
+Select the authoritative source
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
           {exc.candidates.map((cand, idx) => {
             const isSuggested =
               Boolean(exc.suggested_tier1_id) &&
@@ -149,6 +147,8 @@ function ConflictResolverCard({
             const matchedField = cand.field_id
               ? fieldsById.get(String(cand.field_id))
               : undefined;
+            const excerpt = matchedField?.citation.excerpt ??
+              (typeof cand.excerpt === "string" ? cand.excerpt : "");
             const confPct =
               typeof cand.confidence === "number"
                 ? `${Math.round(cand.confidence * 100)}%`
@@ -163,18 +163,6 @@ function ConflictResolverCard({
                     : "bg-white border-[#E4E0D8] hover:border-[#3B185F]/40"
                 }`}
               >
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="radio"
-                    name={`conflict-${exc.exception_id}`}
-                    checked={isChecked}
-                    disabled={isAuditor || isHistoricalView}
-                    onChange={() => {
-                      setSelectedIdx(idx);
-                      setErrorBanner(null);
-                    }}
-                    className="mt-1 accent-[#3B185F]"
-                  />
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded bg-[#F1EFE9] text-[#5A5566] font-mono text-[10px] font-semibold px-1.5 py-0.5">
@@ -213,16 +201,34 @@ function ConflictResolverCard({
                       </div>
                     )}
                   </div>
-                </label>
+                {excerpt && (
+                  <blockquote className="mt-2 whitespace-pre-wrap border-l-2 border-[#CBBED8] pl-2 text-[11px] leading-relaxed text-[#15121C] [overflow-wrap:anywhere]">
+                    {excerpt}
+                  </blockquote>
+                )}
+                {!excerpt && <p className="mt-2 text-[11px] text-stone-600">Source excerpt unavailable.</p>}
 
-                <div className="mt-2 pt-2 border-t border-[#E4E0D8] flex justify-end">
+                <div className="mt-2 flex flex-wrap justify-between gap-2 border-t border-[#E4E0D8] pt-2">
+                  <button
+                    type="button"
+                    aria-pressed={isChecked}
+                    disabled={!canResolve || !cand.value || !cand.file_name || submitting}
+                    onClick={() => {
+                      setSelectedIdx(idx);
+                      setErrorBanner(null);
+                      onInspectCandidate(cand, exc, matchedField);
+                    }}
+                    className="text-[11px] font-semibold text-[#3B185F] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isChecked ? "Source Selected" : "Select This Source"}
+                  </button>
                   <button
                     type="button"
                     onClick={() => onInspectCandidate(cand, exc, matchedField)}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3B185F] hover:underline cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                    Inspect Evidence in Right Rail
+                    Inspect evidence
                   </button>
                 </div>
               </div>
@@ -231,6 +237,12 @@ function ConflictResolverCard({
         </div>
       </fieldset>
 
+      {role !== "REVIEWER" && <p className="text-[11px] text-[#5A5566]">Resolution requires REVIEWER role</p>}
+      {chosenCandidate && (
+        <p aria-live="polite" className="text-[11px] text-[#3B185F]">
+          Selected value {formatExactFieldValue(chosenCandidate.value, chosenCandidate.unit ?? "TEXT")} ? {chosenCandidate.file_name}
+        </p>
+      )}
       {errorBanner && (
         <div
           role="alert"
@@ -252,7 +264,7 @@ function ConflictResolverCard({
           <textarea
             id={`rationale-${exc.exception_id}`}
             rows={2}
-            disabled={isAuditor || isHistoricalView}
+            disabled={!canResolve}
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
             placeholder="Document why this source takes precedence (e.g., Tier 1 RHP audited restated table supersedes public portal snapshot)."
@@ -271,7 +283,7 @@ function ConflictResolverCard({
             <input
               id={`actor-${exc.exception_id}`}
               type="text"
-              disabled={isAuditor || isHistoricalView}
+              disabled={!canResolve}
               value={actor}
               onChange={(e) => setActor(e.target.value)}
               className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
@@ -280,10 +292,10 @@ function ConflictResolverCard({
 
           <button
             type="submit"
-            disabled={submitting || isAuditor || isHistoricalView}
+            disabled={submitting || !canResolve || !chosenCandidate || !rationale.trim()}
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
-            {isAuditor && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+            {!canResolve && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
             {submitting
               ? "Resolving & Cascading..."
               : `Resolve & Save v${activeRevision + 1}`}
@@ -322,17 +334,16 @@ function ManualExceptionResolverCard({
   const [inputValue, setInputValue] = useState(initialValue);
   const [sourceRef, setSourceRef] = useState(initialSource);
   const [rationale, setRationale] = useState("");
-  const [actor, setActor] = useState(
-    role === "ANALYST" ? "DCM Analyst" : "DCM VP Reviewer"
-  );
+  const [actor, setActor] = useState("DCM VP Reviewer");
   const [submitting, setSubmitting] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  const isAuditor = role === "AUDITOR";
-  const isMissing = exc.category === "MISSING_FIELD";
+  const canResolve = role === "REVIEWER" && !isHistoricalView;
+  const isMissing = exc.category === "MISSING_FIELD" || exc.category === "MISSING_CRITICAL";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!canResolve || submitting || !rationale.trim()) return;
     setErrorBanner(null);
     if (!inputValue.trim()) {
       setErrorBanner(
@@ -379,6 +390,7 @@ function ManualExceptionResolverCard({
         </span>
       </div>
 
+      {role !== "REVIEWER" && <p className="text-[11px] text-[#5A5566]">Resolution requires REVIEWER role</p>}
       {errorBanner && (
         <div
           role="alert"
@@ -401,7 +413,7 @@ function ManualExceptionResolverCard({
           <input
             id={`manual-val-${exc.exception_id}`}
             type="text"
-            disabled={isAuditor || isHistoricalView}
+            disabled={!canResolve}
             value={inputValue}
             onChange={(e) => {
               setInputValue(e.target.value);
@@ -426,7 +438,7 @@ function ManualExceptionResolverCard({
           <input
             id={`manual-src-${exc.exception_id}`}
             type="text"
-            disabled={isAuditor || isHistoricalView}
+            disabled={!canResolve}
             value={sourceRef}
             onChange={(e) => setSourceRef(e.target.value)}
             placeholder="e.g., RHP p. 142 / CARE Rating Letter / NSE Filing"
@@ -446,7 +458,7 @@ function ManualExceptionResolverCard({
           <textarea
             id={`manual-rationale-${exc.exception_id}`}
             rows={2}
-            disabled={isAuditor || isHistoricalView}
+            disabled={!canResolve}
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
             placeholder={
@@ -469,7 +481,7 @@ function ManualExceptionResolverCard({
             <input
               id={`manual-actor-${exc.exception_id}`}
               type="text"
-              disabled={isAuditor || isHistoricalView}
+              disabled={!canResolve}
               value={actor}
               onChange={(e) => setActor(e.target.value)}
               className="w-full rounded-md border border-[#C8BBA7] bg-white px-2.5 py-1.5 text-xs text-[#15121C] disabled:bg-stone-100"
@@ -478,17 +490,17 @@ function ManualExceptionResolverCard({
 
           <button
             type="submit"
-            disabled={submitting || isAuditor || isHistoricalView}
+            disabled={submitting || !canResolve || !rationale.trim()}
             title={
-              isAuditor
-                ? "AUDITOR role is strictly read-only"
+              role !== "REVIEWER"
+                ? "Resolution requires REVIEWER role"
                 : isHistoricalView
                 ? "Switch to latest revision to resolve exceptions"
                 : undefined
             }
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-[#C2531A] hover:bg-[#A94615] disabled:opacity-45 disabled:cursor-not-allowed text-white px-3 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
-            {isAuditor && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+            {!canResolve && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
             {submitting
               ? "Resolving & Cascading..."
               : `Resolve & Save v${activeRevision + 1}`}
@@ -623,11 +635,13 @@ export default function ExceptionsTab({
               exc.status === "OPEN" && exc.category === "CONFLICTING_VALUE";
             const isOpenManualResolvable =
               exc.status === "OPEN" &&
-              (exc.category === "MISSING_FIELD" || exc.category === "LOW_CONFIDENCE");
+              (exc.category === "MISSING_FIELD" || exc.category === "MISSING_CRITICAL" || exc.category === "LOW_CONFIDENCE");
 
             return (
               <article
                 key={exc.exception_id}
+                id={`exception-${exc.exception_id}`}
+                tabIndex={-1}
                 className={`rounded-xl bg-white border p-4 shadow-xs ${
                   exc.status === "OPEN"
                     ? exc.severity === "CRITICAL" || exc.severity === "HIGH"

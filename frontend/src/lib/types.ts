@@ -38,6 +38,7 @@ export type ValidationStatus =
 
 export type ExceptionCategory =
   | "MISSING_FIELD"
+  | "MISSING_CRITICAL"
   | "CONFLICTING_VALUE"
   | "STALE_MARKET_DATA"
   | "UNSUPPORTED_CALCULATION"
@@ -47,7 +48,7 @@ export type ExceptionCategory =
   | "RECONCILIATION_DIFF";
 
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
-export type ComplianceStatus = "PASS" | "FAIL" | "CONDITIONAL" | "MANUAL_REVIEW";
+export type ComplianceStatus = "PASS" | "FAIL" | "CONDITIONAL" | "MANUAL_REVIEW" | "NOT_APPLICABLE";
 export type EvidenceTag = "EXTRACTED" | "CALCULATED" | "AI_NARRATIVE" | "HUMAN_REVIEW";
 export type SectionReviewStatus = "DRAFT" | "NEEDS_RE_REVIEW" | "APPROVED" | "REJECTED";
 export type UserRole = "ANALYST" | "REVIEWER" | "AUDITOR";
@@ -164,6 +165,7 @@ export interface ExtractedFieldRecord {
   citation: SourceCitation;
   confidence: number;
   validation_status: ValidationStatus;
+  evidence?: EvidenceTag;
   is_active: boolean;
   is_mandatory: boolean;
   criticality: "CRITICAL" | "NON_CRITICAL";
@@ -217,6 +219,7 @@ export interface ComplianceTestRecord {
   proposed_addition: string | null;
   post_bid_utilisation: string | null;
   headroom: string | null;
+  pre_bid_headroom?: string | null;
   status: ComplianceStatus;
   auto_blocked_reason: string | null;
   upstream_keys: string[];
@@ -350,6 +353,7 @@ export interface BidSimulationRequest {
 export interface BidSimulationResult {
   is_deal_eligible: boolean;
   blocking_reasons: string[];
+  blockers?: string[];
   offer_price_used: string;
   lot_size: number;
   proposed_application_cr: string;
@@ -475,6 +479,7 @@ export interface OverrideResponse {
 export interface ResolveExceptionPayload {
   selected_value: string;
   selected_source: string;
+  selected_field_id?: string;
   rationale: string;
   actor: string;
 }
@@ -521,6 +526,7 @@ export interface TraceabilityReport {
 }
 
 export type WorkbenchTab =
+  | "brief"
   | "facts"
   | "metrics"
   | "policy"

@@ -253,7 +253,7 @@ export async function resolveException(
     `/api/deals/${encodeURIComponent(dealId)}/exceptions/${encodeURIComponent(exceptionId)}/resolve`,
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payload), // Retain the candidate ID when the caller selected a specific source.
     },
     role
   );

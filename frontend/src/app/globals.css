@@ -118,6 +118,18 @@ dialog.auric-lightbox {
   scrollbar-width: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .auric-tablist { scroll-behavior: smooth; }
+}
+
+.auric-workspace {
+  container-type: inline-size;
+}
+
+@container (min-width: 510px) {
+  .auric-brief-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .auric-tablist::-webkit-scrollbar {
   display: none;
 }
@@ -212,6 +224,12 @@ input[type="range"].auric-slider {
   .auric-table tbody tr { background-color: white; }
 }
 .auric-table th, .auric-table td { overflow-wrap: anywhere; }
+.auric-policy-table thead th,
+.auric-policy-table td { white-space: nowrap; }
+.auric-policy-table tbody th {
+  min-width: 15rem;
+  overflow-wrap: normal;
+}
 .font-mono { font-variant-numeric: tabular-nums; }
 h2, h3, h4 { letter-spacing: -0.01em; }
 
