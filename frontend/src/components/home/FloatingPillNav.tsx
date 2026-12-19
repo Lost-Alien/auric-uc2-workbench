@@ -1,65 +1,195 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Cascade", href: "#cascade" },
-  { label: "Architecture", href: "#architecture" },
-  { label: "Workbench", href: "#workbench-preview" },
-  { label: "Benchmarks", href: "#benchmarks" },
+  { id: "cascade", label: "Cascade", href: "#cascade" },
+  { id: "architecture", label: "Architecture", href: "#architecture" },
+  { id: "workbench-preview", label: "Workbench", href: "#workbench-preview" },
+  { id: "benchmarks", label: "Benchmarks", href: "#benchmarks" },
 ];
 
 export default function FloatingPillNav() {
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-22% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
     <motion.header
-      initial={{ y: -20, opacity: 0 }}
+      initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 220, damping: 26 }}
-      className="fixed inset-x-0 top-4 z-50 px-3 sm:px-5"
+      transition={{ type: "spring", stiffness: 240, damping: 28 }}
+      className="fixed inset-x-0 top-3.5 z-50 px-3 sm:px-5"
     >
-      <nav
-        aria-label="Primary navigation"
-        className="mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-full border border-white/15 bg-[#0D0816]/90 px-2.5 py-2 shadow-[0_14px_44px_rgba(6,3,12,0.52)] backdrop-blur-xl sm:gap-4 sm:px-3.5"
-      >
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-full py-0.5 pl-1 pr-2 text-white transition-opacity hover:opacity-90"
+      <div className="relative mx-auto max-w-4xl">
+        <nav
+          aria-label="Primary navigation"
+          className="flex items-center justify-between gap-2 rounded-full border border-white/14 bg-[#0B0712]/88 px-2.5 py-1.5 shadow-[0_14px_44px_rgba(4,2,10,0.52)] backdrop-blur-xl sm:gap-4 sm:px-3"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-300/35 bg-gradient-to-br from-[#3B185F] to-[#C2531A] font-serif-display text-sm font-bold text-white shadow-inner"
-          >
-            A
-          </span>
-          <span className="font-serif-display text-base font-semibold tracking-[0.06em] text-white">
-            AURIC
-          </span>
-        </Link>
-
-        <div className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-xs font-medium tracking-[0.01em] text-white/68 transition-colors hover:text-white"
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-
-        <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
           <Link
-            href="/workbench"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F7F6F2] px-3.5 py-1.5 text-xs font-semibold text-[#0D0816] transition-colors hover:bg-[#F2B58F] sm:px-4 sm:py-2"
+            href="/"
+            className="auric-press flex shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-2 text-white hover:opacity-90"
           >
-            <span>Launch Workbench</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-300/35 bg-gradient-to-br from-[#3B185F] to-[#C2531A] font-serif-display text-sm font-bold text-white"
+            >
+              A
+            </span>
+            <span
+              translate="no"
+              className="font-serif-display text-[15px] font-semibold tracking-[0.06em] text-white"
+            >
+              AURIC
+            </span>
           </Link>
-        </motion.div>
-      </nav>
+
+          <div className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    isActive ? "text-white" : "text-white/70 hover:text-white"
+                  }`}
+                >
+                  {isActive ? (
+                    <motion.span
+                      layoutId="navActivePill"
+                      transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                      className="absolute inset-0 rounded-full border border-white/14 bg-white/[0.11]"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{item.label}</span>
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href="/workbench"
+              className="auric-press hidden min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F7F6F2] px-4 py-1.5 text-xs font-semibold text-[#0B0712] hover:bg-[#F2B58F] md:inline-flex"
+            >
+              <span>Open Workbench</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/workbench"
+              className="auric-press inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#F7F6F2] px-3.5 text-xs font-semibold text-[#0B0712] hover:bg-[#F2B58F] md:hidden"
+            >
+              <span>Workbench</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-sheet"
+              className="auric-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/14 bg-white/[0.06] text-white hover:bg-white/[0.12] md:hidden"
+            >
+              {menuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </nav>
+
+        <AnimatePresence>
+          {menuOpen ? (
+            <motion.div
+              id="mobile-nav-sheet"
+              role="region"
+              aria-label="Mobile navigation menu"
+              initial={{ opacity: 0, scale: 0.96, y: -6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              style={{ transformOrigin: "top right", overscrollBehavior: "contain" }}
+              className="mt-2 overflow-hidden rounded-2xl border border-white/14 bg-[#0B0712]/96 p-2 shadow-[0_22px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl md:hidden"
+            >
+              <div className="flex flex-col">
+                {NAV_LINKS.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`auric-press flex min-h-11 items-center justify-between rounded-xl px-4 text-sm font-medium ${
+                        isActive
+                          ? "bg-white/[0.1] text-white"
+                          : "text-white/78 hover:bg-white/[0.06] hover:text-white"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive ? (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#F2B58F]" aria-hidden="true" />
+                      ) : null}
+                    </a>
+                  );
+                })}
+                <div className="mt-1.5 border-t border-white/10 pt-1.5">
+                  <Link
+                    href="/workbench"
+                    onClick={() => setMenuOpen(false)}
+                    className="auric-press flex min-h-11 items-center justify-between rounded-xl bg-[#F7F6F2] px-4 text-sm font-semibold text-[#0B0712] hover:bg-[#F2B58F]"
+                  >
+                    <span>Open Workbench</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
     </motion.header>
   );
 }

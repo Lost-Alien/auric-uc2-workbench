@@ -37,15 +37,20 @@
   --scrollbar-track: #EDE6DA;
   --scrollbar-dark-thumb: #7B5BA3;
   --scrollbar-dark-track: #25133B;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Institutional tabular numerals for every financial figure */
+/* Institutional lining tabular numerals for every financial figure */
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
 }
 
 .font-serif-display {
   font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
 }
 
 /* Accessible focus outlines across all controls */
@@ -275,7 +280,7 @@ h2, h3, h4 { letter-spacing: -0.01em; }
 .auric-facts-table th, .auric-facts-table td { padding-inline: 0.625rem; }
 .auric-facts-table .auric-quality { flex-wrap: wrap; border: 0; padding: 0; border-radius: 0; background: transparent; }
 
-/* Product overview institutional textures and restrained motion */
+/* Product overview institutional textures and GPU-composited motion */
 .auric-ledger-bg {
   background-image:
     linear-gradient(to right, rgba(59, 24, 95, 0.04) 1px, transparent 1px),
@@ -285,25 +290,62 @@ h2, h3, h4 { letter-spacing: -0.01em; }
 
 .auric-obsidian-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
 .auric-hero-spotlight {
   background:
-    radial-gradient(ellipse 68% 52% at 50% 0%, rgba(98, 46, 158, 0.28), rgba(194, 83, 26, 0.08) 48%, transparent 74%),
-    radial-gradient(circle at 82% 28%, rgba(194, 83, 26, 0.09), transparent 36%);
+    radial-gradient(ellipse 68% 50% at 50% 0%, rgba(92, 42, 148, 0.24), rgba(194, 83, 26, 0.07) 46%, transparent 74%),
+    radial-gradient(circle at 80% 24%, rgba(194, 83, 26, 0.08), transparent 34%);
 }
 
 .auric-dispute-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(245, 158, 11, 0.28),
-    rgba(245, 158, 11, 0.28) 8px,
-    rgba(245, 158, 11, 0.1) 8px,
-    rgba(245, 158, 11, 0.1) 16px
+    rgba(245, 158, 11, 0.34),
+    rgba(245, 158, 11, 0.34) 8px,
+    rgba(245, 158, 11, 0.12) 8px,
+    rgba(245, 158, 11, 0.12) 16px
   );
+}
+
+.auric-press {
+  transition:
+    transform 150ms var(--ease-out-strong),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+  touch-action: manipulation;
+}
+
+.auric-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .auric-hover-lift {
+    transition: transform 200ms var(--ease-out-strong), border-color 180ms ease;
+  }
+  .auric-hover-lift:hover {
+    transform: translateY(-2px);
+  }
+  .auric-sheet-stack:hover .auric-sheet-1 {
+    transform: translate3d(-14px, -6px, 0) rotate(-7deg);
+  }
+  .auric-sheet-stack:hover .auric-sheet-2 {
+    transform: translate3d(0px, -10px, 0) rotate(-1deg);
+  }
+  .auric-sheet-stack:hover .auric-sheet-3 {
+    transform: translate3d(14px, -4px, 0) rotate(6deg);
+  }
+}
+
+.auric-sheet-1,
+.auric-sheet-2,
+.auric-sheet-3 {
+  transition: transform 260ms var(--ease-out-strong);
 }
 
 @keyframes auricFlowDash {
@@ -320,26 +362,33 @@ h2, h3, h4 { letter-spacing: -0.01em; }
   animation: auricFlowDash 1.8s linear infinite;
 }
 
-@keyframes auricScanHairline {
+@keyframes auricScanBeam {
   0%,
   100% {
-    top: 8%;
-    opacity: 0.25;
+    transform: translate3d(0, 6%, 0);
+    opacity: 0.35;
   }
   12%,
   88% {
-    opacity: 0.95;
+    opacity: 0.92;
   }
   50% {
-    top: 88%;
+    transform: translate3d(0, 82%, 0);
   }
 }
 
-.auric-scan-hairline {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #e87539 18%, #f8c49e 50%, #e87539 82%, transparent);
-  box-shadow: 0 0 12px rgba(232, 117, 57, 0.65);
-  animation: auricScanHairline 3.8s ease-in-out infinite;
+.auric-scan-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #e87539 0px,
+    #f8c49e 1.5px,
+    rgba(232, 117, 57, 0.16) 10px,
+    transparent 20px
+  );
+  animation: auricScanBeam 3.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,10 +396,17 @@ h2, h3, h4 { letter-spacing: -0.01em; }
     scroll-behavior: auto !important;
   }
   .auric-flow-dash,
-  .auric-scan-hairline {
+  .auric-scan-beam {
     animation: none !important;
   }
-  .auric-scan-hairline {
+  .auric-scan-beam {
     opacity: 0 !important;
+  }
+  .auric-press:active,
+  .auric-hover-lift:hover,
+  .auric-sheet-stack:hover .auric-sheet-1,
+  .auric-sheet-stack:hover .auric-sheet-2,
+  .auric-sheet-stack:hover .auric-sheet-3 {
+    transform: none !important;
   }
 }
