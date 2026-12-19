@@ -101,7 +101,7 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). API documentation is at [localhost:8000/docs](http://localhost:8000/docs).
+Open [localhost:3000](http://localhost:3000) for the product overview and [localhost:3000/workbench](http://localhost:3000/workbench) for the interactive review workbench. API documentation is at [localhost:8000/docs](http://localhost:8000/docs).
 
 ## Local bank baselines and official pack setup
 

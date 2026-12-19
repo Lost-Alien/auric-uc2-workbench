@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, FileSpreadsheet, FileText, History, Plus, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ChevronDown, Download, FileSpreadsheet, FileText, History, Plus, RefreshCw } from "lucide-react";
 import {
   AuricApiError,
   downloadExportFile,
@@ -227,10 +228,21 @@ export default function TopHeaderBar({
   return (
     <header className="h-14 shrink-0 bg-[#160F24] border-b border-white/10 text-white flex items-center justify-between gap-3 px-4 z-30">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2 shrink-0">
+        <Link
+          href="/"
+          title="AURIC Product Overview"
+          className="flex items-center gap-2 shrink-0 hover:opacity-90 transition-opacity"
+        >
           <img src="/auric-icon.png" alt="" width={26} height={26} className="rounded object-contain" />
           <span className="tracking-tight font-semibold text-sm">AURIC</span>
-        </div>
+        </Link>
+        <Link
+          href="/"
+          className="hidden xl:inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-white/70 hover:text-white hover:bg-white/8 transition-colors shrink-0"
+        >
+          <ArrowLeft className="w-3 h-3" aria-hidden="true" />
+          Overview
+        </Link>
         <span className="h-5 w-px bg-white/15 shrink-0" aria-hidden="true" />
         <div className="relative min-w-0" ref={workspaceRef} onKeyDown={handleMenuKeys}>
           <button type="button" aria-haspopup="menu" aria-expanded={workspaceOpen} aria-controls="workspace-menu"

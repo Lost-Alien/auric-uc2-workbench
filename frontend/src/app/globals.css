@@ -274,3 +274,75 @@ h2, h3, h4 { letter-spacing: -0.01em; }
 .auric-facts-table { table-layout: fixed; }
 .auric-facts-table th, .auric-facts-table td { padding-inline: 0.625rem; }
 .auric-facts-table .auric-quality { flex-wrap: wrap; border: 0; padding: 0; border-radius: 0; background: transparent; }
+
+/* Product overview institutional textures & restrained motion */
+.auric-ledger-bg {
+  background-image:
+    linear-gradient(to right, rgba(59, 24, 95, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 24, 95, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.auric-obsidian-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.auric-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.auric-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes auricFlowDash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.auric-flow-dash {
+  stroke-dasharray: 5 7;
+  animation: auricFlowDash 1.8s linear infinite;
+}
+
+@keyframes auricPulseOnce {
+  0% {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auric-pulse-once {
+  animation: auricPulseOnce 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .auric-flow-dash,
+  .auric-pulse-once {
+    animation: none !important;
+  }
+  .auric-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
