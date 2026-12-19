@@ -2,7 +2,7 @@
   "name": "auric-workbench",
   "version": "1.0.0",
   "private": true,
-  "description": "AURIC — IPO Committee Review Workbench (AUreka 2026 Track UC2 · Team The Orchestrators)",
+  "description": "AURIC · IPO Committee Review Workbench (AUreka 2026 Track UC2 · Team The Orchestrators)",
   "author": "Dev Kumar Sharma <devkumar31478@gmail.com>",
   "license": "MIT",
   "scripts": {
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
+    "motion": "^15.0.3",
     "next": "^15.3.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
