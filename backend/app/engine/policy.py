@@ -1173,6 +1173,13 @@ def evaluate_policy(
                 f"Policy '{policy_version}' / clause '{clause}' is unverified; confirm stop-loss terms."
             )
 
+        pre_bid_headroom: str | None = None
+        if limit_amount is not None and current_util is not None:
+            lim_dec = to_decimal(limit_amount)
+            cur_dec = to_decimal(current_util)
+            if lim_dec is not None and cur_dec is not None and lim_dec.is_finite() and cur_dec.is_finite():
+                pre_bid_headroom = decimal_to_str(lim_dec - cur_dec)
+
         rec = ComplianceTestRecord(
             deal_id=deal_id,
             revision_id=rev_id,
@@ -1187,6 +1194,7 @@ def evaluate_policy(
             current_utilisation=current_util,
             proposed_addition=proposed_add,
             post_bid_utilisation=post_util,
+            pre_bid_headroom=pre_bid_headroom,
             headroom=headroom,
             status=status,
             auto_blocked_reason=auto_blocked_reason,

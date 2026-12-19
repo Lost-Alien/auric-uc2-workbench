@@ -228,6 +228,7 @@ class ComplianceTestRecord(BaseModel):
     current_utilisation: str | None = None
     proposed_addition: str | None = None
     post_bid_utilisation: str | None = None
+    pre_bid_headroom: str | None = None
     headroom: str | None = None
     status: ComplianceStatus
     auto_blocked_reason: str | None = None

@@ -367,3 +367,57 @@ def test_derived_total_debt_uses_both_disclosed_tokens(parse_pages, split_pages)
     missing = pages[second_page].replace(second_row, "Borrowings 7,083.29 7,688.26")
     page_texts[(debt.citation.doc_id, second_page)] = missing
     assert not numeric_token_on_page(debt, missing if not split_pages else pages[4], page_texts)
+
+
+def test_pre_bid_headroom_computed_and_masked_for_auditor():
+    from app.engine.policy import evaluate_policy
+    from app.exports._helpers import MASKED_PLACEHOLDER
+    from app.exports.audit_exporter import mask_bundle_for_role
+
+    deal = DealSummary(issuer_name="SYNTHETIC DEMO DATA")
+    base_field = ExtractedFieldRecord(
+        deal_id=deal.deal_id, field_key="offer_price_upper", field_name="Upper Offer Price",
+        value="100", unit="INR", category="issue",
+        citation=SourceCitation(doc_id="syn", file_name="SYNTHETIC.pdf", section="Offer"),
+    )
+    active = {
+        "offer_price_upper": base_field,
+        "post_issue_shares": base_field.model_copy(update={
+            "field_key": "post_issue_shares", "value": "200000000", "unit": "SHARES",
+        }),
+        "existing_industry_group_allotment_cr": base_field.model_copy(update={
+            "field_key": "existing_industry_group_allotment_cr", "value": "17.00", "unit": "INR_CR",
+        }),
+    }
+    req = BidSimulationRequest(
+        proposed_application_cr="15.00",
+        expected_qib_oversubscription_x="1",
+        existing_industry_group_allotment_cr="17.00",
+        existing_mainboard_pipeline_cr="2300.00",
+        existing_equity_portfolio_cr="15.00",
+        existing_sme_pipeline_cr="0",
+    )
+    tests, _, _ = evaluate_policy(deal, active, [], bid_request=req)
+    by_key = {t.rule_key: t for t in tests}
+
+    # Verify exact Decimal pre_bid_headroom = limit_amount - current_utilisation (both zero and non-zero).
+    mb_total = by_key["RULE_INTERNAL_TOTAL_MAINBOARD_15PCT_NW"]
+    assert Decimal(mb_total.current_utilisation) == Decimal("2300.00")
+    assert Decimal(mb_total.pre_bid_headroom) == Decimal(mb_total.limit_amount) - Decimal("2300.00")
+    assert Decimal(mb_total.headroom) == Decimal(mb_total.pre_bid_headroom) - Decimal("15.00")
+
+    cme_agg = by_key["RULE_REG_TOTAL_CME_40PCT"]
+    assert Decimal(cme_agg.current_utilisation) > 0
+    assert Decimal(cme_agg.pre_bid_headroom) == Decimal(cme_agg.limit_amount) - Decimal(cme_agg.current_utilisation)
+
+    grp = by_key["RULE_INDUSTRY_GROUP_50CR"]
+    assert Decimal(grp.pre_bid_headroom) == Decimal("33.00")
+    assert Decimal(grp.headroom) == Decimal("18.00")
+
+    # AUDITOR masking MUST redact pre_bid_headroom on restricted bank-baseline rules.
+    bundle = DealBundle(deal=deal, fields=list(active.values()), compliance_tests=tests)
+    masked = mask_bundle_for_role(bundle, "AUDITOR")
+    masked_by_key = {t.rule_key: t for t in masked.compliance_tests}
+    assert masked_by_key["RULE_INTERNAL_TOTAL_MAINBOARD_15PCT_NW"].pre_bid_headroom == MASKED_PLACEHOLDER
+    assert masked_by_key["RULE_REG_TOTAL_CME_40PCT"].pre_bid_headroom == MASKED_PLACEHOLDER
+    assert masked_by_key["RULE_INDUSTRY_GROUP_50CR"].pre_bid_headroom == MASKED_PLACEHOLDER

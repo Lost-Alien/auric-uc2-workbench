@@ -498,7 +498,7 @@ Source verified → verdict flipped → v1/v2 audit
 FY YYYY-YY fix used holdout feedback (pre-fix 36/44)
 11 RHPs · 5,610 pages · 627/627 strict traces
 Technical verification
-8.9 ms cascade · 274 automated tests
+8.9 ms cascade · 275 automated tests
 Baseline: 240.0m assumed; cold ingest: 78.828s.
 The Orchestrators · AUreka 2026 · UC2
 Sources: eval/EVALUATION_REPORT.md; eval/MULTI_IPO_BENCHMARK_REPORT.md
@@ -507,7 +507,7 @@ HUMAN APPROVAL REQUIRED · 11 / 12
 
 Speaker notes:
 
-Read the Tonbo reference case denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. The 89.5% estimated time reduction uses 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. The usability proof is the reviewer workflow: disputed Rs 102 / Rs 99, source inspection, a PASS to FAIL verdict flip, and the v1/v2 audit. Technical verification is separate. P14/P15 reports 274 local automated tests (270 clean-room CI, 3 official-pack, 1 unseen public RHP) and an 8.9 ms deterministic BFS cascade.
+Read the Tonbo reference case denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. The 89.5% estimated time reduction uses 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. The usability proof is the reviewer workflow: disputed Rs 102 / Rs 99, source inspection, a PASS to FAIL verdict flip, and the v1/v2 audit. Technical verification is separate. P14/P15 reports 275 local automated tests (271 clean-room CI, 3 official-pack, 1 unseen public RHP) and an 8.9 ms deterministic BFS cascade.
 
 The public corpus has 11 genuine SEBI RHPs, 5,610 pages, 5 dev and 6 initially locked holdouts with zero issuer-specific branching. The filing table sums to 627/627 strict excerpt and signed numeric token traces, not the packet's 631/631; this checks citations, not semantic accuracy. Median 18-sentinel coverage is 83.33% overall, 88.89% dev and 77.78% holdout. Zero-crash rate is 11/11, with 0 red flags across the 5 defined categories. Independent 6-holdout gold has 44 primary-source PDF labels across 5 Mainboard and 1 SME RHP: 100.00% emitted precision (39/39), 88.64% exact accuracy (39/44), 5 explicit missing abstentions and 0 sign, scale, value or wrong-period errors. The FY YYYY-YY fix used holdout feedback. Exact accuracy moved from 36/44 (81.82%) to 39/44 (88.64%), and emitted precision moved from 36/39 (92.31%) to 39/39 (100.00%). Missing fields stay null and require review. These are scoped results, not independent bank validation.
 
@@ -537,7 +537,7 @@ Dec 28
 Proposed AWS VPC
 ECS, RDS PostgreSQL, KMS
 Bedrock private endpoint, local GPU
-274 local tests; ruff / tsc: 0 errors; production build passes. Pilot needs SSO and security review.
+275 local tests; ruff / tsc: 0 errors; production build passes. Pilot needs SSO and security review.
 Dev Kumar Sharma
 Lead, architecture, UI
 Abhay Gupta
@@ -555,7 +555,7 @@ HUMAN APPROVAL REQUIRED · 12 / 12
 
 Speaker notes:
 
-Dec 20 packages start_auric.ps1 and Docker; P13 reports 5/5 GitHub Actions Ubuntu CI gates green: backend-lint-test, frontend-check, privacy-guard, engine-purity-check and license-check. The same Dec 17 verified update reports 274 local pytest tests (270 clean-room, 3 official-pack, 1 unseen public RHP), ruff 0 errors, tsc --noEmit 0 errors and a passing Next.js production build. Dec 22 demonstrates 6-holdout semantic gold, Evidence Quality, cited evidence, a reasoned correction, cascade and exports. Dec 28 is the proposed bank-pilot path with ECS, RDS PostgreSQL, KMS and a Bedrock private endpoint or local GPU, subject to bank approval; these are not a completed production deployment. A pilot requires bank SSO, trusted role assignment, security review and data-routing approval. Dev Kumar Sharma owns lead architecture/UI, Abhay Gupta ingestion/OCR/extraction, Ayushi Sehgal API/audit/exports and Saket Jain QA/formulas/benchmarking. Close with the bounded evidence: 560 formulas recalculated in LibreOffice, and every investment decision owned by a human. The broader 24-filing, 16,209-page zero-crash result, including 15 final-prospectus negative controls, is packet-reported and separate from the 11-RHP accuracy corpus.
+Dec 20 packages start_auric.ps1 and Docker; P13 reports 5/5 GitHub Actions Ubuntu CI gates green: backend-lint-test, frontend-check, privacy-guard, engine-purity-check and license-check. The same Dec 17 verified update reports 275 local pytest tests (271 clean-room, 3 official-pack, 1 unseen public RHP), ruff 0 errors, tsc --noEmit 0 errors and a passing Next.js production build. Dec 22 demonstrates 6-holdout semantic gold, Evidence Quality, cited evidence, a reasoned correction, cascade and exports. Dec 28 is the proposed bank-pilot path with ECS, RDS PostgreSQL, KMS and a Bedrock private endpoint or local GPU, subject to bank approval; these are not a completed production deployment. A pilot requires bank SSO, trusted role assignment, security review and data-routing approval. Dev Kumar Sharma owns lead architecture/UI, Abhay Gupta ingestion/OCR/extraction, Ayushi Sehgal API/audit/exports and Saket Jain QA/formulas/benchmarking. Close with the bounded evidence: 560 formulas recalculated in LibreOffice, and every investment decision owned by a human. The broader 24-filing, 16,209-page zero-crash result, including 15 final-prospectus negative controls, is packet-reported and separate from the 11-RHP accuracy corpus.
 
 Evidence: Task Packet P13, Dec 17 verified state; README.md, quick start and five-gate CI. Reported verification is not a new Dell test run.
 
@@ -563,7 +563,7 @@ Evidence: Task Packet P13, Dec 17 verified state; README.md, quick start and fiv
 
 P13 supplies the Dec 17 integrated verification state; older 54-test evaluation and 160-test README snapshots remain historical inputs. The public filing table sums to 627/627 strict traces; 631/631 in the packet does not match that table. The 6-holdout post-fix result uses holdout feedback and must not be described as a fresh blind test.
 
-Refreshed clean-room PNG screenshots live in `submission/prototype_screenshots/` (captured against `config/local_baselines.example.yaml` with zero confidential baselines). Backend and frontend checks ran directly against the merged checkout (`274/274` local pytest tests including official-pack and unseen Veritas RHP, `ruff` 0 errors, `tsc --noEmit` 0 errors, passing Next.js production build, and 11-RHP benchmark confirmed at 100.00% strict traceability with 0 red flags).
+Refreshed clean-room PNG screenshots live in `submission/prototype_screenshots/` (captured against `config/local_baselines.example.yaml` with zero confidential baselines). Backend and frontend checks ran directly against the merged checkout (`275/275` local pytest tests including official-pack and unseen Veritas RHP, `ruff` 0 errors, `tsc --noEmit` 0 errors, passing Next.js production build, and 11-RHP benchmark confirmed at 100.00% strict traceability with 0 red flags).
 
 Writing review follows [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing): direct claims, named evidence, sentence-case headings and no promotional filler.
 

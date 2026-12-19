@@ -417,7 +417,7 @@ function PolicyBidForm({
                         )}
                       </th>
 
-                      <td className="px-3 py-2.5 align-top font-mono text-xs text-stone-700 whitespace-nowrap">
+                      <td className="px-2 py-2.5 align-top font-mono text-xs text-stone-700">
                         {rule.operator} {rule.threshold}
                       </td>
 

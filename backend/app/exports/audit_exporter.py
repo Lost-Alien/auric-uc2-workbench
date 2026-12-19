@@ -284,6 +284,7 @@ def mask_bundle_for_role(bundle: DealBundle, role: UserRole) -> DealBundle:
                 "actual_value",
                 "current_utilisation",
                 "post_bid_utilisation",
+                "pre_bid_headroom",
                 "headroom",
                 "reviewer_note",
             ):
