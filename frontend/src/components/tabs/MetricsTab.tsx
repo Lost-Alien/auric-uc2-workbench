@@ -121,20 +121,20 @@ export default function MetricsTab({
             key={m.metric_id}
             type="button"
             onClick={() => onInspectMetric(m)}
-            className="text-left rounded-lg bg-white border border-[#E4E0D8] hover:border-[#3B185F] p-3 shadow-xs transition-colors cursor-pointer"
+            className="auric-wb-card-interactive auric-press text-left p-3.5 border-t-2 border-t-[#3B185F]/75 cursor-pointer"
           >
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 break-words">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5A5566] break-words">
                 {m.metric_name}
               </span>
-              <span className="font-mono text-[9px] text-[#6B6577]">
-                [CALCULATED]
+              <span className="rounded-full bg-[#F3EFFA] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#3B185F]">
+                CALC
               </span>
             </div>
-            <div className="font-mono text-base font-semibold text-[#15121C] mt-1 tabular-nums break-words">
+            <div className="font-serif-display text-xl font-semibold text-[#15121C] mt-1.5 tabular-nums break-words">
               {m.display_value}
             </div>
-            <div className="font-mono text-[10px] text-stone-500 mt-0.5 break-words" title={m.formula}>
+            <div className="font-mono text-[10px] text-[#6B6577] mt-1 break-words truncate" title={m.formula}>
               {m.formula}
             </div>
           </button>
@@ -142,13 +142,13 @@ export default function MetricsTab({
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
+      <div className="auric-wb-card p-3 flex flex-wrap items-center justify-between gap-2.5">
         <search className="relative flex-1 min-w-[220px]">
           <label htmlFor="metrics-search" className="sr-only">
             Search calculated metrics
           </label>
           <Search
-            className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-[#787185] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -157,19 +157,19 @@ export default function MetricsTab({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter metric name, formula, Excel cell, or exception status..."
-            className="w-full rounded-md border border-[#D6D1C7] bg-[#F7F6F2] pl-9 pr-3 py-1.5 text-xs text-[#15121C] focus:bg-white"
+            className="w-full rounded-full border border-[#E2DCD1] bg-[#F6F4EE] pl-9 pr-3 py-1.5 text-xs text-[#15121C] focus:bg-white transition-colors"
           />
         </search>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-[#0D6E4F]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10.5px] font-semibold text-[#0D6E4F]">
             <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
             Pure Python Decimal · Zero LLM Math
           </span>
           <button
             type="button"
             onClick={() => setOnlyExceptions((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`auric-press inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border transition-colors cursor-pointer ${
               onlyExceptions
                 ? "bg-[#9E1F3A] text-white border-[#9E1F3A]"
                 : "bg-white text-[#9E1F3A] border-rose-200/80 hover:bg-rose-50"
@@ -186,24 +186,24 @@ export default function MetricsTab({
         tabIndex={0}
         role="region"
         aria-label="Deterministic Calculated Metrics"
-        className="auric-table-wrapper auric-scroll rounded-lg bg-white border border-[#E4E0D8] shadow-xs max-h-[calc(100vh-370px)]"
+        className="auric-table-wrapper auric-scroll auric-wb-card overflow-hidden max-h-[calc(100vh-370px)]"
       >
         <table className="auric-table text-left text-xs">
-          <thead className="bg-[#F7F6F2] text-[10.5px] uppercase tracking-wider text-stone-600">
+          <thead className="bg-[#F6F4EE] text-[10px] uppercase tracking-wider text-[#5A5566]">
             <tr>
-              <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+              <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                 Metric &amp; Formula
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold text-right border-b border-[#E4E0D8]">
+              <th scope="col" className="px-3 py-3 font-semibold text-right border-b border-[#E6E1D8]">
                 Display / Exact Unrounded
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+              <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                 Excel Target(s)
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+              <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                 Inputs Lineage (Click to Cite)
               </th>
-              <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+              <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                 Guard Status
               </th>
             </tr>

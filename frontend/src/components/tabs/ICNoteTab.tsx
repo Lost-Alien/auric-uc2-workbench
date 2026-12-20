@@ -184,19 +184,26 @@ export default function ICNoteTab({
   return (
     <div className="space-y-4">
       {/* IC Note Evidence Tag Legend & Progress Header */}
-      <div className="rounded-lg bg-white border border-[#E4E0D8] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <div className="auric-wb-card px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[#15121C]">
+            <h2 className="font-serif-display text-lg font-semibold text-[#15121C]">
               Draft Investment Committee Note (10 Standard Sections)
             </h2>
           </div>
-
+          {sortedSections.length > 0 && (
+            <div className="mt-2 h-1.5 w-48 max-w-full overflow-hidden rounded-full bg-[#ECE7DD]">
+              <div
+                className="h-full w-full origin-left rounded-full bg-[#0D6E4F] transition-transform duration-300"
+                style={{ transform: `scaleX(${approvedCount / sortedSections.length})` }}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-mono font-semibold text-[#0D6E4F] tabular-nums">
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-mono font-semibold text-[#0D6E4F] tabular-nums">
             {approvedCount} / {sortedSections.length} Approved
           </span>
           {staleCount > 0 && (

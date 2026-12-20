@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import {
   AlertTriangle,
   BookOpen,
@@ -737,7 +738,7 @@ export default function WorkbenchClient() {
       setSelectedDocId(cand.doc_id ? String(cand.doc_id) : null);
       setEvidenceSelection({
         kind: "CANDIDATE",
-        title: `${exc.target_key} — Conflict Candidate`,
+        title: `${exc.target_key}: Conflict Candidate`,
         subtitle: `Tier ${cand.source_tier ?? "?"} · ${cand.file_name || "Source"}`,
         valueDisplay:
           cand.value !== undefined && cand.value !== null
@@ -821,7 +822,7 @@ export default function WorkbenchClient() {
     (priceField?.value == null || priceField.value.trim() === "");
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-[#F7F6F2] text-[#15121C] lg:overflow-hidden">
+    <div className="auric-wb-canvas min-h-screen lg:h-screen flex flex-col text-[#15121C] lg:overflow-hidden">
       {/* 1. Top Institutional Header Bar */}
       <TopHeaderBar
         health={health}
@@ -927,47 +928,54 @@ export default function WorkbenchClient() {
         />
 
         {/* Center Main Workbench */}
-        <main className="auric-workspace flex-1 min-w-0 flex flex-col min-h-0 bg-[#F7F6F2]">
+        <main className="auric-workspace flex-1 min-w-0 flex flex-col min-h-0">
           {!bundle || !readiness ? (
-            /* Executive Empty-State Launchpad */
+            /* Executive Obsidian & Porcelain Launchpad */
             <div className="flex-1 overflow-y-auto auric-scroll p-6 flex items-center justify-center">
-              <div className="max-w-2xl w-full rounded-2xl bg-white border border-[#E4E0D8] shadow-sm overflow-hidden">
-                <div className="px-6 py-5 bg-[#180B29] text-white flex items-center gap-4">
-                  <img
-                    src="/auric-icon.png"
-                    alt="AURIC"
-                    width={52}
-                    height={52}
-                    className="w-13 h-13 rounded-lg border border-[#C2531A]/60 bg-[#261142] object-contain shrink-0"
+              <div className="max-w-2xl w-full rounded-3xl bg-white/95 border border-[#E2DCD1] shadow-[0_24px_64px_rgba(21,18,28,0.08)] overflow-hidden">
+                <div className="auric-wb-dark-panel relative px-7 py-6 text-white overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="auric-obsidian-ambient pointer-events-none absolute inset-0 opacity-80"
                   />
-                  <div>
-                    <div className="text-[10.5px] font-semibold uppercase tracking-widest text-[#FDBA8C]">
-                      AU Small Finance Bank · AUreka 2026 Track UC2
+                  <div className="relative z-10 flex items-center gap-4">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-300/35 bg-gradient-to-br from-[#3B185F] to-[#C2531A] font-serif-display text-2xl font-bold text-white shadow-[0_8px_24px_rgba(194,83,26,0.3)]"
+                    >
+                      A
+                    </span>
+                    <div>
+                      <div className="font-mono text-[10px] tracking-[0.12em] text-[#F2B58F]">
+                        AU Small Finance Bank · AUreka 2026 Track UC2
+                      </div>
+                      <h1 className="font-serif-display tracking-tight text-2xl sm:text-[1.7rem] font-semibold mt-0.5 leading-tight">
+                        IPO Committee Review Workbench
+                      </h1>
+                      <p className="text-xs text-white/72 mt-1">
+                        AI suggests · Deterministic Python Decimal computes · Human reviewer approves.
+                      </p>
                     </div>
-                    <h1 className="font-sans tracking-tight text-2xl font-semibold mt-0.5">
-                      AURIC IPO Committee Review Workbench
-                    </h1>
-                    <p className="text-xs text-white/75 mt-1">
-                      Three strict boundaries: AI Suggests · Deterministic Python Decimal Computes · Human Reviewer Approves.
-                    </p>
                   </div>
                 </div>
 
                 <div className="p-6 space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <button
                       type="button"
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => void handleDemoLoad("tonbo")}
-                      className="text-left rounded-xl border border-[#3B185F]/30 bg-[#F3EFFA]/65 hover:bg-[#F3EFFA] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="auric-wb-card-interactive auric-press text-left p-4 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#3B185F]">
-                        <Sparkles className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
-                        Load Tonbo Official Pack
+                      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#3B185F]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F3EFFA] text-[#C2531A]">
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
+                        Tonbo Official Pack
                       </div>
-                      <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
-                        Ingests real 554-page Tonbo Imaging India Ltd RHP, EN/HI price-band ads, redacted policy, anchor book &amp; Q1 FY27 loss stub guards.
+                      <p className="text-xs text-[#5A5566] mt-2 leading-relaxed">
+                        554-page RHP, EN/HI price-band ads, anchor book, and Q1 FY27 loss guards.
                       </p>
                     </button>
 
@@ -976,14 +984,16 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => void handleDemoLoad("synthetic")}
-                      className="text-left rounded-xl border border-[#C2531A]/35 bg-amber-50/55 hover:bg-amber-50 disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="auric-wb-card-interactive auric-press text-left p-4 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#9A3412]">
-                        <RefreshCw className="w-4 h-4 text-[#C2531A]" aria-hidden="true" />
-                        Load Synthetic Cascade (₹102→₹99)
+                      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#9A3412]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-[#C2531A]">
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
+                        Synthetic Cascade (₹102 → ₹99)
                       </div>
-                      <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
-                        Demonstrates live ₹102 → ₹99 override cascading Market Cap across ₹2,000 Cr threshold, flipping policy PASS → FAIL &amp; preserving v1.
+                      <p className="text-xs text-[#5A5566] mt-2 leading-relaxed">
+                        Live conflict resolution flipping Market Cap below ₹2,000 Cr while preserving v1.
                       </p>
                     </button>
 
@@ -992,14 +1002,16 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => void handleDemoLoad("sme")}
-                      className="text-left rounded-xl border border-[#E4E0D8] bg-[#F7F6F2] hover:bg-[#F1EFE9] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="auric-wb-card-interactive auric-press text-left p-4 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#180B29]">
-                        <Scale className="w-4 h-4 text-[#0D6E4F]" aria-hidden="true" />
-                        Load SME Demo (NSE Emerge)
+                      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0D6E4F]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-[#0D6E4F]">
+                          <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
+                        SME Demo (NSE Emerge)
                       </div>
-                      <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
-                        Switches policy track to AU Bank Section vii (2-year profitability, 20% free float, &lt;5% holding cap, SME 1.5% Net Worth internal limit).
+                      <p className="text-xs text-[#5A5566] mt-2 leading-relaxed">
+                        Section vii ruleset: 2-year PAT, 20% free float, &lt; 5% stake, and 1.5% NW limit.
                       </p>
                     </button>
 
@@ -1008,20 +1020,22 @@ export default function WorkbenchClient() {
                       disabled={busyAction !== null || role === "AUDITOR"}
                       title={role === "AUDITOR" ? "AUDITOR role is read-only" : undefined}
                       onClick={() => setNewDealOpen(true)}
-                      className="text-left rounded-xl border border-[#E4E0D8] bg-white hover:bg-[#F7F6F2] disabled:opacity-50 disabled:cursor-not-allowed p-4 transition-all cursor-pointer"
+                      className="auric-wb-card-interactive auric-press text-left p-4 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#3B185F]">
-                        <Plus className="w-4 h-4" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#15121C]">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1EFE9] text-[#3B185F]">
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
                         Create New Unseen IPO
                       </div>
-                      <p className="text-[11.5px] text-stone-600 mt-1 leading-relaxed">
-                        Start a blank workspace and upload any live judge-supplied RHP PDF, scanned newspaper ad, or snapshot directly in the Left Rail.
+                      <p className="text-xs text-[#5A5566] mt-2 leading-relaxed">
+                        Open a blank workspace and upload any live RHP PDF, ad, or market snapshot.
                       </p>
                     </button>
                   </div>
 
                   {busyAction && (
-                    <div className="rounded-lg bg-[#F7F6F2] border border-[#E4E0D8] px-4 py-2.5 text-xs font-medium text-[#3B185F] flex items-center justify-center gap-2">
+                    <div className="rounded-xl bg-[#F6F4EE] border border-[#E2DCD1] px-4 py-2.5 text-xs font-medium text-[#3B185F] flex items-center justify-center gap-2">
                       <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                       Loading workspace &amp; computing deterministic DAG...
                     </div>
@@ -1031,49 +1045,95 @@ export default function WorkbenchClient() {
             </div>
           ) : (
             <>
-              <div className="px-4 py-3 bg-white border-b border-[#E4E0D8] flex items-center justify-between gap-3">
+              <div className="px-5 py-3.5 bg-white/85 backdrop-blur-md border-b border-[#E6E1D8] flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h1 className="font-serif-display text-[21px] font-semibold tracking-tight text-[#15121C] leading-tight break-words">{bundle.deal.issuer_name}</h1>
-                  <div className="mt-1 text-[10px] text-[#5A5566] flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                    <span className="font-mono tabular-nums">{bundle.deal.symbol || "IPO"}</span><span aria-hidden="true">·</span>
-                    <span>{bundle.deal.segment}</span><span aria-hidden="true">·</span><span>{bundle.deal.offer_structure.replace(/_/g, " ")}</span><span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">Rev v{activeRevision ?? bundle.deal.active_revision}</span>
-                    {bundle.deal.is_synthetic && <span className="text-amber-800">· SYNTHETIC DEMO DATA</span>}
-                    <span aria-hidden="true">·</span>
-                    <button type="button" onClick={() => navigateTab("brief")} className="font-mono tabular-nums hover:underline">Blockers: {readiness.blockerCount}</button>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">Mandatory: {readiness.mandatoryPresent}/{readiness.mandatoryTotal}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums" title="Material fields that passed citation checks">
-                      Citations: {traceability ? `${traceability.passed_count}/${traceability.total_material_fields} checked` : traceability === null ? "unavailable" : "checking…"}
+                  <h1 className="font-serif-display text-[22px] font-semibold tracking-tight text-[#15121C] leading-tight break-words">
+                    {bundle.deal.issuer_name}
+                  </h1>
+                  <div className="mt-1.5 text-[10.5px] text-[#5A5566] flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-[#F6F4EE] border border-[#E6E1D8] px-2 py-0.5 font-mono font-semibold text-[#3A3545] tabular-nums">
+                      {bundle.deal.symbol || "IPO"}
                     </span>
+                    <span className="rounded-full bg-[#F3EFFA] px-2 py-0.5 font-semibold text-[#3B185F]">
+                      {bundle.deal.segment}
+                    </span>
+                    <span className="rounded-full bg-[#F6F4EE] border border-[#E6E1D8] px-2 py-0.5 text-[#5A5566]">
+                      {bundle.deal.offer_structure.replace(/_/g, " ")}
+                    </span>
+                    <span className="rounded-full bg-[#F6F4EE] border border-[#E6E1D8] px-2 py-0.5 font-mono tabular-nums text-[#3A3545]">
+                      Rev v{activeRevision ?? bundle.deal.active_revision}
+                    </span>
+                    {bundle.deal.is_synthetic && (
+                      <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 font-semibold text-amber-800">
+                        SYNTHETIC DEMO DATA
+                      </span>
+                    )}
                   </div>
-
                 </div>
-                <div className="flex items-center justify-end gap-2 flex-wrap text-[10px] text-[#5A5566] shrink-0 max-w-[220px]">
-                  <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload()} className="border border-[#E4E0D8] rounded-md px-2 py-1 text-[#3B185F] hover:bg-[#F7F6F2] disabled:opacity-40 disabled:cursor-not-allowed">+ Upload</button>
+                <div className="flex items-center justify-end gap-2 flex-wrap shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => navigateTab("brief")}
+                    className={`auric-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-mono font-semibold tabular-nums cursor-pointer ${
+                      readiness.failedRules.length > 0
+                        ? "border-rose-200 bg-rose-50 text-rose-800"
+                        : readiness.blockerCount > 0
+                          ? "border-amber-200 bg-amber-50 text-amber-800"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        readiness.failedRules.length > 0
+                          ? "bg-rose-600"
+                          : readiness.blockerCount > 0
+                            ? "bg-amber-600"
+                            : "bg-emerald-600"
+                      }`}
+                    />
+                    {readiness.blockerCount} Blockers
+                  </button>
+                  <span className="rounded-full border border-[#E2DCD1] bg-[#F6F4EE] px-2.5 py-1 font-mono text-[10.5px] tabular-nums text-[#3A3545]">
+                    Mandatory {readiness.mandatoryPresent}/{readiness.mandatoryTotal}
+                  </span>
+                  <span
+                    className="rounded-full border border-[#E2DCD1] bg-[#F6F4EE] px-2.5 py-1 font-mono text-[10.5px] tabular-nums text-[#3A3545]"
+                    title="Material fields that passed citation checks"
+                  >
+                    Citations {traceability ? `${traceability.passed_count}/${traceability.total_material_fields}` : traceability === null ? "n/a" : "..."}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={role === "AUDITOR"}
+                    onClick={() => openUpload()}
+                    className="auric-press inline-flex items-center gap-1 rounded-full border border-[#3B185F]/25 bg-white hover:bg-[#F3EFFA] px-3 py-1 text-[11px] font-semibold text-[#3B185F] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" aria-hidden="true" />
+                    Upload
+                  </button>
                 </div>
               </div>
               {pendingPrice && (
-                <div role="note" className="px-4 py-2 border-b border-amber-200/70 bg-[#F6F3E9] text-[11px] text-[#665B40] flex items-center justify-between gap-3">
+                <div role="note" className="px-5 py-2.5 border-b border-amber-200/70 bg-[#FAF5E9] text-xs text-[#665028] flex flex-wrap items-center justify-between gap-3">
                   <p className="leading-relaxed">Price band missing from this deal. Add the dated price-band notice or exchange filing to calculate valuation and bid size.</p>
                   <div className="flex gap-2 shrink-0">
-                    <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload("PRICE_BAND_AD")} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 disabled:opacity-40">Upload ad</button>
+                    <button type="button" disabled={role === "AUDITOR"} onClick={() => openUpload("PRICE_BAND_AD")} className="auric-press rounded-full border border-amber-300/70 bg-white px-3 py-1 text-[11px] font-semibold text-[#665028] hover:bg-amber-50 disabled:opacity-40 cursor-pointer">Upload ad</button>
                     <button type="button" disabled={role !== "REVIEWER" || isHistoricalView} title={role !== "REVIEWER" ? "Overrides require REVIEWER role" : undefined} onClick={() => setOverrideTarget(priceField ?? {
                       field_key: "offer_price_upper", field_name: "Upper offer price", value: null, unit: "INR", period: "Not supplied",
-                    })} className="rounded border border-[#D6D1C7] bg-white px-2 py-1 text-[#3B185F] disabled:opacity-40">Override</button>
+                    })} className="auric-press rounded-full bg-[#3B185F] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#4B2178] disabled:opacity-40 cursor-pointer">Override</button>
                   </div>
                 </div>
               )}
 
-              {/* Workbench tablist */}
-              <div className="bg-white border-b border-[#E4E0D8] px-2.5">
+              {/* Spring Segmented Pill Tablist */}
+              <div className="bg-white/75 backdrop-blur-sm border-b border-[#E6E1D8] px-3.5 py-2">
                 <div
                   ref={tablistRef}
                   onScroll={updateTabFades}
                   role="tablist"
                   aria-label="AURIC Workbench Views"
-                  className="auric-tablist gap-0.5"
+                  className="auric-tablist inline-flex max-w-full items-center gap-1 rounded-full bg-[#EFECE5]/80 p-1 border border-[#E4DFD4]/80"
                 >
                   {TAB_DEFINITIONS.map((tab, idx) => {
                     const Icon = tab.icon;
@@ -1102,16 +1162,31 @@ export default function WorkbenchClient() {
                           });
                         }}
                         onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                        className={`auric-tab inline-flex items-center gap-1 px-1.5 py-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`auric-tab auric-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           selected
                             ? "text-[#3B185F]"
-                            : "text-stone-600 hover:text-[#180B29]"
+                            : "text-[#5A5566] hover:text-[#15121C]"
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{tab.shortLabel}</span>
-                        {tab.id === "exceptions" && (count ?? 0) > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-600" aria-hidden="true" />}
-                        {count !== null && <span className="font-mono text-[10px] tabular-nums text-[#6B6577]">{count}</span>}
+                        {selected && (
+                          <motion.span
+                            layoutId="wbActiveTab"
+                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                            className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(21,18,28,0.1)] ring-1 ring-[#3B185F]/15"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{tab.shortLabel}</span>
+                          {tab.id === "exceptions" && (count ?? 0) > 0 && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C2531A]" aria-hidden="true" />
+                          )}
+                          {count !== null && (
+                            <span className={`font-mono text-[10px] tabular-nums ${selected ? "text-[#3B185F]/75" : "text-[#787185]"}`}>
+                              {count}
+                            </span>
+                          )}
+                        </span>
                       </button>
                     );
                   })}
@@ -1248,7 +1323,7 @@ export default function WorkbenchClient() {
       </div>
 
       {/* Institutional Footer Strip */}
-      <footer className="min-h-7 lg:h-7 shrink-0 bg-[#F1EFE9] border-t border-[#E4E0D8] text-[11px] text-[#686273] px-4 flex items-center justify-between gap-3">
+      <footer className="min-h-7 lg:h-7 shrink-0 bg-[#EFECE5]/80 border-t border-[#E4DFD4] text-[10.5px] text-[#5A5566] px-4 flex items-center justify-between gap-3">
         <span>Decision-support only · Human approval required · Zero-AGPL stack · The Orchestrators</span>
         <span className="hidden xl:inline">Copyright (c) Dev Kumar Sharma</span>
       </footer>

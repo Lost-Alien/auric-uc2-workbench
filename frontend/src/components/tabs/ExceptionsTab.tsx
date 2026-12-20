@@ -121,7 +121,7 @@ function ConflictResolverCard({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-3 rounded-lg bg-[#F7F6F2] border border-[#D6D1C7] p-3.5 space-y-3"
+      className="mt-3 rounded-2xl bg-[#F6F4EE] border border-[#E2DCD1] p-4 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B185F]">
@@ -157,10 +157,10 @@ Select the authoritative source
             return (
               <div
                 key={`${cand.field_id || idx}`}
-                className={`rounded-lg border p-3 transition-all ${
+                className={`rounded-2xl border p-3.5 transition-colors ${
                   isChecked
-                    ? "bg-[#F3EFFA] border-[#3B185F] ring-1 ring-[#3B185F]"
-                    : "bg-white border-[#E4E0D8] hover:border-[#3B185F]/40"
+                    ? "bg-[#F5F1FA] border-[#3B185F] ring-1 ring-[#3B185F] shadow-xs"
+                    : "bg-white border-[#E4DFD4] hover:border-[#3B185F]/40"
                 }`}
               >
                   <div className="flex-1 min-w-0">
@@ -376,7 +376,7 @@ function ManualExceptionResolverCard({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-3 rounded-lg bg-[#F7F6F2] border border-[#D6D1C7] p-3.5 space-y-3"
+      className="mt-3 rounded-2xl bg-[#F6F4EE] border border-[#E2DCD1] p-4 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3B185F]">

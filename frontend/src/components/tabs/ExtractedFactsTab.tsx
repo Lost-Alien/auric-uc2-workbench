@@ -108,17 +108,17 @@ export default function ExtractedFactsTab({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 rounded-lg bg-white border border-[#E4E0D8] p-2">
-        <search className="relative flex-1 min-w-0">
+      <div className="auric-wb-card flex flex-wrap items-center gap-2 p-2.5">
+        <search className="relative flex-1 min-w-[180px]">
           <label htmlFor="facts-search-input" className="sr-only">Search extracted facts</label>
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-          <input id="facts-search-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search facts or sources" className="w-full rounded-md border border-[#E4E0D8] bg-[#F7F6F2] pl-8 pr-2 py-1.5 text-xs" />
+          <Search className="w-3.5 h-3.5 text-[#787185] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input id="facts-search-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search facts or sources" className="w-full rounded-full border border-[#E2DCD1] bg-[#F6F4EE] focus:bg-white pl-8 pr-3 py-1.5 text-xs transition-colors" />
         </search>
-        <select aria-label="Fact category" value={category} onChange={(e) => setCategory(e.target.value as "all" | FieldCategory)} className="min-w-0 max-w-[170px] rounded-md border border-[#E4E0D8] bg-white px-2 py-1.5 text-[11px] capitalize">
+        <select aria-label="Fact category" value={category} onChange={(e) => setCategory(e.target.value as "all" | FieldCategory)} className="min-w-0 max-w-[170px] rounded-full border border-[#E2DCD1] bg-white px-3 py-1.5 text-[11px] font-medium capitalize cursor-pointer">
           {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat === "all" ? "All Categories" : cat.charAt(0).toUpperCase() + cat.slice(1)} ({categoryCounts[cat] || 0})</option>)}
         </select>
-        <label className="inline-flex items-center gap-1.5 text-[10px] text-[#5A5566] cursor-pointer whitespace-nowrap">
-          <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} className="accent-[#3B185F]" />Superseded <span className="font-mono">({fields.filter((f) => !f.is_active).length})</span>
+        <label className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F4EE] border border-[#E2DCD1] px-2.5 py-1 text-[10.5px] text-[#5A5566] cursor-pointer whitespace-nowrap">
+          <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} className="accent-[#3B185F]" />Superseded <span className="font-mono tabular-nums">({fields.filter((f) => !f.is_active).length})</span>
         </label>
       </div>
 
@@ -127,20 +127,20 @@ export default function ExtractedFactsTab({
         tabIndex={0}
         role="region"
         aria-label="Extracted IPO facts"
-        className="auric-table-wrapper auric-scroll rounded-lg bg-white border border-[#E4E0D8] shadow-xs max-h-[calc(100vh-280px)]"
+        className="auric-table-wrapper auric-scroll auric-wb-card overflow-hidden max-h-[calc(100vh-280px)]"
       >
         <table className="auric-table auric-facts-table text-left text-xs">
-          <colgroup><col style={{ width: "30%" }} /><col style={{ width: "20%" }} /><col style={{ width: "14%" }} /><col style={{ width: "18%" }} /><col style={{ width: "18%" }} /></colgroup>
-          <thead className="bg-[#F7F6F2] text-[9px] uppercase tracking-wider text-[#5A5566]">
+          <colgroup><col style={{ width: "31%" }} /><col style={{ width: "20%" }} /><col style={{ width: "14%" }} /><col style={{ width: "17%" }} /><col style={{ width: "18%" }} /></colgroup>
+          <thead className="bg-[#F6F4EE] text-[9.5px] uppercase tracking-wider text-[#5A5566]">
             <tr>
-              <th scope="col" className="py-2.5 font-medium border-b border-[#E4E0D8]">Field / Source</th>
-              <th scope="col" className="py-2.5 font-medium text-right border-b border-[#E4E0D8]">Exact Value</th>
-              <th scope="col" className="py-2.5 font-medium border-b border-[#E4E0D8]">Period / Unit</th>
-              <th scope="col" title={evidenceQualityDescription} className="py-2.5 font-medium border-b border-[#E4E0D8]">Evidence Quality</th>
-              <th scope="col" className="py-2.5 font-medium border-b border-[#E4E0D8]">Status / Action</th>
+              <th scope="col" className="py-2.5 font-semibold border-b border-[#E6E1D8]">Field / Source</th>
+              <th scope="col" className="py-2.5 font-semibold text-right border-b border-[#E6E1D8]">Exact Value</th>
+              <th scope="col" className="py-2.5 font-semibold border-b border-[#E6E1D8]">Period / Unit</th>
+              <th scope="col" title={evidenceQualityDescription} className="py-2.5 font-semibold border-b border-[#E6E1D8]">Evidence Quality</th>
+              <th scope="col" className="py-2.5 font-semibold border-b border-[#E6E1D8]">Status / Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E4E0D8]">
+          <tbody className="divide-y divide-[#EFECE5]">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-stone-500">
@@ -253,13 +253,13 @@ export default function ExtractedFactsTab({
 
                     <td className="px-3 py-2.5 text-center align-top" title={evidenceQualityDescription}>
                       {field.validation_status === "OVERRIDDEN" ? (
-                        <span className="text-[10.5px] font-medium text-stone-600">Reviewer override</span>
+                        <span className="rounded-full bg-[#F3EFFA] px-2 py-0.5 text-[10px] font-semibold text-[#3B185F]">Override</span>
                       ) : (
                         <EvidenceQualityBadge score={field.confidence} />
                       )}
                       {field.caveat && (
                         <div
-                          className="mx-auto mt-1 max-w-[10.5rem] truncate text-[10px] text-stone-500"
+                          className="mx-auto mt-1 max-w-[9.5rem] truncate text-[9.5px] text-[#8E8799]"
                           title={field.caveat}
                         >
                           {field.caveat.replace(/^Evidence quality\s+\d+(?:\.\d+)?%\s*\|\s*/i, "")}
@@ -268,35 +268,34 @@ export default function ExtractedFactsTab({
                     </td>
 
                     <td className="px-3 py-2.5 align-top">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[9px] text-[#5A5566]`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${field.validation_status === "CONFLICT" || field.validation_status === "MISSING_CRITICAL" ? "bg-rose-700" : field.validation_status === "VERIFIED" ? "bg-emerald-700" : "bg-stone-400"}`} aria-hidden="true" />{badge.label}
+                      <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold text-[#5A5566]">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${field.validation_status === "CONFLICT" || field.validation_status === "MISSING_CRITICAL" ? "bg-rose-600" : field.validation_status === "VERIFIED" ? "bg-emerald-600" : "bg-[#9A93A5]"}`} aria-hidden="true" />
+                        {badge.label}
                       </span>
                       <div className="mt-1.5">
-                      <button
-                        type="button"
-                        disabled={role !== "REVIEWER" || isHistoricalView}
-                        title={
-                          role !== "REVIEWER"
-                            ? "Field overrides require REVIEWER role"
-                            : isHistoricalView
-                            ? "Switch to latest revision to apply overrides"
-                            : `Override ${field.field_key} with mandatory written rationale`
-                        }
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenOverride(field);
-                        }}
-                        className="inline-flex items-center gap-1 rounded px-1 py-1 text-[10px] text-[#3B185F] hover:bg-[#F3EFFA] disabled:opacity-40 disabled:cursor-not-allowed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-                      >
-                        {isAuditor ? (
-                          <Lock className="w-3 h-3" aria-hidden="true" />
-                        ) : (
-                          <Edit3 className="w-3 h-3" aria-hidden="true" />
-                        )}
-                        Override
-                      </button>
+                        <button
+                          type="button"
+                          disabled={role !== "REVIEWER" || isHistoricalView}
+                          title={
+                            role !== "REVIEWER"
+                              ? "Field overrides require REVIEWER role"
+                              : isHistoricalView
+                              ? "Switch to latest revision to apply overrides"
+                              : `Override ${field.field_key} with mandatory written rationale`
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenOverride(field);
+                          }}
+                          className="auric-press inline-flex items-center gap-1 rounded-full border border-[#3B185F]/20 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#3B185F] hover:bg-[#F3EFFA] disabled:opacity-40 disabled:cursor-not-allowed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity cursor-pointer"
+                        >
+                          {isAuditor ? (
+                            <Lock className="w-3 h-3" aria-hidden="true" />
+                          ) : (
+                            <Edit3 className="w-3 h-3" aria-hidden="true" />
+                          )}
+                          Override
+                        </button>
                       </div>
                     </td>
                   </tr>

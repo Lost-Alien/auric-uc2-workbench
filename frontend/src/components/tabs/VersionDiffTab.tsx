@@ -89,20 +89,17 @@ export default function VersionDiffTab({
 
   if (revNumbers.length < 2) {
     return (
-      <div className="rounded-xl bg-white border border-[#E4E0D8] p-8 text-center space-y-2.5 shadow-xs">
-        <div className="w-11 h-11 rounded-full bg-[#F3EFFA] border border-[#3B185F]/20 flex items-center justify-center mx-auto">
+      <div className="auric-wb-card p-10 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-[#F3EFFA] border border-[#3B185F]/15 flex items-center justify-center mx-auto">
           <GitCompare className="w-5 h-5 text-[#3B185F]" aria-hidden="true" />
         </div>
-        <h2 className="font-sans tracking-tight text-base font-semibold text-[#15121C]">
+        <h2 className="font-serif-display tracking-tight text-xl font-semibold text-[#15121C]">
           Only Revision v{revNumbers[0] ?? 1} Exists So Far
         </h2>
-        <p className="text-xs text-stone-600 max-w-md mx-auto leading-relaxed">
-          Override any field in <strong>Tab 1 (Extracted Facts)</strong> or resolve an open
-          conflict in <strong>Tab 4 (Exceptions)</strong> to mint <code>v2</code> while keeping{" "}
-          <code>v1</code> 100% immutable in SQLite. Try loading{" "}
-          <strong>Synthetic Cascade (₹102→₹99)</strong> and overriding{" "}
-          <code>offer_price_upper</code> to watch metrics, policy verdicts, and IC sections
-          cascade live!
+        <p className="text-xs text-[#5A5566] max-w-md mx-auto leading-relaxed">
+          Override any field in <strong>Facts</strong> or resolve an open conflict in{" "}
+          <strong>Exceptions</strong> to mint <code>v2</code> while keeping <code>v1</code>{" "}
+          immutable in SQLite.
         </p>
       </div>
     );
@@ -111,28 +108,30 @@ export default function VersionDiffTab({
   return (
     <div className="space-y-4">
       {/* Selector Bar */}
-      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div className="flex items-center gap-2">
-          <GitCompare className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
+      <div className="auric-wb-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3EFFA] text-[#3B185F]">
+            <GitCompare className="w-4 h-4" aria-hidden="true" />
+          </span>
           <div>
-            <h2 className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
+            <h2 className="font-serif-display tracking-tight text-base font-semibold text-[#15121C]">
               Immutable Revision Comparison (Zero Overwrite Proof)
             </h2>
-            <p className="text-[11px] text-stone-600">
+            <p className="text-[11px] text-[#5A5566]">
               Comparing immutable snapshot v{fromRev} against v{toRev} from append-only SQLite store.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="diff-from" className="font-semibold text-stone-600">
+          <label htmlFor="diff-from" className="font-semibold text-[#5A5566]">
             Compare
           </label>
           <select
             id="diff-from"
             value={fromRev}
             onChange={(e) => setFromRev(Number(e.target.value))}
-            className="rounded-md border border-[#D6D1C7] bg-[#F7F6F2] px-2.5 py-1.5 font-mono font-semibold text-[#15121C]"
+            className="rounded-full border border-[#D6D1C7] bg-[#F6F4EE] px-3 py-1.5 font-mono font-semibold text-[#15121C] cursor-pointer"
           >
             {revNumbers.map((r) => (
               <option key={r} value={r}>
@@ -148,7 +147,7 @@ export default function VersionDiffTab({
             aria-label="Target revision"
             value={toRev}
             onChange={(e) => setToRev(Number(e.target.value))}
-            className="rounded-md border border-[#D6D1C7] bg-[#F7F6F2] px-2.5 py-1.5 font-mono font-semibold text-[#15121C]"
+            className="rounded-full border border-[#D6D1C7] bg-[#F6F4EE] px-3 py-1.5 font-mono font-semibold text-[#15121C] cursor-pointer"
           >
             {revNumbers.map((r) => (
               <option key={r} value={r}>
@@ -190,51 +189,51 @@ export default function VersionDiffTab({
         return (
         <div className="space-y-4">
           {/* Summary Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 min-w-0">
-              <div className="text-[10px] font-semibold uppercase text-stone-500 break-words">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="auric-wb-card p-4 min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5A5566] break-words">
                 Changed Fields
               </div>
-              <div className="font-mono text-xl font-semibold text-[#3B185F] mt-0.5 tabular-nums">
+              <div className="font-serif-display text-3xl font-semibold text-[#3B185F] mt-1 tabular-nums leading-none">
                 {diff.field_diffs.length}
               </div>
             </div>
-            <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 min-w-0">
-              <div className="text-[10px] font-semibold uppercase text-stone-500 break-words">
+            <div className="auric-wb-card p-4 min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5A5566] break-words">
                 Recomputed Metrics
               </div>
-              <div className="font-mono text-xl font-semibold text-[#0D6E4F] mt-0.5 tabular-nums">
+              <div className="font-serif-display text-3xl font-semibold text-[#0D6E4F] mt-1 tabular-nums leading-none">
                 {diff.metric_diffs.length}
               </div>
             </div>
-            <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 min-w-0">
-              <div className="text-[10px] font-semibold uppercase text-stone-500 break-words">
+            <div className="auric-wb-card p-4 min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5A5566] break-words">
                 Verdict Flips
               </div>
               <div
-                className={`font-mono text-xl font-semibold mt-0.5 tabular-nums ${
-                  verdictFlipCount > 0 ? "text-[#9E1F3A]" : "text-stone-700"
+                className={`font-serif-display text-3xl font-semibold mt-1 tabular-nums leading-none ${
+                  verdictFlipCount > 0 ? "text-[#9E1F3A]" : "text-[#3A3545]"
                 }`}
               >
                 {verdictFlipCount}
               </div>
-              <div className="text-[10px] font-mono text-stone-500 break-words">
+              <div className="text-[10px] font-mono text-[#6B6577] mt-1 break-words">
                 + {valueOnlyPolicyCount} value/headroom update
                 {valueOnlyPolicyCount === 1 ? "" : "s"}
               </div>
             </div>
-            <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 min-w-0">
-              <div className="text-[10px] font-semibold uppercase text-stone-500 break-words">
+            <div className="auric-wb-card p-4 min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5A5566] break-words">
                 IC Section Diffs
               </div>
-              <div className="font-mono text-xl font-semibold text-[#C2531A] mt-0.5 tabular-nums">
+              <div className="font-serif-display text-3xl font-semibold text-[#C2531A] mt-1 tabular-nums leading-none">
                 {diff.section_diffs.length}
               </div>
             </div>
           </div>
 
           {/* 1. Field Diffs */}
-          <section className="rounded-xl bg-white border border-[#E4E0D8] overflow-hidden shadow-xs">
+          <section className="auric-wb-card overflow-hidden">
             <div className="px-4 py-2.5 bg-[#F7F6F2] border-b border-[#E4E0D8] font-sans tracking-tight text-sm font-semibold text-[#15121C]">
               1. Extracted Field Changes (v{diff.from_revision} vs v{diff.to_revision})
             </div>

@@ -88,14 +88,14 @@ export default function NewDealModal({
       aria-labelledby="new-deal-title"
       className="w-[min(95vw,520px)] rounded-xl shadow-2xl"
     >
-      <div className="bg-white text-[#15121C] rounded-xl border border-[#E4E0D8] overflow-hidden">
-        <div className="px-5 py-4 bg-white text-[#15121C] flex items-start justify-between gap-3">
+      <div className="bg-white/98 text-[#15121C] rounded-2xl border border-[#E2DCD1] shadow-[0_28px_80px_rgba(13,8,22,0.28)] overflow-hidden">
+        <div className="auric-wb-dark-panel px-5 py-4 text-white flex items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3B185F]">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#F2B58F]">
               <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
               Unseen IPO Workspace
             </div>
-            <h1 id="new-deal-title" className="font-sans tracking-tight text-lg font-semibold mt-0.5">
+            <h1 id="new-deal-title" className="font-serif-display tracking-tight text-xl font-semibold mt-0.5 text-white">
               Create New IPO Appraisal Workspace
             </h1>
           </div>
@@ -103,7 +103,7 @@ export default function NewDealModal({
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close new IPO modal"
-            className="rounded-md p-1.5 hover:bg-[#F1EFE9] text-[#5A5566] cursor-pointer"
+            className="auric-press rounded-full p-1.5 hover:bg-white/12 text-white/75 hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -254,14 +254,14 @@ export default function NewDealModal({
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-md border border-[#D6D1C7] bg-white hover:bg-[#F7F6F2] px-3.5 py-2 text-xs font-semibold text-[#15121C] cursor-pointer"
+              className="auric-press rounded-full border border-[#D6D1C7] bg-white hover:bg-[#F6F4EE] px-4 py-2 text-xs font-semibold text-[#15121C] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#3B185F] hover:bg-[#2a1045] disabled:opacity-50 text-white px-4 py-2 text-xs font-semibold cursor-pointer"
+              className="auric-press inline-flex items-center gap-1.5 rounded-full bg-[#3B185F] hover:bg-[#2a1045] disabled:opacity-50 text-white px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               {submitting ? "Creating Workspace..." : "Create IPO Workspace"}

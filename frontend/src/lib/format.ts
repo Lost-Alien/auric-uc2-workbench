@@ -40,6 +40,105 @@ export const DOC_TYPE_LABELS: Record<DocType, string> = {
   TEMPLATE: "IC Note / Working Template",
 };
 
+export const DOC_TYPE_SHORT_BADGES: Record<
+  DocType,
+  { label: string; dot: string; chip: string }
+> = {
+  RHP: {
+    label: "RHP",
+    dot: "bg-[#3B185F]",
+    chip: "bg-[#F3EFFA] text-[#3B185F] border-[#3B185F]/15",
+  },
+  EXCHANGE_FILING: {
+    label: "Exchange",
+    dot: "bg-[#3A3EA3]",
+    chip: "bg-indigo-50/80 text-[#3A3EA3] border-indigo-200/70",
+  },
+  PRICE_BAND_AD: {
+    label: "Price Ad",
+    dot: "bg-[#C2531A]",
+    chip: "bg-orange-50/80 text-[#9A3412] border-orange-200/70",
+  },
+  ANCHOR_FILING: {
+    label: "Anchor",
+    dot: "bg-[#0D6E4F]",
+    chip: "bg-emerald-50/80 text-[#0D6E4F] border-emerald-200/70",
+  },
+  RATING_RATIONALE: {
+    label: "Rating",
+    dot: "bg-[#0D6E4F]",
+    chip: "bg-teal-50/80 text-teal-800 border-teal-200/70",
+  },
+  INVESTMENT_POLICY: {
+    label: "Policy",
+    dot: "bg-[#9E1F3A]",
+    chip: "bg-rose-50/80 text-[#9E1F3A] border-rose-200/70",
+  },
+  CME_EXPOSURE: {
+    label: "CME",
+    dot: "bg-[#9E1F3A]",
+    chip: "bg-rose-50/80 text-[#9E1F3A] border-rose-200/70",
+  },
+  PUBLIC_SNAPSHOT: {
+    label: "Snapshot",
+    dot: "bg-[#6B6577]",
+    chip: "bg-stone-100 text-[#474152] border-stone-200",
+  },
+  PREVIOUS_NOTE: {
+    label: "Prev Note",
+    dot: "bg-[#6B6577]",
+    chip: "bg-stone-100 text-[#474152] border-stone-200",
+  },
+  TEMPLATE: {
+    label: "Template",
+    dot: "bg-[#6B6577]",
+    chip: "bg-stone-100 text-[#474152] border-stone-200",
+  },
+};
+
+/**
+ * Humanize raw policy operator and threshold strings for committee tables.
+ * Keep the raw engine expression in the element's title attribute.
+ */
+export function formatPolicyThresholdDisplay(
+  operator: string | null | undefined,
+  threshold: string | null | undefined
+): string {
+  const op = (operator || "").trim();
+  const raw = (threshold || "").trim();
+  const opUpper = op.toUpperCase();
+
+  if (opUpper === "COVENANT_MONITOR") {
+    const cleanNum = raw.replace(/\.0+$/, "");
+    return cleanNum ? `${cleanNum}% post-allotment stop-loss` : "Post-allotment stop-loss";
+  }
+  if (opUpper === "QUALITATIVE_GATE") {
+    const cleaned = raw
+      .replace(/^>=\s*/, ">= ")
+      .replace(/^≥\s*/, ">= ")
+      .replace(/\boperating years\b/i, "yrs track record")
+      .replace(/\s*&\s*clean qualitative checks/i, " & clean check")
+      .trim();
+    return cleaned || "Human qualitative verification";
+  }
+  if (opUpper === "RATING_GTE") {
+    return raw ? `Rating >= ${raw}` : "Minimum credit rating";
+  }
+  if (opUpper === "ALL_GT_ZERO") {
+    const span = raw.replace(/\s*>\s*0/i, "").trim();
+    return span ? `Positive PAT (${span})` : "Positive PAT";
+  }
+  if (opUpper === "LTE") return `<= ${raw}`;
+  if (opUpper === "GTE") return `>= ${raw}`;
+  if (opUpper === "LT") return `< ${raw}`;
+  if (opUpper === "GT") return `> ${raw}`;
+
+  if (raw) {
+    return `${op} ${raw}`.trim();
+  }
+  return op || "-";
+}
+
 export const UNIT_LABELS: Record<FieldUnit, string> = {
   INR: "₹",
   INR_CR: "₹ Cr",
@@ -301,7 +400,7 @@ export function formatPolicyRuleValue(
 }
 
 export function formatIsoTimestamp(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat("en-IN", {
@@ -315,7 +414,7 @@ export function formatIsoTimestamp(iso: string | null | undefined): string {
 }
 
 export function formatShortDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat("en-IN", {
@@ -333,42 +432,42 @@ export function validationBadgeStyle(status: ValidationStatus): {
     case "VERIFIED":
       return {
         label: "VERIFIED",
-        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
+        classes: "rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80",
       };
     case "OVERRIDDEN":
       return {
         label: "OVERRIDDEN",
-        classes: "bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/25",
+        classes: "rounded-full bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/20",
       };
     case "CONFLICT":
       return {
         label: "CONFLICT",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80 font-medium",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80 font-medium",
       };
     case "MISSING_CRITICAL":
       return {
         label: "MISSING CRIT",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80 font-medium",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80 font-medium",
       };
     case "MISSING_NON_CRITICAL":
       return {
         label: "MISSING",
-        classes: "bg-amber-50 text-[#B45309] border border-amber-200",
+        classes: "rounded-full bg-amber-50 text-[#B45309] border border-amber-200/80",
       };
     case "NEEDS_REVIEW":
       return {
         label: "NEEDS REVIEW",
-        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
+        classes: "rounded-full bg-amber-50 text-amber-800 border border-amber-200/80",
       };
     case "NOT_APPLICABLE":
       return {
         label: "N/A",
-        classes: "bg-stone-100 text-stone-600 border border-stone-200",
+        classes: "rounded-full bg-stone-100 text-stone-600 border border-stone-200",
       };
     default:
       return {
         label: "EXTRACTED",
-        classes: "bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
+        classes: "rounded-full bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
       };
   }
 }
@@ -381,27 +480,27 @@ export function complianceBadgeStyle(status: ComplianceStatus): {
     case "NOT_APPLICABLE":
       return {
         label: "NOT APPLICABLE",
-        classes: "bg-stone-100 text-stone-700 border border-stone-200",
+        classes: "rounded-full bg-stone-100 text-stone-700 border border-stone-200",
       };
     case "PASS":
       return {
         label: "PASS",
-        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
+        classes: "rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80",
       };
     case "FAIL":
       return {
         label: "FAIL",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80",
       };
     case "CONDITIONAL":
       return {
         label: "CONDITIONAL",
-        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
+        classes: "rounded-full bg-amber-50 text-amber-800 border border-amber-200/80",
       };
     case "MANUAL_REVIEW":
       return {
         label: "MANUAL REVIEW",
-        classes: "bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/30",
+        classes: "rounded-full bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/25",
       };
   }
 }
@@ -414,27 +513,27 @@ export function calcExceptionBadgeStyle(status: CalcExceptionStatus): {
     case "OK":
       return {
         label: "OK",
-        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
+        classes: "rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80",
       };
     case "DIV_BY_ZERO":
       return {
         label: "DIV_BY_ZERO",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80",
       };
     case "NEG_DENOM":
       return {
         label: "NEG_DENOM",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80",
       };
     case "PERIOD_MISMATCH":
       return {
         label: "PERIOD_MISMATCH",
-        classes: "bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
+        classes: "rounded-full bg-[#F1EFE9] text-[#5A5566] border border-[#E4E0D8]",
       };
     case "MISSING_INPUT":
       return {
         label: "MISSING_INPUT",
-        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
+        classes: "rounded-full bg-amber-50 text-amber-800 border border-amber-200/80",
       };
   }
 }
@@ -442,13 +541,13 @@ export function calcExceptionBadgeStyle(status: CalcExceptionStatus): {
 export function severityBadgeStyle(severity: Severity): string {
   switch (severity) {
     case "CRITICAL":
-      return "bg-rose-50/70 text-rose-800 border border-rose-200/80";
+      return "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80";
     case "HIGH":
-      return "bg-rose-50/70 text-rose-800 border border-rose-200/80";
+      return "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80";
     case "MEDIUM":
-      return "bg-amber-50/70 text-amber-800 border border-amber-200/80";
+      return "rounded-full bg-amber-50 text-amber-800 border border-amber-200/80";
     case "LOW":
-      return "bg-stone-100 text-stone-700 border border-stone-300";
+      return "rounded-full bg-stone-100 text-stone-700 border border-stone-200";
   }
 }
 
@@ -460,22 +559,22 @@ export function sectionStatusBadgeStyle(status: SectionReviewStatus): {
     case "APPROVED":
       return {
         label: "APPROVED",
-        classes: "bg-emerald-50/70 text-emerald-800 border border-emerald-200/80",
+        classes: "rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80",
       };
     case "NEEDS_RE_REVIEW":
       return {
         label: "NEEDS RE-REVIEW",
-        classes: "bg-amber-50/70 text-amber-800 border border-amber-200/80",
+        classes: "rounded-full bg-amber-50 text-amber-800 border border-amber-200/80",
       };
     case "REJECTED":
       return {
         label: "FLAGGED / REJECTED",
-        classes: "bg-rose-50/70 text-rose-800 border border-rose-200/80",
+        classes: "rounded-full bg-rose-50 text-rose-800 border border-rose-200/80",
       };
     default:
       return {
         label: "DRAFT",
-        classes: "bg-stone-100 text-stone-700 border border-stone-300",
+        classes: "rounded-full bg-stone-100 text-stone-700 border border-stone-200",
       };
   }
 }
@@ -488,17 +587,17 @@ export function confidentialityBadgeStyle(tier: ConfidentialityTier): {
     case "RESTRICTED":
       return {
         label: "RESTRICTED",
-        classes: "bg-rose-50 text-[#9E1F3A] border border-rose-200",
+        classes: "rounded-full bg-rose-50 text-[#9E1F3A] border border-rose-200/80",
       };
     case "INTERNAL_REDACTED":
       return {
         label: "INTERNAL",
-        classes: "bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/25",
+        classes: "rounded-full bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/20",
       };
     default:
       return {
         label: "PUBLIC",
-        classes: "bg-stone-100 text-stone-700 border border-stone-200",
+        classes: "rounded-full bg-stone-100 text-stone-700 border border-stone-200",
       };
   }
 }
@@ -526,7 +625,7 @@ export function hasGmpNotice(text: string | null | undefined): boolean {
 export function readDiffProp(
   item: Record<string, unknown>,
   keys: string[],
-  fallback = "—"
+  fallback = "-"
 ): string {
   for (const k of keys) {
     const val = item[k];

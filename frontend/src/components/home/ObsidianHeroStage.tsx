@@ -3,17 +3,15 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, CheckCircle2, FileCheck2, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 
 type HeroCropKey = "en" | "hi";
-
-const GAUGE_ARC = "M 33.82 110.18 A 54 54 0 1 1 110.18 110.18";
 
 const HERO_CROPS: Record<
   HeroCropKey,
   {
     toggle: string;
-    file: string;
+    heading: string;
     pageBadge: string;
     src: string;
     alt: string;
@@ -22,61 +20,51 @@ const HERO_CROPS: Record<
     valueLabel: string;
     value: string;
     meta: string;
-    sourceNote: string;
   }
 > = {
   en: {
     toggle: "EN",
-    file: "POSTANCHOR_PARAMETERS_TONBO.pdf",
+    heading: "NSE Price-Band Filing",
     pageBadge: "p. 1 · Verified",
     src: "/screenshots/tonbo_price_band_crop.png",
     alt: "300-DPI public NSE filing crop showing Tonbo Imaging price range Rs. 665 to Rs. 700 per Equity Share",
     width: 825,
     height: 160,
-    valueLabel: "Extracted price band",
-    value: "₹665 to ₹700",
-    meta: "300 DPI · SHA-256",
-    sourceNote: "NSE filing (pdfplumber)",
+    valueLabel: "Price band",
+    value: "₹665 – ₹700",
+    meta: "300 DPI · SHA-256 · pdfplumber",
   },
   hi: {
     toggle: "HI",
-    file: "TIIL_Price_Band_Ad_Jansatta.pdf",
+    heading: "Jansatta Hindi Notice",
     pageBadge: "p. 1 · 0.954 conf",
     src: "/screenshots/tonbo_jansatta_cap_crop.png",
     alt: "300-DPI public Jansatta price band crop showing At Cap Price of Rs. 700.00 per Equity Share",
     width: 529,
     height: 230,
-    valueLabel: "Extracted cap price",
+    valueLabel: "Cap price",
     value: "₹700.00 / sh",
-    meta: "300 DPI · RapidOCR",
-    sourceNote: "Jansatta Hindi notice",
+    meta: "300 DPI · RapidOCR · Devanagari",
   },
 };
 
-const TIMELINE_STEPS = [
-  { label: "v1 preserved", sub: "Append-only snapshot", tone: "muted" as const },
-  { label: "v2 minted · 8.9 ms", sub: "DAG recompute", tone: "amber" as const },
-  { label: "Human sign-off required", sub: "REVIEWER authority", tone: "ivory" as const },
-];
+const RULER_TICKS = ["0%", "0.25%", "0.50%", "0.75%", "1.00%"];
 
 export default function ObsidianHeroStage() {
   const [heroCrop, setHeroCrop] = useState<HeroCropKey>("en");
   const sectionRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
   const activeCrop = HERO_CROPS[heroCrop];
 
   const { scrollYProgress } = useScroll({
-    target: stageRef,
+    target: dockRef,
     offset: ["start end", "end start"],
   });
 
-  // Differential upward glide keeps stacked mobile cards cleanly separated.
-  const cardAY = useTransform(scrollYProgress, [0, 1], [8, -14]);
-  const cardBY = useTransform(scrollYProgress, [0, 1], [16, -20]);
-  const cardCY = useTransform(scrollYProgress, [0, 1], [10, -10]);
+  const dockY = useTransform(scrollYProgress, [0, 1], [10, -10]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (reduceMotion || event.pointerType !== "mouse" || !spotlightRef.current || !sectionRef.current) {
@@ -114,7 +102,6 @@ export default function ObsidianHeroStage() {
         aria-hidden="true"
         className="auric-obsidian-ambient pointer-events-none absolute inset-0"
       />
-      {/* Compositor-only mouse spotlight (zero React state updates) */}
       <div
         ref={spotlightRef}
         aria-hidden="true"
@@ -200,32 +187,37 @@ export default function ObsidianHeroStage() {
           </motion.div>
         </div>
 
-        {/* Scroll-linked SpendIQ floating bento stage */}
-        <div
-          ref={stageRef}
-          className="relative mt-8 grid grid-cols-1 items-stretch gap-5 lg:mt-9 lg:grid-cols-12 lg:gap-4"
+        {/* Unified Obsidian Glass Institutional Dossier Dock */}
+        <motion.div
+          ref={dockRef}
+          style={{ y: dockY }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          className="auric-hero-dock mx-auto mt-9 max-w-[1080px] overflow-hidden rounded-3xl"
         >
-          {/* Card A: Dual real 300-DPI public Tonbo crops (EN NSE & HI Jansatta) */}
-          <motion.div
-            style={{ y: cardAY }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.28, ease: [0.23, 1, 0.32, 1] }}
-            className="auric-glass-dark flex flex-col justify-between rounded-2xl p-4 lg:col-span-5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <FileCheck2 className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-                <span className="truncate font-mono text-[11px] text-white/75">
-                  {activeCrop.file}
-                </span>
-              </div>
+          {/* Quiet unified dossier strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.02] px-5 py-2.5 sm:px-6">
+            <span className="font-mono text-[10px] tracking-[0.06em] text-white/58">
+              Tonbo Imaging India Ltd · Public Reference Dossier
+            </span>
+            <span className="hidden font-mono text-[10px] text-white/45 md:inline">
+              300-DPI Evidence · Deterministic Decimal · Human Sign-Off
+            </span>
+          </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+          <div className="grid grid-cols-1 divide-y divide-white/[0.08] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            {/* Pane 1: Archival Source Loupe (zero scan beam) */}
+            <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[12px] font-medium text-white/75">
+                  {activeCrop.heading}
+                </span>
+
                 <div
                   role="tablist"
                   aria-label="Hero filing crop language"
-                  className="auric-glass-inset inline-flex rounded-full p-0.5"
+                  className="inline-flex shrink-0 rounded-full border border-white/12 bg-white/[0.05] p-0.5"
                 >
                   {(["en", "hi"] as HeroCropKey[]).map((key) => {
                     const selected = heroCrop === key;
@@ -236,8 +228,8 @@ export default function ObsidianHeroStage() {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setHeroCrop(key)}
-                        className={`auric-press relative rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          selected ? "text-[#0B0712]" : "text-white/68 hover:text-white"
+                        className={`auric-press relative rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
+                          selected ? "text-[#0D0816]" : "text-white/65 hover:text-white"
                         }`}
                       >
                         {selected ? (
@@ -253,200 +245,191 @@ export default function ObsidianHeroStage() {
                   })}
                 </div>
               </div>
-            </div>
 
-            <div className="mt-3 overflow-hidden rounded-xl border border-white/15 bg-white p-1.5 shadow-inner">
-              <div className="relative flex h-[92px] w-full items-center justify-center overflow-hidden rounded-lg bg-white">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={heroCrop}
-                    src={activeCrop.src}
-                    alt={activeCrop.alt}
-                    width={activeCrop.width}
-                    height={activeCrop.height}
-                    fetchPriority="high"
-                    initial={{ opacity: 0, filter: "blur(2px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, filter: "blur(2px)" }}
-                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                    className="h-full w-full object-contain"
-                  />
-                </AnimatePresence>
-                <div aria-hidden="true" className="auric-scan-beam" />
+              {/* Feathered warm archival parchment loupe */}
+              <div className="auric-doc-loupe mt-4 h-[100px] w-full rounded-xl p-1.5">
+                <div className="flex h-full w-full items-center justify-center">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={heroCrop}
+                      src={activeCrop.src}
+                      alt={activeCrop.alt}
+                      width={activeCrop.width}
+                      height={activeCrop.height}
+                      fetchPriority="high"
+                      initial={{ opacity: 0, filter: "blur(2px)" }}
+                      animate={{ opacity: 1, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, filter: "blur(2px)" }}
+                      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                      className="h-full w-full object-contain"
+                    />
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-white/50">{activeCrop.valueLabel}</p>
+                  <p className="mt-0.5 whitespace-nowrap font-mono text-xl font-semibold tabular-nums tracking-tight text-white">
+                    {activeCrop.value}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                    <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {activeCrop.pageBadge}
+                  </span>
+                  <p className="mt-1 font-mono text-[10px] text-white/48">
+                    {activeCrop.meta}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-[11px] text-white/55">{activeCrop.valueLabel}</p>
-                <p className="mt-0.5 whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-white">
-                  {activeCrop.value}
-                </p>
-              </div>
-              <div className="text-left sm:text-right">
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                  {activeCrop.pageBadge}
+            {/* Pane 2: Precision Swiss-Scale Shareholding Ruler */}
+            <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-white/75">
+                  Shareholding headroom
                 </span>
-                <p className="mt-1 font-mono text-[10px] text-white/50">
-                  {activeCrop.meta} · {activeCrop.sourceNote}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Card B: Live Headroom & Shareholding SVG arc gauge */}
-          <motion.div
-            style={{ y: cardBY }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.35, ease: [0.23, 1, 0.32, 1] }}
-            className="auric-glass-dark flex flex-col justify-between rounded-2xl p-4 lg:col-span-4"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] text-white/65">
-                Shareholding cap (&lt; 1.00%)
-              </span>
-              <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                PASS
-              </span>
-            </div>
-
-            <div className="relative mx-auto my-0.5 flex h-[132px] w-[132px] items-center justify-center">
-              <svg
-                viewBox="0 0 144 144"
-                className="h-full w-full"
-                role="img"
-                aria-label="Shareholding gauge showing 0.5935 percent versus strict under 1.00 percent limit"
-              >
-                <defs>
-                  <linearGradient id="auricGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#0D6E4F" />
-                    <stop offset="68%" stopColor="#34D399" />
-                    <stop offset="100%" stopColor="#F2B58F" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d={GAUGE_ARC}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.1)"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                />
-                <motion.path
-                  d={GAUGE_ARC}
-                  fill="none"
-                  stroke="url(#auricGaugeGrad)"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 0.5935 }}
-                  transition={{ duration: 1.0, delay: 0.45, ease: [0.23, 1, 0.32, 1] }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center pt-1 text-center">
-                <span className="font-mono text-2xl font-bold tabular-nums tracking-tight text-white">
-                  0.5935%
-                </span>
-                <span className="mt-0.5 font-mono text-[10px] text-white/55">
-                  limit &lt; 1.00%
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                  PASS
                 </span>
               </div>
-            </div>
 
-            <div className="auric-glass-inset grid grid-cols-2 gap-2.5 rounded-xl p-2.5">
-              <div>
-                <p className="text-[10px] text-white/55">Lot size</p>
-                <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
-                  21 sh
+              <div className="my-5">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-serif-display text-[2.35rem] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
+                    0.5935%
+                  </span>
+                  <span className="font-mono text-[11px] text-white/48">
+                    / &lt; 1.00%
+                  </span>
+                </div>
+                <p className="mt-1.5 font-mono text-[10.5px] text-emerald-300/90 tabular-nums">
+                  0.4065% headroom below strict cap
                 </p>
-              </div>
-              <div className="border-l border-white/10 pl-2.5">
-                <p className="text-[10px] text-white/55">Illustrative bid</p>
-                <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
-                  339,990 sh
-                </p>
-              </div>
-            </div>
-          </motion.div>
 
-          {/* Card C: Immutable Audit & Human Gate Stack */}
-          <motion.div
-            style={{ y: cardCY }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.42, ease: [0.23, 1, 0.32, 1] }}
-            className="auric-glass-dark-amber flex flex-col justify-between rounded-2xl p-4 lg:col-span-3"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] text-amber-300">Immutable revisions</span>
-              <Lock className="h-3.5 w-3.5 text-amber-300/80" aria-hidden="true" />
-            </div>
-
-            <div className="relative my-2 space-y-2 pl-5">
-              <svg
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[7px] top-3 h-[calc(100%-24px)] w-0.5"
-                viewBox="0 0 2 100"
-                preserveAspectRatio="none"
-              >
-                <line
-                  x1="1"
-                  y1="0"
-                  x2="1"
-                  y2="100"
-                  stroke="rgba(242,181,143,0.45)"
-                  strokeWidth="2"
-                  className="auric-flow-dash"
-                />
-              </svg>
-
-              {TIMELINE_STEPS.map((step) => (
-                <div key={step.label} className="relative">
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-5 top-3 h-2.5 w-2.5 rounded-full border ${
-                      step.tone === "amber"
-                        ? "border-amber-200 bg-[#C2531A]"
-                        : step.tone === "ivory"
-                          ? "border-white bg-[#F7F6F2]"
-                          : "border-white/35 bg-[#2A1B42]"
-                    }`}
-                  />
-                  <div
-                    className={`rounded-xl px-3 py-2 text-left ${
-                      step.tone === "amber"
-                        ? "border border-amber-400/35 bg-[#C2531A]/20 text-amber-100"
-                        : step.tone === "ivory"
-                          ? "flex items-center gap-2 bg-[#F7F6F2]/95 text-[#0D0816] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
-                          : "auric-glass-inset text-white/85"
-                    }`}
-                  >
-                    {step.tone === "ivory" ? (
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#3B185F]" aria-hidden="true" />
-                    ) : null}
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] font-semibold leading-tight">
-                        {step.label}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-[10px] ${
-                          step.tone === "ivory" ? "text-[#5A5566]" : "text-white/55"
-                        }`}
-                      >
-                        {step.sub}
-                      </p>
+                {/* Calibrated horizontal instrument ruler */}
+                <div
+                  className="mt-5"
+                  role="img"
+                  aria-label="Shareholding ruler showing 0.5935 percent versus strict under 1.00 percent limit"
+                >
+                  <div className="relative h-2 w-full rounded-full bg-white/[0.08]">
+                    <div
+                      aria-hidden="true"
+                      className="absolute -bottom-1.5 -top-1.5 right-0 z-20 w-[2px] rounded-full bg-[#F2B58F]"
+                    />
+                    <div className="h-full w-full overflow-hidden rounded-full">
+                      <motion.div
+                        className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#0D6E4F] via-[#34D399] to-[#6EE7B7]"
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 0.5935 }}
+                        transition={{ duration: 0.9, delay: 0.42, ease: [0.23, 1, 0.32, 1] }}
+                      />
                     </div>
+                    <motion.div
+                      aria-hidden="true"
+                      initial={{ opacity: 0, x: "0%" }}
+                      animate={{ opacity: 1, x: "59.35%" }}
+                      transition={{ duration: 0.9, delay: 0.42, ease: [0.23, 1, 0.32, 1] }}
+                      className="pointer-events-none absolute inset-0 z-30 flex items-center"
+                    >
+                      <span className="h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[#0D0816] bg-emerald-300 shadow-[0_0_0_3px_rgba(52,211,153,0.22)]" />
+                    </motion.div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between font-mono text-[9.5px] tabular-nums text-white/42">
+                    {RULER_TICKS.map((tick, idx) => (
+                      <span
+                        key={tick}
+                        className={idx === RULER_TICKS.length - 1 ? "text-[#F2B58F]/85" : ""}
+                      >
+                        {tick}
+                      </span>
+                    ))}
                   </div>
                 </div>
-              ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-3.5">
+                <div>
+                  <p className="text-[10.5px] text-white/48">Lot size</p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
+                    21 sh
+                  </p>
+                </div>
+                <div className="border-l border-white/[0.08] pl-4">
+                  <p className="text-[10.5px] text-white/48">Illustrative bid</p>
+                  <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
+                    339,990 sh
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <p className="border-t border-white/10 pt-2.5 font-mono text-[10px] text-white/60">
-              8 SQLite ABORT triggers · 0 LLM math
-            </p>
-          </motion.div>
-        </div>
+            {/* Pane 3: Cohesive Single-Plane Revision Ledger */}
+            <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-white/75">
+                  Revision ledger
+                </span>
+                <Lock className="h-3.5 w-3.5 text-white/45" aria-hidden="true" />
+              </div>
+
+              <ol className="my-3 divide-y divide-white/[0.07]">
+                <li className="flex items-start gap-3 py-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-white/40"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11.5px] font-semibold text-white/90">
+                      v1 preserved
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/50">
+                      Append-only snapshot
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 py-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[#F2B58F] shadow-[0_0_0_3px_rgba(242,181,143,0.18)]"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11.5px] font-semibold text-[#F2B58F] tabular-nums">
+                      v2 minted · 8.9 ms
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/50">
+                      Deterministic DAG recompute
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 py-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
+                  >
+                    <ShieldCheck className="h-3 w-3" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11.5px] font-semibold text-white">
+                      Human sign-off
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/50">
+                      REVIEWER authority only
+                    </p>
+                  </div>
+                </li>
+              </ol>
+
+              <p className="border-t border-white/[0.08] pt-3.5 font-mono text-[10px] text-white/48">
+                8 SQLite ABORT triggers · 0 LLM math
+              </p>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

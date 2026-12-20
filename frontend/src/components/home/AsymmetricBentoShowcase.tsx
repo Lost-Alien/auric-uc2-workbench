@@ -375,23 +375,24 @@ export default function AsymmetricBentoShowcase() {
             </div>
 
             <div className="mt-5 space-y-3">
-              <div className="relative h-[92px] overflow-hidden rounded-xl border border-[#E4E0D8] bg-[#FAF9F6] p-2">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={ocrLang}
-                    src={activeOcr.imgSrc}
-                    alt={activeOcr.imgAlt}
-                    width={activeOcr.width}
-                    height={activeOcr.height}
-                    loading="lazy"
-                    initial={{ opacity: 0, filter: "blur(2px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, filter: "blur(2px)" }}
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="h-full w-full rounded-md object-contain"
-                  />
-                </AnimatePresence>
-                <div aria-hidden="true" className="auric-scan-beam" />
+              <div className="auric-doc-loupe h-[96px] rounded-xl p-2">
+                <div className="flex h-full w-full items-center justify-center">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={ocrLang}
+                      src={activeOcr.imgSrc}
+                      alt={activeOcr.imgAlt}
+                      width={activeOcr.width}
+                      height={activeOcr.height}
+                      loading="lazy"
+                      initial={{ opacity: 0, filter: "blur(2px)" }}
+                      animate={{ opacity: 1, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, filter: "blur(2px)" }}
+                      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                      className="h-full w-full rounded-md object-contain"
+                    />
+                  </AnimatePresence>
+                </div>
               </div>
 
               <div className="rounded-xl border border-[#E4E0D8] bg-[#F7F6F2] p-3.5">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import HomeMotionProvider from "@/components/home/HomeMotionProvider";
 import WorkbenchClient from "@/components/WorkbenchClient";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function WorkbenchPage() {
-  return <WorkbenchClient />;
+  return (
+    <HomeMotionProvider>
+      <WorkbenchClient />
+    </HomeMotionProvider>
+  );
 }

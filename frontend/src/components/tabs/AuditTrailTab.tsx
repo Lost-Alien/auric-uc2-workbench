@@ -81,16 +81,16 @@ export default function AuditTrailTab({
   return (
     <div className="space-y-3">
       {/* Header & 1-Click Exports */}
-      <div className="rounded-lg bg-white border border-[#E4E0D8] p-3.5 space-y-2.5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="auric-wb-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-              <h2 className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
+              <h2 className="font-serif-display tracking-tight text-lg font-semibold text-[#15121C]">
                 Append-Only Governance Audit Ledger ({events.length} Events)
               </h2>
             </div>
-            <p className="text-[11px] text-stone-600 mt-0.5 flex items-center gap-1">
+            <p className="text-[11px] text-[#5A5566] mt-0.5 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#0D6E4F]" aria-hidden="true" />
               Protected by SQLite BEFORE UPDATE / BEFORE DELETE ABORT triggers; immutable chronological record.
             </p>
@@ -101,7 +101,7 @@ export default function AuditTrailTab({
               type="button"
               disabled={downloading !== null}
               onClick={() => void handleExport("audit.csv")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#3B185F] hover:bg-[#2a1045] disabled:opacity-55 text-white px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+              className="auric-press inline-flex items-center gap-1.5 rounded-full bg-[#3B185F] hover:bg-[#2a1045] disabled:opacity-55 text-white px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
               {downloading === "audit.csv" ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -114,7 +114,7 @@ export default function AuditTrailTab({
               type="button"
               disabled={downloading !== null}
               onClick={() => void handleExport("audit.json")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#3B185F]/35 bg-white hover:bg-[#F3EFFA] disabled:opacity-55 text-[#3B185F] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+              className="auric-press inline-flex items-center gap-1.5 rounded-full border border-[#3B185F]/25 bg-white hover:bg-[#F3EFFA] disabled:opacity-55 text-[#3B185F] px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
             >
               {downloading === "audit.json" ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -129,7 +129,7 @@ export default function AuditTrailTab({
         {exportError && (
           <div
             role="alert"
-            className="rounded-md bg-rose-50 border border-rose-200/80 px-3 py-1.5 text-xs text-[#9E1F3A] flex items-center gap-2"
+            className="rounded-xl bg-rose-50 border border-rose-200/80 px-3 py-1.5 text-xs text-[#9E1F3A] flex items-center gap-2"
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{exportError}</span>
@@ -142,7 +142,7 @@ export default function AuditTrailTab({
               Search audit trail
             </label>
             <Search
-              className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#787185] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -151,7 +151,7 @@ export default function AuditTrailTab({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by actor, target key, action, source file, or rationale..."
-              className="w-full rounded-md border border-[#D6D1C7] bg-[#F7F6F2] pl-9 pr-3 py-1.5 text-xs text-[#15121C] focus:bg-white"
+              className="w-full rounded-full border border-[#E2DCD1] bg-[#F6F4EE] pl-9 pr-3 py-1.5 text-xs text-[#15121C] focus:bg-white transition-colors"
             />
           </search>
 

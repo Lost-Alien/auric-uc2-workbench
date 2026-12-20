@@ -20,6 +20,7 @@ import {
   formatIntegerGrouping,
   formatPctDisplay,
   formatPolicyRuleValue,
+  formatPolicyThresholdDisplay,
 } from "@/lib/format";
 import type {
   BidSimulationResult,
@@ -61,21 +62,27 @@ function InputError({ id, message }: { id: string; message?: string | null }) {
   return message ? <p id={id} className="mt-1 text-[11px] font-medium text-rose-800">{message}</p> : null;
 }
 
-function BidValue({ label, value, detail }: { label: string; value: string; detail?: string }) {
+function BidValue({ label, value, detail, accent }: { label: string; value: string; detail?: string; accent?: "default" | "blocked" | "pass" }) {
   return (
-    <div className="rounded-lg border border-[#E4E0D8] px-3 py-2">
-      <dt className="text-[11px] font-semibold text-[#5A5566]">{label}</dt>
-      <dd className="font-mono text-base font-semibold tabular-nums text-[#3B185F] [overflow-wrap:anywhere]">{value}</dd>
-      {detail && <dd className="text-[10px] text-[#5A5566]">{detail}</dd>}
+    <div className="rounded-xl border border-white/12 bg-white/[0.06] backdrop-blur-md px-3.5 py-3">
+      <dt className="text-[10.5px] font-medium text-white/60">{label}</dt>
+      <dd
+        className={`mt-1 font-mono text-lg font-bold tabular-nums [overflow-wrap:anywhere] ${
+          accent === "blocked" ? "text-rose-300" : accent === "pass" ? "text-emerald-300" : "text-white"
+        }`}
+      >
+        {value}
+      </dd>
+      {detail && <dd className="mt-0.5 text-[10px] text-white/55">{detail}</dd>}
     </div>
   );
 }
 
 function PolicyValueCell({ value, ruleKey }: { value: string | null; ruleKey: string }) {
   return (
-    <td className="px-3 py-2.5 align-top text-right font-mono text-[11px] tabular-nums"
+    <td className="px-3 py-3 align-top text-right font-mono text-[11px] tabular-nums"
       title={value ?? "Unavailable or not applicable"}>
-      {value === null ? "—" : formatPolicyRuleValue(value, ruleKey)}
+      {value === null ? "-" : formatPolicyRuleValue(value, ruleKey)}
     </td>
   );
 }
@@ -297,19 +304,19 @@ function PolicyBidForm({
     <div className="space-y-4">
       {/* Compliance Rules Table */}
       <section aria-labelledby="policy-rules-heading" className="space-y-2.5">
-        <div className="rounded-lg bg-white border border-[#E4E0D8] p-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-          <div className="flex items-center gap-2">
+        <div className="auric-wb-card p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Scale className="w-4 h-4 text-[#3B185F]" aria-hidden="true" />
-            <h3 id="policy-rules-heading" className="font-sans tracking-tight text-sm font-semibold text-[#15121C]">
+            <h3 id="policy-rules-heading" className="font-serif-display tracking-tight text-base font-semibold text-[#15121C]">
               Policy Compliance Verdicts
             </h3>
-            <span className="font-mono text-[10.5px] text-stone-500">
-              ({deal.policy_version})
+            <span className="rounded-full bg-[#F6F4EE] border border-[#E2DCD1] px-2 py-0.5 font-mono text-[10px] text-[#5A5566]">
+              {deal.policy_version}
             </span>
             <button type="button" onClick={() => {
               document.getElementById("bid-sim-heading")?.focus();
               document.getElementById("bid-sim-heading")?.scrollIntoView({ block: "start" });
-            }} className="text-[11px] font-semibold text-[#3B185F] underline underline-offset-2">
+            }} className="text-[11px] font-semibold text-[#3B185F] underline underline-offset-2 cursor-pointer">
               Bid sizing ↓
             </button>
           </div>
@@ -323,10 +330,10 @@ function PolicyBidForm({
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`auric-press rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#F3EFFA] text-[#3B185F] border border-[#3B185F]/20"
-                      : "bg-[#F7F6F2] text-stone-700 hover:bg-[#F1EFE9] border border-[#E4E0D8]"
+                      ? "bg-[#3B185F] text-white"
+                      : "bg-[#F6F4EE] text-[#474152] hover:bg-[#ECE7DD] border border-[#E4DFD4]"
                   }`}
                 >
                   {st.replaceAll("_", " ")} ({count})
@@ -343,35 +350,35 @@ function PolicyBidForm({
           tabIndex={0}
           role="region"
           aria-label="Policy compliance verdicts"
-          className="auric-table-wrapper auric-scroll rounded-lg bg-white border border-[#E4E0D8] shadow-xs"
+          className="auric-table-wrapper auric-scroll auric-wb-card overflow-hidden"
         >
           <table className="auric-table auric-policy-table text-left text-xs">
-            <thead className="bg-[#F7F6F2] text-[10.5px] uppercase tracking-wider text-stone-600">
+            <thead className="bg-[#F6F4EE] text-[10px] uppercase tracking-wider text-[#5A5566]">
               <tr>
-                <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                   Policy Rule &amp; Clause
                 </th>
-                <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                   Threshold
                 </th>
-                <th scope="col" className="px-3 py-2.5 font-semibold text-right border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold text-right border-b border-[#E6E1D8]">
                   Actual
                 </th>
-                <th scope="col" className="px-3 py-2.5 font-semibold text-right border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold text-right border-b border-[#E6E1D8]">
                   Pre-Bid Headroom
                 </th>
-                <th scope="col" className="px-3 py-2.5 font-semibold text-right border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold text-right border-b border-[#E6E1D8]">
                   Post-Bid Headroom
                 </th>
-                <th scope="col" className="px-3 py-2.5 font-semibold border-b border-[#E4E0D8]">
+                <th scope="col" className="px-3 py-3 font-semibold border-b border-[#E6E1D8]">
                   Verdict
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E0D8]">
+            <tbody className="divide-y divide-[#EFECE5]">
               {filteredRules.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-stone-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#5A5566]">
                     No policy rules in this filter category.
                   </td>
                 </tr>
@@ -381,6 +388,14 @@ function PolicyBidForm({
                   const isUnverified =
                     rule.policy_clause.toUpperCase().includes("UNVERIFIED") ||
                     Boolean(rule.auto_blocked_reason);
+                  const accentBorder =
+                    rule.status === "FAIL"
+                      ? "border-l-[3px] border-l-rose-600"
+                      : rule.status === "CONDITIONAL"
+                        ? "border-l-[3px] border-l-amber-500"
+                        : rule.status === "MANUAL_REVIEW"
+                          ? "border-l-[3px] border-l-[#3B185F]"
+                          : "border-l-[3px] border-l-transparent";
 
                   return (
                     <tr
@@ -389,36 +404,39 @@ function PolicyBidForm({
                       tabIndex={-1}
                       className={
                         rule.status === "FAIL"
-                          ? "bg-rose-50/45"
+                          ? "bg-rose-50/40"
                           : rule.status === "MANUAL_REVIEW"
-                          ? "bg-[#F3EFFA]/45"
-                          : "hover:bg-[#F7F6F2]"
+                          ? "bg-[#F5F1FA]/50"
+                          : "hover:bg-[#FAF8F4]"
                       }
                     >
-                      <th scope="row" className="px-3 py-2.5 font-normal align-top">
-                        <div className="font-semibold text-[#15121C]">{rule.rule_name}</div>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                          <span className="font-mono text-[10px] text-stone-500">
+                      <th scope="row" className={`px-3 py-3 font-normal align-top ${accentBorder}`}>
+                        <div className="font-semibold text-[#15121C] leading-snug">{rule.rule_name}</div>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="font-mono text-[10px] text-[#6B6577]">
                             {rule.rule_key}
                           </span>
-                          <span className="rounded bg-[#F7F6F2] border border-[#E4E0D8] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#3B185F]">
+                          <span className="rounded-full bg-[#F6F4EE] border border-[#E6E1D8] px-2 py-0.5 font-mono text-[9.5px] font-medium text-[#3B185F]">
                             {rule.policy_clause}
                           </span>
                         </div>
                         {rule.auto_blocked_reason && (
-                          <div className="mt-1.5 rounded bg-amber-50 border border-amber-200/80 px-2 py-1 text-[10.5px] font-medium text-[#9A3412]">
+                          <div className="mt-1.5 rounded-lg bg-amber-50/80 border border-amber-200/80 px-2.5 py-1 text-[10.5px] font-medium text-[#9A3412]">
                             Auto-Blocked: {rule.auto_blocked_reason}
                           </div>
                         )}
                         {rule.reviewer_note && (
-                          <div className="mt-1 text-[10.5px] text-stone-600">
+                          <div className="mt-1 text-[10.5px] text-[#5A5566]">
                             Note: {rule.reviewer_note}
                           </div>
                         )}
                       </th>
 
-                      <td className="px-2 py-2.5 align-top font-mono text-xs text-stone-700">
-                        {rule.operator} {rule.threshold}
+                      <td
+                        className="px-2 py-3 align-top text-[11.5px] text-[#3A3545] leading-snug"
+                        title={`Raw rule: ${rule.operator} ${rule.threshold}`}
+                      >
+                        {formatPolicyThresholdDisplay(rule.operator, rule.threshold)}
                       </td>
 
                       <PolicyValueCell value={rule.actual_value} ruleKey={rule.rule_key} />
@@ -428,9 +446,9 @@ function PolicyBidForm({
                       />
                       <PolicyValueCell value={rule.post_bid_utilisation ? rule.headroom : null} ruleKey={rule.rule_key} />
 
-                      <td className="px-3 py-2.5 align-top whitespace-nowrap">
+                      <td className="px-3 py-3 align-top whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium ${badge.classes}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-semibold ${badge.classes}`}
                         >
                           {rule.status === "PASS" && (
                             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
@@ -451,63 +469,86 @@ function PolicyBidForm({
           </table>
         </div>
         <p className="px-1 text-[10px] text-[#5A5566]">
-          A dash indicates headroom is unavailable or does not apply to that rule.
+          A hyphen (-) indicates headroom is unavailable or does not apply to that rule.
         </p>
       </section>
 
       {/* Bid sizing uses server-computed results and exact Decimal displays. */}
       <section
         aria-labelledby="bid-sim-heading"
-        className="rounded-xl bg-white text-[#15121C] border border-[#E4E0D8] border-t-2 border-t-[#3B185F] shadow-[0_1px_2px_rgba(20,18,28,0.04)] overflow-hidden"
+        className="auric-wb-card overflow-hidden"
       >
-        <div className="px-4 py-3 bg-white border-b border-[#E4E0D8] flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="bid-sim-heading" tabIndex={-1} className="font-sans tracking-tight text-sm font-semibold text-[#15121C] flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#3B185F] shrink-0" aria-hidden="true" />
-              Live Bid Sizing &amp; CME Headroom Simulator
-            </h2>
-            <p className="text-[10px] text-[#5A5566] mt-1">{deal.segment} · Lot sizing, holding limits and portfolio headroom · <span className="font-mono">[CALCULATED]</span></p>
+        {/* Obsidian Telemetry Summary Banner */}
+        <div className="auric-wb-dark-panel relative px-5 py-4 text-white overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="auric-obsidian-ambient pointer-events-none absolute inset-0 opacity-70"
+          />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 id="bid-sim-heading" tabIndex={-1} className="font-serif-display tracking-tight text-lg font-semibold text-white flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#F2B58F] shrink-0" aria-hidden="true" />
+                Live Bid Sizing &amp; CME Headroom Simulator
+              </h2>
+              <p className="text-[10.5px] text-white/60 mt-0.5">
+                {deal.segment} · Lot sizing, holding limits, and portfolio headroom · <span className="font-mono text-white/75">[CALCULATED]</span>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {simResult && !blocked && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${
+                    simResult.is_deal_eligible
+                      ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
+                      : "bg-rose-500/15 border-rose-400/30 text-rose-300"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${simResult.is_deal_eligible ? "bg-emerald-400" : "bg-rose-400"}`}
+                    aria-hidden="true"
+                  />
+                  {simResult.is_deal_eligible ? "Eligibility checks pass" : "Blocked · Max bid ₹0"}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => void runSimulation()}
+                disabled={simLoading || invalid || disputeInBundle}
+                className="auric-press inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-white/[0.08] hover:bg-white/[0.15] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${simLoading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                Simulate
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {simResult && !blocked && (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-medium ${
-                  simResult.is_deal_eligible
-                    ? "bg-emerald-50/70 border border-emerald-200/80 text-emerald-800"
-                    : "bg-rose-50/70 border border-rose-200/80 text-rose-800"
-                }`}
-              >
-                {simResult.is_deal_eligible ? (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" aria-hidden="true" />
-                    Eligibility checks pass
-                  </>
-                ) : (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-700" aria-hidden="true" />
-                    Blocked · Max bid ₹0
-                  </>
-                )}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void runSimulation()}
-              disabled={simLoading || invalid || disputeInBundle}
-              className="inline-flex items-center gap-1 rounded-md border border-[#E4E0D8] bg-white hover:bg-[#F1EFE9] px-2.5 py-1.5 text-xs font-semibold text-[#15121C] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${simLoading ? "animate-spin" : ""}`}
-                aria-hidden="true"
-              />
-              Simulate
-            </button>
-          </div>
+          <dl className="relative z-10 mt-4 grid gap-2.5 sm:grid-cols-3">
+            <BidValue
+              label="Proposed Application"
+              value={errors.app ? "-" : formatCrDisplay(proposedAppCr.trim())}
+            />
+            <BidValue
+              label="Estimated Allotment"
+              value={blocked ? "Blocked" : simResult ? formatCrDisplay(simResult.expected_allotment_cr) : "-"}
+              accent={blocked ? "blocked" : "default"}
+              detail={simResult && !blocked ? `Lot-floored: ${formatCrDisplay(simResult.lot_floored_allotment_cr)} · ${formatIntegerGrouping(String(simResult.lot_floored_allotment_shares))} shares` : undefined}
+            />
+            <BidValue
+              label="Policy Ceiling"
+              value={blocked ? "Blocked" : simResult ? formatCrDisplay(simResult.max_valid_allotment_cr) : "-"}
+              accent={blocked ? "blocked" : simResult?.is_deal_eligible ? "pass" : "default"}
+              detail="Maximum valid allotment"
+            />
+          </dl>
+
           {blocked && (
-            <div role="status" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+            <div role="status" className="relative z-10 mt-3 flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-2 text-xs text-rose-100">
               <p><strong>BLOCKED PENDING REVIEW</strong>{sizingConflict && ` · ${sizingConflict.target_key}`}</p>
-              <button type="button" onClick={onResolveDispute} className="font-semibold underline underline-offset-2">
+              <button type="button" onClick={onResolveDispute} className="font-semibold text-[#F2B58F] underline underline-offset-2 cursor-pointer">
                 Resolve Disputed Input →
               </button>
             </div>
@@ -515,13 +556,6 @@ function PolicyBidForm({
         </div>
 
         <div className="p-4 space-y-4">
-          <dl className="grid gap-2 sm:grid-cols-3">
-            <BidValue label="Proposed Application" value={errors.app ? "—" : formatCrDisplay(proposedAppCr.trim())} />
-            <BidValue label="Estimated Allotment" value={blocked ? "— Blocked" : simResult ? formatCrDisplay(simResult.expected_allotment_cr) : "—"}
-              detail={simResult && !blocked ? `Lot-floored: ${formatCrDisplay(simResult.lot_floored_allotment_cr)} · ${formatIntegerGrouping(String(simResult.lot_floored_allotment_shares))} shares` : undefined} />
-            <BidValue label="Policy Ceiling" value={blocked ? "— Blocked" : simResult ? formatCrDisplay(simResult.max_valid_allotment_cr) : "—"}
-              detail="Maximum allotment" />
-          </dl>
           {/* Controls Grid */}
           <div className="auric-bid-inputs bg-[#F7F6F2] rounded-lg p-3">
             {/* Application Size Slider + Exact Input */}
