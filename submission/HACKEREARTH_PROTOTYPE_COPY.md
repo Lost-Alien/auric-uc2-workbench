@@ -1,6 +1,6 @@
 # HackerEarth prototype submission copy
 
-Prepared 17 December 2026. Paste the contents under each field heading. Submission and video upload remain with the team lead; this file does not claim either has happened.
+Prepared 20 December 2026. Paste the contents under each field heading. Submission and video upload remain with the team lead; this file does not claim either has happened.
 
 ## Title
 
@@ -22,7 +22,7 @@ IPO appraisal combines long RHPs, English and Hindi scans, policy clauses and sp
 
 AI suggests cited structured extractions and drafts narrative grounded in verified fact IDs. Python decimal.Decimal performs every calculation, unit conversion, conflict check and policy test on unrounded inputs; rounding is for display. Human reviewers resolve all material source disagreements with a written reason, create immutable revisions and approve outputs. Source precedence guides review order only. Missing mandatory values stay null with an exception, and uncertain policy clauses remain UNVERIFIED_CLAUSE with MANUAL_REVIEW. The system never makes or executes an investment decision.
 
-IC Brief opens with blocker, mandatory-field and citation counts, offer terms, valuation and the draft executive summary. Policy & Bid puts failed and conditional verdicts ahead of the simulator, and selecting a fact or citation opens Source Evidence. A missing price band calls for the dated notice or exchange filing. English Financial Express and Hindi Jansatta scans retain human crop review when degraded. GMP never drives valuation or compliance.
+IC Brief opens with blocker, mandatory-field and citation counts, offer terms, valuation and the draft executive summary. Policy & Bid puts failed and conditional verdicts ahead of the simulator, and selecting a fact or citation opens Source Evidence. A missing price band calls for the dated notice or exchange filing. English Financial Express and Hindi Jansatta scans retain human crop review when degraded. GMP never drives valuation or compliance. The root route (/) serves the AURIC product overview with an interactive BharatOptics cascade and RBAC preview, and /workbench opens the full IPO Committee Review Workbench.
 
 On the official AU Bank Tonbo Imaging India Limited Mainboard OFS-only reference pack, reported results are 100.0% extraction (35/35 public-gold fields), numerical accuracy (13/13 gold metrics), source traceability (112/112 material facts), policy verdict accuracy (12/12 expected clause verdicts) and output completeness (10/10 tagged IC-note sections). The Tonbo workbook has 560 live Excel = formulas, 0 LibreOffice formula errors and 10/10 configured Decimal oracle cells matched; the SME workbook has 288 formulas and 0 errors. Policy profiles cover 14 Mainboard Section vi rules, 6 SME Section vii rules, Section VI Stop-Loss and Section V Delegated Authority; these counts differ from the 12 gold verdicts, which include MANUAL_REVIEW.
 
@@ -54,7 +54,7 @@ cd auric-uc2-workbench
 docker compose up --build
 ```
 
-Open http://localhost:3000; API documentation is at http://localhost:8000/docs. Compose defaults to offline_mock and serves synthetic demos. Select Synthetic Cascade (BharatOptics) or SME (NovaPrecision), both SYNTHETIC DEMO DATA. Offline_mock is fixture-backed and does not demonstrate live model inference on an unseen document.
+Open http://localhost:3000 for the AURIC product overview (including the interactive BharatOptics cascade and RBAC preview) or http://localhost:3000/workbench for the full IPO Committee Review Workbench; API documentation is at http://localhost:8000/docs. Compose defaults to offline_mock and serves synthetic demos. Select Synthetic Cascade (BharatOptics) or SME (NovaPrecision), both SYNTHETIC DEMO DATA. Offline_mock is fixture-backed and does not demonstrate live model inference on an unseen document.
 
 Windows alternative, with Python 3.12, uv, Node.js 20+, npm and LibreOffice already installed:
 
