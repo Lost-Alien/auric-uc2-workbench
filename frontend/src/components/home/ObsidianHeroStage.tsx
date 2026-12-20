@@ -100,7 +100,7 @@ export default function ObsidianHeroStage() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-labelledby="hero-heading"
-      className="relative overflow-x-clip bg-[#0B0712] pb-14 pt-22 text-white lg:pb-16 lg:pt-24"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-x-clip bg-[#0D0816] pb-12 pt-24 text-white lg:pb-14 lg:pt-24"
     >
       <div
         aria-hidden="true"
@@ -109,6 +109,10 @@ export default function ObsidianHeroStage() {
       <div
         aria-hidden="true"
         className="auric-hero-spotlight pointer-events-none absolute inset-0"
+      />
+      <div
+        aria-hidden="true"
+        className="auric-obsidian-ambient pointer-events-none absolute inset-0"
       />
       {/* Compositor-only mouse spotlight (zero React state updates) */}
       <div
@@ -126,8 +130,17 @@ export default function ObsidianHeroStage() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/14 to-transparent"
       />
 
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div className="mx-auto max-w-4xl text-center">
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
+            className="auric-glass-inset mx-auto mb-5 inline-flex items-center rounded-full px-3.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#F2B58F]/95 sm:text-[11px]"
+          >
+            AU Small Finance Bank · DCM IPO Committee Workbench
+          </motion.p>
+
           <h1
             id="hero-heading"
             className="font-serif-display text-balance text-[clamp(2.65rem,5.6vw,5.15rem)] font-semibold leading-[1.01] tracking-[-0.035em] text-white"
@@ -180,7 +193,7 @@ export default function ObsidianHeroStage() {
 
             <a
               href="#cascade"
-              className="auric-press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/16 bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-white/90 hover:border-white/30 hover:bg-white/[0.09] sm:w-auto"
+              className="auric-press auric-glass-btn-dark inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium text-white/95 hover:border-white/30 hover:bg-white/[0.12] sm:w-auto"
             >
               <span>Run ₹102 → ₹99 Demo</span>
             </a>
@@ -198,7 +211,7 @@ export default function ObsidianHeroStage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.28, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-2xl border border-white/12 bg-[#140D20]/92 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.52)] lg:col-span-5"
+            className="auric-glass-dark flex flex-col justify-between rounded-2xl p-4 lg:col-span-5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -212,7 +225,7 @@ export default function ObsidianHeroStage() {
                 <div
                   role="tablist"
                   aria-label="Hero filing crop language"
-                  className="inline-flex rounded-full border border-white/14 bg-white/[0.05] p-0.5"
+                  className="auric-glass-inset inline-flex rounded-full p-0.5"
                 >
                   {(["en", "hi"] as HeroCropKey[]).map((key) => {
                     const selected = heroCrop === key;
@@ -288,7 +301,7 @@ export default function ObsidianHeroStage() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.35, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-2xl border border-white/12 bg-[#140D20]/92 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.52)] lg:col-span-4"
+            className="auric-glass-dark flex flex-col justify-between rounded-2xl p-4 lg:col-span-4"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] text-white/65">
@@ -341,7 +354,7 @@ export default function ObsidianHeroStage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-white/8 bg-white/[0.04] p-2.5">
+            <div className="auric-glass-inset grid grid-cols-2 gap-2.5 rounded-xl p-2.5">
               <div>
                 <p className="text-[10px] text-white/55">Lot size</p>
                 <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-white">
@@ -363,7 +376,7 @@ export default function ObsidianHeroStage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.42, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-2xl border border-amber-400/22 bg-gradient-to-b from-[#1B112D]/95 to-[#120B1E]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.52)] lg:col-span-3"
+            className="auric-glass-dark-amber flex flex-col justify-between rounded-2xl p-4 lg:col-span-3"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] text-amber-300">Immutable revisions</span>
@@ -405,8 +418,8 @@ export default function ObsidianHeroStage() {
                       step.tone === "amber"
                         ? "border border-amber-400/35 bg-[#C2531A]/20 text-amber-100"
                         : step.tone === "ivory"
-                          ? "flex items-center gap-2 bg-[#F7F6F2] text-[#0B0712]"
-                          : "border border-white/10 bg-white/[0.04] text-white/80"
+                          ? "flex items-center gap-2 bg-[#F7F6F2]/95 text-[#0D0816] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
+                          : "auric-glass-inset text-white/85"
                     }`}
                   >
                     {step.tone === "ivory" ? (

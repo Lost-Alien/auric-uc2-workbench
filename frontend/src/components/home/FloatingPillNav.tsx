@@ -22,21 +22,30 @@ export default function FloatingPillNav() {
     );
     if (sections.length === 0) return;
 
+    const hero = document.querySelector<HTMLElement>('section[aria-labelledby="hero-heading"]');
+
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target === hero) {
+          setActiveSection("");
+          return;
+        }
         if (visible[0]?.target?.id) {
           setActiveSection(visible[0].target.id);
+        } else if (window.scrollY < 260) {
+          setActiveSection("");
         }
       },
       {
         rootMargin: "-22% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
+        threshold: [0.05, 0.2, 0.5],
       }
     );
 
+    if (hero) observer.observe(hero);
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
   }, []);
@@ -62,7 +71,7 @@ export default function FloatingPillNav() {
       <div className="relative mx-auto max-w-4xl">
         <nav
           aria-label="Primary navigation"
-          className="flex items-center justify-between gap-2 rounded-full border border-white/14 bg-[#0B0712]/88 px-2.5 py-1.5 shadow-[0_14px_44px_rgba(4,2,10,0.52)] backdrop-blur-xl sm:gap-4 sm:px-3"
+          className="auric-glass-pill flex items-center justify-between gap-2 rounded-full px-2.5 py-1.5 sm:gap-4 sm:px-3"
         >
           <Link
             href="/"
@@ -98,7 +107,7 @@ export default function FloatingPillNav() {
                     <motion.span
                       layoutId="navActivePill"
                       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="absolute inset-0 rounded-full border border-white/14 bg-white/[0.11]"
+                      className="auric-glass-inset absolute inset-0 rounded-full bg-white/[0.12]"
                     />
                   ) : null}
                   <span className="relative z-10">{item.label}</span>
@@ -130,7 +139,7 @@ export default function FloatingPillNav() {
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-sheet"
-              className="auric-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/14 bg-white/[0.06] text-white hover:bg-white/[0.12] md:hidden"
+              className="auric-press auric-glass-btn-dark inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/[0.14] md:hidden"
             >
               {menuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -152,7 +161,7 @@ export default function FloatingPillNav() {
               exit={{ opacity: 0, scale: 0.97, y: -4 }}
               transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               style={{ transformOrigin: "top right", overscrollBehavior: "contain" }}
-              className="mt-2 overflow-hidden rounded-2xl border border-white/14 bg-[#0B0712]/96 p-2 shadow-[0_22px_54px_rgba(0,0,0,0.65)] backdrop-blur-xl md:hidden"
+              className="auric-glass-sheet mt-2 overflow-hidden rounded-2xl p-2 md:hidden"
             >
               <div className="flex flex-col">
                 {NAV_LINKS.map((item) => {

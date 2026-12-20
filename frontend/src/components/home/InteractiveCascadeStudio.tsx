@@ -133,9 +133,13 @@ export default function InteractiveCascadeStudio() {
     <section
       id="cascade"
       aria-labelledby="cascade-heading"
-      className="scroll-mt-24 border-b border-[#E4E0D8] bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip border-b border-[#E4E0D8] bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div
+        aria-hidden="true"
+        className="auric-ivory-ambient pointer-events-none absolute inset-0"
+      />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <h2
@@ -151,7 +155,7 @@ export default function InteractiveCascadeStudio() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center rounded-full border border-[#D9D3C7] bg-white px-3 py-1.5 text-xs font-medium text-[#5A5566]">
+            <span className="auric-glass-light inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium text-[#474152]">
               Synthetic demo data · BharatOptics
             </span>
 
@@ -159,7 +163,7 @@ export default function InteractiveCascadeStudio() {
             <div
               role="group"
               aria-label="Simulated workbench role"
-              className="inline-flex items-center rounded-full border border-[#D9D3C7] bg-white p-1"
+              className="auric-glass-light inline-flex items-center rounded-full p-1"
             >
               {(["ANALYST", "REVIEWER"] as RoleKey[]).map((key) => {
                 const active = role === key;
@@ -224,8 +228,8 @@ export default function InteractiveCascadeStudio() {
         </AnimatePresence>
 
         <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-7">
-          {/* Left pane: Competing synthetic BharatOptics sources */}
-          <div className="flex flex-col justify-between rounded-3xl border border-[#E4E0D8] bg-white p-6 shadow-[0_18px_50px_rgba(21,18,28,0.06)] lg:col-span-5">
+          {/* Left pane: Frosted ceramic competing sources */}
+          <div className="auric-glass-light flex flex-col justify-between rounded-3xl p-6 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between border-b border-[#EFECE5] pb-4">
                 <div>
@@ -246,7 +250,7 @@ export default function InteractiveCascadeStudio() {
                   onClick={() => handleSelectSource("fe102")}
                   aria-pressed={mode === "fe102"}
                   aria-disabled={role === "ANALYST"}
-                  className={`auric-press relative w-full rounded-2xl border border-[#E4E0D8] bg-[#FAF9F6] p-4 text-left ${
+                  className={`auric-press relative w-full rounded-2xl border border-white/85 bg-white/60 p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md ${
                     role === "ANALYST"
                       ? "cursor-not-allowed opacity-80"
                       : "hover:border-[#3B185F]/45"
@@ -301,7 +305,7 @@ export default function InteractiveCascadeStudio() {
                   onClick={() => handleSelectSource("ja99")}
                   aria-pressed={mode === "ja99"}
                   aria-disabled={role === "ANALYST"}
-                  className={`auric-press relative w-full rounded-2xl border border-[#E4E0D8] bg-[#FAF9F6] p-4 text-left ${
+                  className={`auric-press relative w-full rounded-2xl border border-white/85 bg-white/60 p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md ${
                     role === "ANALYST"
                       ? "cursor-not-allowed opacity-80"
                       : "hover:border-[#C2531A]/55"
@@ -382,12 +386,17 @@ export default function InteractiveCascadeStudio() {
             </button>
           </div>
 
-          {/* Right pane: Live reactive dark fintech telemetry dashboard */}
+          {/* Right pane: Frosted dark obsidian telemetry dashboard */}
           <div
             aria-live="polite"
-            className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0B0712] p-6 text-white shadow-[0_24px_70px_rgba(11,7,18,0.22)] lg:col-span-7 lg:p-7"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#0D0816] p-6 text-white shadow-[0_28px_80px_rgba(13,8,22,0.28)] lg:col-span-7 lg:p-7"
           >
-            <div>
+            <div
+              aria-hidden="true"
+              className="auric-obsidian-ambient pointer-events-none absolute inset-0"
+            />
+            <div className="auric-glass-dark pointer-events-none absolute inset-0 rounded-3xl" />
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
                   <p className="font-mono text-[11px] text-white/60">
@@ -423,9 +432,9 @@ export default function InteractiveCascadeStudio() {
                 </AnimatePresence>
               </div>
 
-              {/* 3 SpendIQ inset KPI cards */}
+              {/* 3 frosted glass inset KPI cards */}
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="auric-glass-inset min-w-0 rounded-2xl p-4">
                   <p className="truncate text-[11px] text-white/55">Market cap</p>
                   <AnimatePresence mode="wait">
                     <motion.p
@@ -452,7 +461,7 @@ export default function InteractiveCascadeStudio() {
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="auric-glass-inset min-w-0 rounded-2xl p-4">
                   <p className="truncate font-mono text-[10px] text-white/55">
                     RULE_MIN_MCAP_2000CR
                   </p>
@@ -479,7 +488,7 @@ export default function InteractiveCascadeStudio() {
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="auric-glass-inset min-w-0 rounded-2xl p-4">
                   <p className="truncate text-[11px] text-white/55">Bid ceiling</p>
                   <AnimatePresence mode="wait">
                     <motion.p
@@ -500,7 +509,7 @@ export default function InteractiveCascadeStudio() {
               </div>
 
               {/* 100% GPU-Composited Threshold Gauge (scaleX + translateX) */}
-              <div className="mt-5 rounded-2xl border border-white/10 bg-[#140D20] p-5">
+              <div className="auric-glass-inset mt-5 rounded-2xl p-5">
                 <div className="flex items-center justify-between font-mono text-[10px] text-white/60">
                   <span>₹1,900 Cr</span>
                   <span className="text-amber-300">₹2,000 Cr hard floor</span>
@@ -559,7 +568,7 @@ export default function InteractiveCascadeStudio() {
               </div>
 
               {/* Animated 10-Section IC Note DAG Ripple Strip */}
-              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5">
+              <div className="auric-glass-inset mt-4 rounded-2xl px-4 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-white/75">
                     10-section IC note DAG ripple
@@ -603,7 +612,7 @@ export default function InteractiveCascadeStudio() {
             </div>
 
             {/* Bottom bound provenance */}
-            <div className="mt-5 flex flex-col justify-between gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
+            <div className="relative z-10 mt-5 flex flex-col justify-between gap-3 border-t border-white/12 pt-4 sm:flex-row sm:items-center">
               <div className="flex min-w-0 items-start gap-2.5">
                 <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B58F]" aria-hidden="true" />
                 <div className="min-w-0">

@@ -170,9 +170,13 @@ export default function AsymmetricBentoShowcase() {
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="scroll-mt-24 bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div
+        aria-hidden="true"
+        className="auric-ivory-ambient pointer-events-none absolute inset-0"
+      />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -189,15 +193,20 @@ export default function AsymmetricBentoShowcase() {
         </motion.div>
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Tile 1 (Wide Obsidian): Interactive 3-Plane Trust Architecture */}
+          {/* Tile 1 (Wide Obsidian Glass): Interactive 3-Plane Trust Architecture */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0B0712] p-6 text-white shadow-[0_22px_60px_rgba(11,7,18,0.18)] lg:col-span-7 lg:p-7"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#0D0816] p-6 text-white shadow-[0_24px_66px_rgba(13,8,22,0.24)] lg:col-span-7 lg:p-7"
           >
-            <div>
+            <div
+              aria-hidden="true"
+              className="auric-obsidian-ambient pointer-events-none absolute inset-0 opacity-90"
+            />
+            <div className="auric-glass-dark pointer-events-none absolute inset-0 rounded-3xl" />
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-[#F2B58F]">
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -212,7 +221,7 @@ export default function AsymmetricBentoShowcase() {
               <div
                 role="tablist"
                 aria-label="Trust architecture planes"
-                className="mt-5 inline-flex flex-wrap gap-1 rounded-2xl border border-white/12 bg-white/[0.04] p-1 sm:rounded-full"
+                className="auric-glass-inset mt-5 inline-flex flex-wrap gap-1 rounded-2xl p-1 sm:rounded-full"
               >
                 {(Object.keys(PLANES) as PlaneKey[]).map((key) => {
                   const active = plane === key;
@@ -264,7 +273,7 @@ export default function AsymmetricBentoShowcase() {
             </div>
 
             {/* Opaque-node SVG signal-pulse flow diagram */}
-            <div className="mt-7 rounded-2xl border border-white/10 bg-[#140D20] p-4 sm:p-5">
+            <div className="auric-glass-inset relative z-10 mt-7 rounded-2xl p-4 sm:p-5">
               <div className="relative grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-2">
                 <svg
                   aria-hidden="true"
@@ -319,13 +328,13 @@ export default function AsymmetricBentoShowcase() {
             </div>
           </motion.div>
 
-          {/* Tile 2 (Medium Ceramic): Bilingual EN + HI 300-DPI Evidence Lens */}
+          {/* Tile 2 (Medium Frosted Ceramic): Bilingual EN + HI 300-DPI Evidence Lens */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.5, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-3xl border border-[#E4E0D8] bg-white p-6 shadow-[0_14px_40px_rgba(21,18,28,0.05)] lg:col-span-5 lg:p-7"
+            className="auric-glass-light flex flex-col justify-between rounded-3xl p-6 lg:col-span-5 lg:p-7"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
@@ -421,13 +430,13 @@ export default function AsymmetricBentoShowcase() {
             </div>
           </motion.div>
 
-          {/* Tile 3 (Medium Ceramic): Mainboard Sec. vi (14) vs SME Sec. vii (6) */}
+          {/* Tile 3 (Medium Frosted Ceramic): Mainboard Sec. vi (14) vs SME Sec. vii (6) */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.5, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-3xl border border-[#E4E0D8] bg-white p-6 shadow-[0_14px_40px_rgba(21,18,28,0.05)] lg:col-span-5 lg:p-7"
+            className="auric-glass-light flex flex-col justify-between rounded-3xl p-6 lg:col-span-5 lg:p-7"
           >
             <div>
               <h3 className="font-serif-display text-2xl font-semibold tracking-[-0.02em] text-[#15121C]">
@@ -510,15 +519,20 @@ export default function AsymmetricBentoShowcase() {
             </div>
           </motion.div>
 
-          {/* Tile 4 (Wide Deep Plum-Obsidian): Dual-Oracle Deliverable Pack with Fanned Sheets */}
+          {/* Tile 4 (Wide Deep Plum-Amber Glass): Dual-Oracle Deliverable Pack with Fanned Sheets */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.5, delay: 0.12, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#150D26] p-6 text-white shadow-[0_22px_60px_rgba(11,7,18,0.18)] lg:col-span-7 lg:p-7"
+            className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#120A22] p-6 text-white shadow-[0_24px_66px_rgba(13,8,22,0.24)] lg:col-span-7 lg:p-7"
           >
-            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+            <div
+              aria-hidden="true"
+              className="auric-obsidian-ambient pointer-events-none absolute inset-0"
+            />
+            <div className="auric-glass-dark-amber pointer-events-none absolute inset-0 rounded-3xl" />
+            <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
               <div className="max-w-sm">
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-[#F2B58F]">
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
@@ -567,7 +581,7 @@ export default function AsymmetricBentoShowcase() {
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="relative z-10 mt-6">
               <div
                 role="tablist"
                 aria-label="Export deliverable formats"
@@ -608,7 +622,7 @@ export default function AsymmetricBentoShowcase() {
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={{ opacity: 0, y: -5, filter: "blur(2px)" }}
                   transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                  className="mt-4 flex flex-col justify-between gap-2 rounded-2xl border border-white/10 bg-[#0B0712]/80 px-4 py-3.5 sm:flex-row sm:items-center"
+                  className="auric-glass-inset mt-4 flex flex-col justify-between gap-2 rounded-2xl px-4 py-3.5 sm:flex-row sm:items-center"
                 >
                   <div>
                     <p className="font-mono text-xs font-semibold text-white">

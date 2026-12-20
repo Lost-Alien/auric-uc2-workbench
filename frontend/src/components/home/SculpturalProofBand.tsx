@@ -45,9 +45,13 @@ export default function SculpturalProofBand() {
     <section
       id="benchmarks"
       aria-labelledby="benchmarks-heading"
-      className="scroll-mt-24 bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip bg-[#F7F6F2] py-20 text-[#15121C] lg:py-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div
+        aria-hidden="true"
+        className="auric-ivory-ambient pointer-events-none absolute inset-0"
+      />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <h2
             id="benchmarks-heading"
@@ -60,45 +64,49 @@ export default function SculpturalProofBand() {
           </p>
         </div>
 
-        {/* Phenomenon-style 1px orthogonal hairline matrix with lining numerals */}
-        <div className="mt-10 grid grid-cols-1 border-y border-[#D9D3C7] sm:grid-cols-2 lg:grid-cols-4">
-          {HERO_METRICS.map((item, idx) => (
-            <div
-              key={item.figure}
-              className={`flex flex-col justify-between px-1 py-8 sm:px-6 ${
-                idx > 0 ? "border-t border-[#D9D3C7] sm:border-t-0" : ""
-              } ${idx % 2 === 1 ? "sm:border-l sm:border-[#D9D3C7]" : ""} ${
-                idx >= 2 ? "sm:border-t lg:border-l lg:border-t-0 lg:border-[#D9D3C7]" : ""
-              }`}
-            >
-              <p className="font-serif-display tabular-nums text-5xl font-semibold leading-none tracking-[-0.03em] text-[#15121C] xl:text-6xl">
-                {item.figure}
-              </p>
-              <div className="mt-5">
-                <p className="text-sm font-semibold text-[#15121C]">{item.label}</p>
-                <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#5A5566]">
-                  {item.scope}
+        {/* Frosted ceramic hairline matrix with lining numerals */}
+        <div className="auric-glass-light mt-10 overflow-hidden rounded-3xl">
+          <div className="grid grid-cols-1 border-b border-[#D9D3C7]/80 sm:grid-cols-2 lg:grid-cols-4">
+            {HERO_METRICS.map((item, idx) => (
+              <div
+                key={item.figure}
+                className={`flex flex-col justify-between px-6 py-8 ${
+                  idx > 0 ? "border-t border-[#D9D3C7]/80 sm:border-t-0" : ""
+                } ${idx % 2 === 1 ? "sm:border-l sm:border-[#D9D3C7]/80" : ""} ${
+                  idx >= 2 ? "sm:border-t lg:border-l lg:border-t-0 lg:border-[#D9D3C7]/80" : ""
+                }`}
+              >
+                <p className="font-serif-display tabular-nums text-5xl font-semibold leading-none tracking-[-0.03em] text-[#15121C] xl:text-6xl">
+                  {item.figure}
+                </p>
+                <div className="mt-5">
+                  <p className="text-sm font-semibold text-[#15121C]">{item.label}</p>
+                  <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#5A5566]">
+                    {item.scope}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Scoped methodology ledger (2x2 on laptop/desktop for readable measure) */}
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            {LEDGER_COLUMNS.map((col, idx) => (
+              <div
+                key={col.title}
+                className={`px-6 py-7 ${
+                  idx > 0 ? "border-t border-[#D9D3C7]/80" : ""
+                } ${idx === 1 ? "md:border-l md:border-t-0" : ""} ${
+                  idx === 3 ? "md:border-l" : ""
+                }`}
+              >
+                <h3 className="text-xs font-semibold text-[#3B185F]">{col.title}</h3>
+                <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#474152]">
+                  {col.body}
                 </p>
               </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Scoped methodology ledger (2x2 on laptop/desktop for readable measure) */}
-        <div className="grid grid-cols-1 border-b border-[#D9D3C7] md:grid-cols-2">
-          {LEDGER_COLUMNS.map((col, idx) => (
-            <div
-              key={col.title}
-              className={`py-7 md:px-6 ${
-                idx > 0 ? "border-t border-[#D9D3C7]" : ""
-              } ${idx === 1 ? "md:border-l md:border-t-0" : ""} ${
-                idx === 3 ? "md:border-l" : ""
-              } ${idx % 2 === 0 ? "md:pl-1" : "md:pr-1"}`}
-            >
-              <h3 className="text-xs font-semibold text-[#3B185F]">{col.title}</h3>
-              <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-[#474152]">{col.body}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

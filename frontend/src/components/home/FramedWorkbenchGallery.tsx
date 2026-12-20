@@ -108,9 +108,17 @@ export default function FramedWorkbenchGallery() {
     <section
       id="workbench-preview"
       aria-labelledby="gallery-heading"
-      className="scroll-mt-24 overflow-x-clip bg-[#0B0712] py-20 text-white lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip bg-[#0D0816] py-20 text-white lg:py-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div
+        aria-hidden="true"
+        className="auric-obsidian-grid pointer-events-none absolute inset-0 opacity-35"
+      />
+      <div
+        aria-hidden="true"
+        className="auric-obsidian-ambient pointer-events-none absolute inset-0"
+      />
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col items-start gap-5">
           <h2
             id="gallery-heading"
@@ -124,7 +132,7 @@ export default function FramedWorkbenchGallery() {
             role="tablist"
             aria-label="Workbench screen previews"
             onKeyDown={handleTabKeyDown}
-            className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-full border border-white/12 bg-white/[0.04] p-1 [scrollbar-width:none]"
+            className="auric-glass-inset flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]"
           >
             {GALLERY_ITEMS.map((item, idx) => {
               const selected = idx === activeIndex;
@@ -154,13 +162,13 @@ export default function FramedWorkbenchGallery() {
           </div>
         </div>
 
-        {/* Browser-framed showcase sized to fit laptop viewports cleanly */}
+        {/* Frosted glass browser-framed showcase */}
         <motion.div
           ref={frameRef}
           style={{ y: frameY, scale: frameScale }}
-          className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-2xl border border-white/14 bg-[#140D20] shadow-[0_32px_90px_rgba(0,0,0,0.62)] lg:rounded-3xl"
+          className="auric-glass-dark mx-auto mt-8 max-w-5xl overflow-hidden rounded-2xl lg:rounded-3xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#100A1B] px-4 py-2.5 sm:px-5">
+          <div className="flex items-center justify-between gap-3 border-b border-white/12 bg-white/[0.04] px-4 py-2.5 backdrop-blur-md sm:px-5">
             <div className="flex items-center gap-1.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
@@ -179,7 +187,7 @@ export default function FramedWorkbenchGallery() {
                 type="button"
                 onClick={() => dialogRef.current?.showModal()}
                 aria-label="Inspect full-resolution screenshot"
-                className="auric-press inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/14 bg-white/[0.06] text-white/80 hover:bg-white/[0.14] hover:text-white"
+                className="auric-press auric-glass-btn-dark inline-flex h-8 w-8 items-center justify-center rounded-full text-white/85 hover:bg-white/[0.16] hover:text-white"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -214,8 +222,8 @@ export default function FramedWorkbenchGallery() {
             </span>
           </button>
 
-          {/* Single sharp annotation bar */}
-          <div className="flex flex-col justify-between gap-3 border-t border-white/10 bg-[#100A1B] px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
+          {/* Single sharp frosted annotation bar */}
+          <div className="flex flex-col justify-between gap-3 border-t border-white/12 bg-white/[0.04] px-5 py-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:px-6">
             <div className="flex min-w-0 flex-wrap items-center gap-2.5">
               <span className="shrink-0 rounded-full border border-amber-300/30 bg-[#C2531A]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
                 {active.tag}
@@ -241,7 +249,7 @@ export default function FramedWorkbenchGallery() {
       <dialog
         ref={dialogRef}
         aria-label={`${active.label} full-resolution preview`}
-        className="auric-lightbox overflow-hidden rounded-2xl border border-white/18 bg-[#0B0712] text-white shadow-2xl"
+        className="auric-lightbox auric-glass-dark overflow-hidden rounded-2xl text-white backdrop:backdrop-blur-md"
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/12 px-4 py-3">
           <div className="min-w-0">
