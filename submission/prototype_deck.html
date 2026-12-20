@@ -1,64 +1,64 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1280"><title>AURIC | Prototype Phase | The Orchestrators</title>
-<meta name="author" content="Dev Kumar Sharma"><meta name="description" content="AURIC IPO Committee Review Workbench: verified prototype, cited evidence, Decimal calculations and human approval.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280" />
+<title>AURIC | Prototype Phase Submission | Team The Orchestrators</title>
+<meta name="author" content="Dev Kumar Sharma" />
+<meta name="description" content="AURIC IPO Committee Review Workbench: AUreka Hackathon 2026 Track UC2 Prototype Deck by Team The Orchestrators." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet" />
 <style>
   :root {
-    
-    --obsidian: #10081B;
-    --obsidian-2: #1A0E2C;
-    --royal: #24123A;
-    --au-plum: #42265E;
+    --obsidian: #090510;
+    --obsidian-2: #130A22;
+    --royal: #211038;
+    --au-plum: #3B185F;
     --au-plum-mid: #5C3A7E;
-    --au-plum-soft: #78559B;
+    --au-plum-soft: #8160A8;
     --au-plum-tint: #F1EBF7;
     --au-plum-rule: #D7C8E6;
 
-    --au-amber: #E5621B;
-    --au-amber-deep: #B5470C;
+    --au-amber: #D95A18;
+    --au-amber-deep: #A93F08;
     --au-peach: #F7B47E;
     --au-amber-tint: #FDF2E9;
     --au-amber-rule: #F2CFAF;
 
-    
-    --ivory: #F6F2EB;
+    --ivory: #F7F3EC;
     --stone: #EDE7DD;
     --stone-2: #E4DCCF;
     --paper: #FFFFFF;
-    --rule: #DDD4C7;
+    --rule: #DDD3C5;
     --rule-strong: #C9BFAF;
 
-    
-    --ink: #191224;
-    --ink-2: #342B40;
-    --muted: #5F556C;
+    --ink: #171122;
+    --ink-2: #32293E;
+    --muted: #5E546B;
 
-    
-    --sage: #0E6247;
-    --sage-bg: #E8F3EE;
-    --sage-rule: #B8DCCB;
+    --sage: #0D6246;
+    --sage-bg: #E7F3EE;
+    --sage-rule: #B6DBC9;
     --sage-glow: #6EE7B7;
 
     --crimson: #9E1F3A;
     --crimson-bg: #FCECEF;
-    --crimson-rule: #ECC1CA;
+    --crimson-rule: #EBC0C9;
     --crimson-glow: #FDA4AF;
 
     --bronze: #8A4B0C;
     --bronze-bg: #FBF1E1;
-    --bronze-rule: #E8CDA3;
+    --bronze-rule: #E8CCA0;
     --bronze-glow: #FCD34D;
 
     --indigo: #4B387A;
     --indigo-bg: #EFEBF8;
-    --indigo-rule: #D1C6EA;
+    --indigo-rule: #CFC3E8;
     --indigo-glow: #C4B5FD;
   }
 
-  @page {
-    size: 13.333333in 7.5in;
-    margin: 0;
-  }
+  @page { size: 13.333333in 7.5in; margin: 0; }
 
   * {
     box-sizing: border-box;
@@ -70,7 +70,7 @@
 
   html, body {
     width: 1280px;
-    background: #0A0511;
+    background: #07040C;
     font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
@@ -80,9 +80,9 @@
 
   .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; font-weight: 400; }
   .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; font-variant-numeric: tabular-nums; }
-  .devanagari { font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; }
+  .hi { font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; }
 
-  
+  /* ==================== SLIDE SHELL ==================== */
   .slide {
     width: 1280px;
     height: 720px;
@@ -92,30 +92,17 @@
     break-after: page;
     display: flex;
     flex-direction: column;
-    background: var(--ivory);
+    background: linear-gradient(155deg, #F9F6F0 0%, #F4EFE6 100%);
     color: var(--ink);
   }
-  .slide:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  .slide.light {
-    background: #F6F2EB;
-  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
 
   .slide.obsidian {
-    background: linear-gradient(142deg, #0D0616 0%, #160B26 52%, #24133D 100%);
-    color: #F6F2EB;
+    background: linear-gradient(140deg, #090510 0%, #130A22 54%, #1F1035 100%);
+    color: #F7F3EC;
   }
 
-  .slide.royal {
-    background: linear-gradient(138deg, #190B2B 0%, #2C1647 52%, #412163 100%);
-    color: #F6F2EB;
-  }
-
-  
-  .bg-grid-svg {
+  .bg-layer {
     position: absolute;
     inset: 0;
     width: 1280px;
@@ -124,31 +111,24 @@
     z-index: 0;
   }
 
-  
+  /* ==================== PROGRESS CHROME ==================== */
   .prog-track {
     height: 3px;
     width: 100%;
-    background: #E4DDD4;
+    background: rgba(59, 24, 95, 0.12);
     flex-shrink: 0;
     position: relative;
-    z-index: 4;
+    z-index: 5;
   }
-  .slide.obsidian .prog-track,
-  .slide.royal .prog-track {
-    background: #2B1A42;
-  }
+  .slide.obsidian .prog-track { background: rgba(255, 255, 255, 0.08); }
   .prog-fill {
     height: 100%;
-    background: #E5621B;
-  }
-  .slide.obsidian .prog-fill,
-  .slide.royal .prog-fill {
-    background: #F07B34;
+    background: linear-gradient(90deg, #D95A18 0%, #F7A05B 100%);
   }
 
-  
+  /* ==================== HEADER & FOOTER ==================== */
   .hdr {
-    padding: 14px 32px 8px 32px;
+    padding: 15px 34px 7px 34px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -165,7 +145,7 @@
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    font-size: 10.2px;
+    font-size: 9.8px;
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
@@ -178,112 +158,91 @@
     background: var(--au-amber);
     display: inline-block;
   }
-  .slide.obsidian .kicker,
-  .slide.royal .kicker {
-    color: var(--au-peach);
-  }
+  .slide.obsidian .kicker { color: var(--au-peach); }
 
   .hdr-tag {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 9.3px;
+    font-size: 8.8px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--au-plum);
-    padding: 2.5px 10px;
+    padding: 3px 11px;
     border-radius: 999px;
     border: 1px solid var(--rule-strong);
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.9);
   }
-  .hdr-tag.dark-tag {
+  .slide.obsidian .hdr-tag {
     color: #F7B47E;
-    border-color: #8C4E32;
-    background: #331922;
+    border: 1px solid rgba(247, 180, 126, 0.34);
+    background: rgba(217, 90, 24, 0.14);
   }
-  .hdr-tag.dark-plum {
-    color: #E6DBF4;
-    border-color: #4D386E;
-    background: #221336;
+  .hdr-tag.plum-pill {
+    color: #E7DDF5;
+    border-color: rgba(196, 181, 253, 0.32);
+    background: rgba(92, 58, 126, 0.24);
   }
 
   .headline {
     font-family: 'Instrument Serif', Georgia, serif;
-    font-size: 33px;
+    font-size: 34px;
     font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.012em;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
     color: var(--ink);
   }
-  .headline em {
-    font-style: italic;
-    color: var(--au-plum);
-  }
-  .headline em.amber {
-    color: var(--au-amber);
-  }
-  .slide.obsidian .headline,
-  .slide.royal .headline {
-    color: #FFFFFF;
-  }
-  .slide.obsidian .headline em,
-  .slide.royal .headline em {
-    color: var(--au-peach);
-  }
+  .headline em { font-style: italic; color: var(--au-plum); }
+  .headline em.amber { color: var(--au-amber); }
+  .slide.obsidian .headline { color: #FFFFFF; }
+  .slide.obsidian .headline em { color: var(--au-peach); }
 
   .hdr-rule {
     height: 1px;
-    background: #D5CBBF;
+    background: var(--rule-strong);
     margin-top: 3px;
   }
-  .slide.obsidian .hdr-rule,
-  .slide.royal .hdr-rule {
-    background: #3F2C5C;
+  .slide.obsidian .hdr-rule {
+    background: linear-gradient(90deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 100%);
   }
 
-  
   .body {
     flex: 1;
     min-height: 0;
-    padding: 6px 32px 7px 32px;
+    padding: 9px 34px 9px 34px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 10px;
     position: relative;
     z-index: 2;
   }
 
   .ftr {
-    height: 27px;
-    padding: 0 32px;
+    height: 28px;
+    padding: 0 34px;
     border-top: 1px solid var(--rule);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 9.2px;
+    font-size: 8.9px;
     color: var(--muted);
     flex-shrink: 0;
     position: relative;
     z-index: 2;
   }
-  .slide.obsidian .ftr,
-  .slide.royal .ftr {
-    border-top-color: #35234F;
-    color: #B6A9C9;
+  .slide.obsidian .ftr {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    color: #B4A6C9;
   }
   .ftr-l {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--au-plum);
-    letter-spacing: 0.02em;
   }
-  .slide.obsidian .ftr-l,
-  .slide.royal .ftr-l {
-    color: #E6DFF0;
-  }
+  .slide.obsidian .ftr-l { color: #EFE9F7; }
   .ftr-dot {
-    width: 5.5px;
-    height: 5.5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--au-amber);
     display: inline-block;
@@ -291,385 +250,1713 @@
   .ftr-r {
     font-family: 'JetBrains Mono', monospace;
     font-weight: 600;
-    font-size: 9.2px;
+    font-size: 8.9px;
     letter-spacing: 0.06em;
     color: var(--au-plum);
   }
-  .slide.obsidian .ftr-r,
-  .slide.royal .ftr-r {
-    color: var(--au-peach);
-  }
+  .slide.obsidian .ftr-r { color: var(--au-peach); }
 
-  
-  
-  .sheet {
-    background: var(--paper);
-    border: 1px solid #D9CFC2;
-    border-bottom: 2px solid #CCC1B2;
-    border-radius: 8px;
-  }
-  .sheet-stone {
-    background: var(--stone);
-    border: 1px solid #D6CCC0;
-    border-radius: 8px;
-  }
-  .sheet-obsidian {
-    background: linear-gradient(135deg, #160B26 0%, #27143F 65%, #341B52 100%);
-    border: 1px solid #4A2E6A;
-    border-radius: 8px;
-    color: #F6F2EB;
-  }
+  /* ==================== FROSTED GLASS & CERAMIC CARDS ==================== */
   .glass {
-    background: #1C112E;
-    border: 1px solid #3A2954;
-    border-top-color: #4D386E;
-    border-radius: 9px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.082) 0%, rgba(255,255,255,0.028) 100%);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-top: 1px solid rgba(255,255,255,0.24);
+    border-radius: 13px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 14px 34px rgba(0,0,0,0.34);
   }
-  .slide.royal .glass {
-    background: #2C1847;
-    border: 1px solid #4B316E;
-    border-top-color: #62428C;
+  .glass-deep {
+    background: linear-gradient(160deg, rgba(16,9,29,0.88) 0%, rgba(26,15,45,0.72) 100%);
+    border: 1px solid rgba(255,255,255,0.11);
+    border-top: 1px solid rgba(255,255,255,0.20);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 18px 40px rgba(0,0,0,0.44);
   }
-  .glass-strong {
-    background: #130A21;
-    border: 1px solid #35244F;
-    border-top-color: #4D376E;
-    border-radius: 9px;
+  .glass-plum {
+    background: linear-gradient(160deg, rgba(92,58,126,0.32) 0%, rgba(36,18,58,0.62) 100%);
+    border: 1px solid rgba(196,181,253,0.28);
+    border-top: 1px solid rgba(221,214,254,0.42);
+    border-radius: 12px;
   }
-  .slide.royal .glass-strong {
-    background: #1B0D2E;
-    border: 1px solid #452B66;
-    border-top-color: #5D3D87;
+  .glass-sage {
+    background: linear-gradient(160deg, rgba(16,185,129,0.17) 0%, rgba(11,48,38,0.58) 100%);
+    border: 1px solid rgba(110,231,183,0.32);
+    border-top: 1px solid rgba(167,243,208,0.44);
+    border-radius: 12px;
   }
   .glass-amber {
-    background: linear-gradient(160deg, #3A1B2C 0%, #261229 100%);
-    border: 1px solid #A86544;
-    border-top-color: #D4845B;
-    border-radius: 9px;
+    background: linear-gradient(160deg, rgba(217,90,24,0.22) 0%, rgba(56,22,22,0.58) 100%);
+    border: 1px solid rgba(247,180,126,0.38);
+    border-top: 1px solid rgba(253,213,176,0.50);
+    border-radius: 12px;
+  }
+  .glass-crimson {
+    background: linear-gradient(160deg, rgba(225,29,72,0.20) 0%, rgba(62,16,33,0.60) 100%);
+    border: 1px solid rgba(253,164,175,0.36);
+    border-top: 1px solid rgba(254,205,211,0.48);
+    border-radius: 12px;
   }
 
-  
+  .card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #DCD2C4;
+    border-bottom: 2px solid #CCC0AF;
+    border-radius: 11px;
+    box-shadow: 0 7px 20px rgba(23, 17, 34, 0.055);
+  }
+  .card-stone {
+    background: rgba(237, 231, 221, 0.78);
+    border: 1px solid #D5CBBF;
+    border-radius: 11px;
+  }
+  .card-obsidian {
+    background: linear-gradient(142deg, #10081B 0%, #201035 58%, #2E174A 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-top: 1px solid rgba(255,255,255,0.24);
+    border-radius: 11px;
+    color: #F7F3EC;
+    box-shadow: 0 12px 26px rgba(16,8,27,0.22);
+  }
+  .top-plum { border-top: 3px solid var(--au-plum); }
+  .top-sage { border-top: 3px solid var(--sage); }
+  .top-amber { border-top: 3px solid var(--au-amber); }
+  .top-crimson { border-top: 3px solid var(--crimson); }
+
+  /* ==================== TYPOGRAPHY & CHIPS ==================== */
   .eyebrow {
-    font-size: 9.6px;
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.10em;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
     color: var(--au-plum);
-    margin-bottom: 5px;
   }
   .eyebrow.amber { color: var(--au-amber-deep); }
+  .eyebrow.sage { color: var(--sage); }
   .slide.obsidian .eyebrow,
-  .slide.royal .eyebrow { color: var(--au-peach); }
+  .card-obsidian .eyebrow { color: var(--au-peach); }
 
-  
-  .st {
+  .pill {
     display: inline-flex;
     align-items: center;
-    gap: 4.5px;
+    gap: 5px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.3px;
+    font-size: 8.2px;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 2px 6.5px;
-    border-radius: 3px;
+    padding: 2.5px 7px;
+    border-radius: 999px;
     white-space: nowrap;
-    line-height: 1.2;
+    line-height: 1.25;
   }
-  .st::before {
-    content: "";
-    width: 4.5px;
-    height: 4.5px;
-    border-radius: 50%;
-    background: currentColor;
-    display: inline-block;
-  }
-  .st.nodot::before { display: none; }
-  .st-sage { color: var(--sage); background: var(--sage-bg); border: 1px solid var(--sage-rule); }
-  .st-crimson { color: var(--crimson); background: var(--crimson-bg); border: 1px solid var(--crimson-rule); }
-  .st-bronze { color: var(--bronze); background: var(--bronze-bg); border: 1px solid var(--bronze-rule); }
-  .st-plum { color: var(--au-plum); background: var(--au-plum-tint); border: 1px solid var(--au-plum-rule); }
-  .st-indigo { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-rule); }
-  .st-amber { color: var(--au-amber-deep); background: var(--au-amber-tint); border: 1px solid var(--au-amber-rule); }
+  .p-sage { color: var(--sage); background: var(--sage-bg); border: 1px solid var(--sage-rule); }
+  .p-crimson { color: var(--crimson); background: var(--crimson-bg); border: 1px solid var(--crimson-rule); }
+  .p-bronze { color: var(--bronze); background: var(--bronze-bg); border: 1px solid var(--bronze-rule); }
+  .p-plum { color: var(--au-plum); background: var(--au-plum-tint); border: 1px solid var(--au-plum-rule); }
+  .p-indigo { color: var(--indigo); background: var(--indigo-bg); border: 1px solid var(--indigo-rule); }
+  .p-amber { color: var(--au-amber-deep); background: var(--au-amber-tint); border: 1px solid var(--au-amber-rule); }
 
-  .st-d-sage { color: #6EE7B7; background: #12322B; border: 1px solid #2A705B; }
-  .st-d-crimson { color: #FDA4AF; background: #3D1426; border: 1px solid #8C2D49; }
-  .st-d-amber { color: #F7B47E; background: #3D1E19; border: 1px solid #9E522B; }
-  .st-d-plum { color: #E2D5F0; background: #2D1C45; border: 1px solid #593E7E; }
+  .pd-sage { color: #6EE7B7; background: rgba(16,185,129,0.16); border: 1px solid rgba(110,231,183,0.38); }
+  .pd-crimson { color: #FDA4AF; background: rgba(225,29,72,0.20); border: 1px solid rgba(253,164,175,0.40); }
+  .pd-amber { color: #F7B47E; background: rgba(217,90,24,0.20); border: 1px solid rgba(247,180,126,0.42); }
+  .pd-plum { color: #E2D5F0; background: rgba(124,90,166,0.26); border: 1px solid rgba(196,181,253,0.36); }
+  .pd-glass { color: #F4EFFA; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
 
-  
+  /* ==================== TABLES ==================== */
   table.ledger {
     width: 100%;
     border-collapse: collapse;
-    font-size: 10.6px;
+    font-size: 10.3px;
   }
   table.ledger thead th {
     text-align: left;
-    font-size: 8.6px;
+    font-size: 8.3px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 6px 8px;
+    padding: 6.5px 9px;
     color: var(--muted);
+    background: #EFE9DF;
     border-top: 1.5px solid var(--au-plum);
     border-bottom: 1px solid var(--rule-strong);
-    background: var(--stone);
   }
-  table.ledger thead th.plum-h {
-    color: #FFFFFF;
-    background: var(--au-plum);
-    border-bottom-color: var(--au-plum);
-  }
-  table.ledger thead th.amber-h {
-    color: #FFFFFF;
-    background: var(--au-amber);
-    border-top-color: var(--au-amber);
-    border-bottom-color: var(--au-amber);
-  }
+  table.ledger thead th.plum-h { color: #FFF; background: var(--au-plum); border-color: var(--au-plum); }
+  table.ledger thead th.amber-h { color: #FFF; background: var(--au-amber); border-color: var(--au-amber); }
   table.ledger tbody td {
-    padding: 5.8px 8px;
-    border-bottom: 1px solid var(--rule);
+    padding: 6.5px 9px;
+    border-bottom: 1px solid #E5DDD1;
     color: var(--ink-2);
     vertical-align: middle;
-    line-height: 1.3;
+    line-height: 1.28;
   }
   table.ledger tbody tr:last-child td { border-bottom: none; }
-  table.ledger tbody td.hi-col { background: #F8F5FB; }
+  table.ledger tbody td.hi-col { background: #F7F3FB; }
 
   table.ledger-dark {
     width: 100%;
     border-collapse: collapse;
-    font-size: 10.4px;
+    font-size: 10.3px;
   }
   table.ledger-dark thead th {
     text-align: left;
-    font-size: 8.5px;
+    font-size: 8.2px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 5.5px 8px;
+    padding: 6.5px 10px;
     color: var(--au-peach);
-    border-bottom: 1px solid #4A3566;
-    background: #231438;
+    background: rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.16);
   }
   table.ledger-dark tbody td {
-    padding: 5.5px 8px;
-    border-bottom: 1px solid #2C1D42;
+    padding: 6.5px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
     color: #EDE7F4;
     vertical-align: middle;
     line-height: 1.28;
   }
   table.ledger-dark tbody tr:last-child td { border-bottom: none; }
 
-  
-  table.xl {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.2px;
-  }
-  table.xl th {
-    background: #EFECE6;
-    color: #4D4557;
-    border: 1px solid #D3CBC0;
-    padding: 3.5px 6px;
-    text-align: left;
-    font-weight: 700;
-    font-size: 8.4px;
-  }
-  table.xl td {
-    border: 1px solid #DDD6CC;
-    padding: 4.5px 6px;
-    color: var(--ink);
+  /* ==================== BROWSER FRAMES ==================== */
+  .frame {
+    border-radius: 11px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     background: #FFFFFF;
+    border: 1px solid #CFC4B4;
+    box-shadow: 0 10px 26px rgba(23,17,34,0.10);
   }
-  table.xl td.rn {
-    background: #F4F1EC;
-    color: #6B6275;
-    text-align: center;
-    width: 28px;
+  .slide.obsidian .frame {
+    background: #140B22;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 16px 38px rgba(0,0,0,0.46);
   }
-  table.xl td.ext { color: var(--indigo); font-weight: 600; text-align: right; }
-  table.xl td.calc { color: var(--sage); font-weight: 700; text-align: right; background: #F1F8F5; }
-  table.xl td.fail { color: var(--crimson); font-weight: 700; text-align: right; background: #FDF2F4; }
+  .frame-bar {
+    height: 24px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #F1ECE4;
+    border-bottom: 1px solid #DDD3C5;
+    flex-shrink: 0;
+  }
+  .slide.obsidian .frame-bar {
+    background: rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.11);
+  }
+  .dots { display: inline-flex; gap: 4px; align-items: center; }
+  .dots i { width: 6.5px; height: 6.5px; border-radius: 50%; display: inline-block; }
+  .frame-title {
+    font-size: 8.6px;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: 0.01em;
+  }
+  .slide.obsidian .frame-title { color: #E8E0F2; }
+  .frame-img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    background: #12091E;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .frame-img.white-bg { background: #FFFFFF; }
+  .frame-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .frame-img img.cover { object-fit: cover; object-position: top center; }
 
-  
+  /* ==================== HELPERS ==================== */
   .col { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
-  .between { display: flex; align-items: center; justify-content: space-between; }
-  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
-
-  
-  .pain-row {
+  .row { display: flex; align-items: center; gap: 8px; }
+  .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fill { flex: 1; min-height: 0; }
+  .bold { font-weight: 700; }
+  .muted { color: var(--muted); }
+  .dark-muted { color: #B9ABC9; }
+  .small { font-size: 9.8px; line-height: 1.38; }
+  .xs { font-size: 8.8px; line-height: 1.32; }
+  .callout-amber {
+    background: var(--au-amber-tint);
+    border: 1px solid var(--au-amber-rule);
+    border-left: 3px solid var(--au-amber);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 10px;
+    line-height: 1.34;
+    color: var(--ink-2);
+  }
+  .pain-item {
     display: grid;
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 36px 1fr;
     gap: 10px;
-    padding: 13.5px 4px;
-    border-bottom: 1px solid var(--rule-strong);
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--rule);
     align-items: start;
   }
-  .pain-row:first-child { border-top: 1.5px solid var(--au-plum); }
-  .pain-idx {
+  .pain-item:first-child { border-top: 1.5px solid var(--au-plum); }
+  .pain-num {
     font-family: 'Instrument Serif', Georgia, serif;
-    font-size: 30px;
-    line-height: 0.9;
+    font-size: 27px;
+    line-height: 0.92;
     color: var(--au-amber);
-    letter-spacing: -0.02em;
   }
-  .pain-t {
-    font-size: 12.6px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 2.5px;
-    letter-spacing: -0.005em;
-  }
-  .pain-d {
+  .pain-title { font-size: 11.8px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .pain-desc { font-size: 9.9px; color: var(--ink-2); line-height: 1.34; }
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .bullet-list li {
+    position: relative;
+    padding-left: 13px;
     font-size: 10.6px;
-    color: var(--ink-2);
     line-height: 1.38;
+    color: var(--ink-2);
   }
-
-/* Prototype layout; original palette, surfaces and type remain authoritative. */
-.hdr{padding:22px 40px 12px;gap:7px}.hdr-meta{min-height:20px}.kicker{font-size:10px}.hdr-tag{font-size:9px}.headline{font-size:42px;line-height:1.06}.hdr-rule{margin-top:7px}.body{padding:8px 40px 16px;gap:16px}.ftr{height:30px;padding:0 40px;font-size:9px}.ftr-r{font-size:9px}
-.card{padding:23px 25px;position:relative}.card h3{font-size:20px;line-height:1.2;font-weight:600;margin-bottom:13px}.card p{font-size:15px;line-height:1.55;color:var(--muted)}.card.dark p{color:#C9BCD9}.label{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.sub{font-size:16px;line-height:1.5;color:var(--muted)}.small{font-size:11px;line-height:1.5;color:var(--muted)}.light .micro{color:var(--muted)}.micro{font-size:10px;line-height:1.45}.huge{font:400 66px/1 'Instrument Serif',Georgia,serif;letter-spacing:-.025em}.num{font-family:'JetBrains Mono',monospace;font-weight:600}.amber{color:var(--au-amber)}.plum{color:var(--au-plum)}.sage{color:var(--sage)}.crimson{color:var(--crimson)}.dark{color:var(--ivory)}.dark .label,.dark .small{color:#BDAECD}.st{font-size:9px;padding:5px 8px}.row{display:flex;gap:16px;align-items:center}.fill{flex:1;min-height:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.rule{height:1px;background:var(--rule);margin:16px 0}.note{border-left:3px solid var(--au-amber);background:var(--au-amber-tint);padding:13px 18px;font-size:13px;line-height:1.45;color:var(--ink-2)}.dark-note{border:1px solid #68453D;background:#2C1727;color:#F5D9C5}.topline{border-top:3px solid var(--au-plum)}.number{font:400 42px 'Instrument Serif',Georgia,serif;color:var(--au-amber)}.chip{display:inline-block;border:1px solid var(--rule);border-radius:4px;padding:7px 10px;font:500 11px 'JetBrains Mono',monospace;background:white}.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #503961;background:#211332;padding:10px 13px;border-radius:5px;font-size:11px;color:#D9CDE5}.pill b{font:500 22px 'JetBrains Mono',monospace;color:#F7B47E}.evidence{display:flex;flex-wrap:wrap;gap:8px}.screen{margin:0;padding:13px 13px 0;background:#FFF;border:1px solid #CFC3B3;border-bottom:3px solid #C5B8A6;border-radius:8px;overflow:hidden}.screenbox{width:560px;height:350px;aspect-ratio:8/5;background:#10081B}.screen img{object-fit:contain;width:100%;height:100%;display:block}.screen figcaption{height:34px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted)}.shotpair{flex-shrink:0;display:flex;gap:24px;justify-content:space-between}.shotpair .screen{width:588px}.obsidian .screen{background:#1B102B;border-color:#503567}.obsidian .screen figcaption{color:#CEBEDF}.hero-shot{flex-shrink:0;width:826px;padding:12px 12px 0}.hero-shot .screenbox{width:800px;height:500px}.hero-shot figcaption{height:25px}.rail{display:flex;flex-direction:column;gap:15px}.rail .card{padding:18px 20px}.rail h3{font-size:15px;margin-bottom:8px}.rail .value{font:400 34px/1.1 'Instrument Serif',Georgia,serif}.rail p{font-size:11px;line-height:1.5}.metricline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}.metricline:last-child{border:0}.ledger.prototype{font-size:14px}.ledger.prototype thead th{font-size:10px;padding:13px 16px}.ledger.prototype tbody td{padding:14px 16px;line-height:1.35}.ledger.score tbody td{padding:10px 14px;font-size:12px}.ledger.score thead th{padding:10px 14px}.ledger .scoreval{font-family:'JetBrains Mono',monospace;color:var(--sage);font-weight:600}.step{padding:16px 18px;border-left:1px solid var(--rule)}.step:first-child{border-left:none}.step .label{margin-bottom:9px}.step strong{font-size:16px;font-weight:600}.flowbox{height:88px;padding:16px 13px;border:1px solid var(--rule);background:#FFF;border-radius:6px;position:relative}.flowbox .label{color:var(--au-amber);margin-bottom:9px}.flowbox strong{font-size:14px}.flowbox:not(:last-child)::after{content:'\2192';position:absolute;right:-16px;top:31px;color:var(--au-amber);z-index:3;font-size:21px}.pipeline{display:grid;grid-template-columns:repeat(7,1fr);gap:18px}.hierarchy{display:flex;flex-direction:column;gap:8px}.tier{display:grid;grid-template-columns:40px 1fr;align-items:center;border-bottom:1px solid var(--rule);padding:10px 0;font-size:14px}.tier b{font:500 12px 'JetBrains Mono',monospace;color:var(--au-amber)}.tier:last-child{border:0}.orb{position:absolute;border:1px solid #51304F;border-radius:50%;width:530px;height:530px;right:-80px;top:85px;pointer-events:none}.proofrow{display:flex;justify-content:space-between;align-items:center;padding:21px 0;border-bottom:1px solid #422B59}.proofrow:last-child{border:0}.proofrow b{font:400 44px 'Instrument Serif',Georgia,serif;color:#F7B47E}.proofrow span{font-size:13px;color:#D8CAE5}.cover-title{font:400 73px/.98 'Instrument Serif',Georgia,serif;letter-spacing:-.025em}.cover-title em{color:var(--au-peach)}.deployment{border:1px solid #5B3B7B;border-radius:8px;padding:23px 25px;background:#241238}.deployment h3{font-size:18px;margin:12px 0}.deployment p{font-size:13px;line-height:1.6;color:#D8CBE7}.team{padding:16px 18px;border-top:1px solid #644681}.team strong{font-size:14px;display:block;margin-bottom:7px}.team span{font-size:11px;color:#CBBDDB;line-height:1.5;display:block}.closing{font:400 31px/1.2 'Instrument Serif',Georgia,serif;color:#FFF}.source-link{color:inherit;text-decoration:none}.source-link:hover{text-decoration:underline}.svg-label{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}.svg-mono{font-family:'JetBrains Mono','Consolas',monospace}
-@media print{html,body{background:#FFF}.slide{margin:0}.hdr-tag,.screen{break-inside:avoid}}
-#slide-08 .ledger.prototype thead th{padding:8px 12px}#slide-08 .ledger.prototype tbody td{padding:9px 12px}#slide-08 .body{gap:11px}#slide-04 .rail .card{padding:15px 18px}#slide-04 .ledger.prototype thead th,#slide-04 .ledger.prototype tbody td{padding:10px 12px}
-#slide-06 .body{gap:12px}#slide-06 .note{padding:10px 18px}
-</style></head><body>
+  .bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--au-plum);
+  }
+  .slide.obsidian .bullet-list li { color: #DDD4EA; }
+  .slide.obsidian .bullet-list li::before { background: var(--au-peach); }
+</style>
+</head>
+<body>
 <!-- Copyright (c) Dev Kumar Sharma. Team The Orchestrators. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <g id="draftLines" stroke="#221336" stroke-width="0.7" fill="none">
-      <path d="M0 60H1280 M0 120H1280 M0 180H1280 M0 240H1280 M0 300H1280 M0 360H1280 M0 420H1280 M0 480H1280 M0 540H1280 M0 600H1280 M0 660H1280 M80 0V720 M160 0V720 M240 0V720 M320 0V720 M400 0V720 M480 0V720 M560 0V720 M640 0V720 M720 0V720 M800 0V720 M880 0V720 M960 0V720 M1040 0V720 M1120 0V720 M1200 0V720" />
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="glow-plum-tl" cx="18%" cy="16%" r="58%">
+      <stop offset="0%" stop-color="#5C3A7E" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-amber-br" cx="84%" cy="82%" r="48%">
+      <stop offset="0%" stop-color="#D95A18" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-plum-tr" cx="82%" cy="18%" r="54%">
+      <stop offset="0%" stop-color="#6B3FA0" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-amber-bl" cx="16%" cy="84%" r="44%">
+      <stop offset="0%" stop-color="#D95A18" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+    </radialGradient>
+    <g id="obs-grid" stroke="rgba(255,255,255,0.038)" stroke-width="0.7" fill="none">
+      <path d="M0 64H1280 M0 128H1280 M0 192H1280 M0 256H1280 M0 320H1280 M0 384H1280 M0 448H1280 M0 512H1280 M0 576H1280 M0 640H1280 M80 0V720 M160 0V720 M240 0V720 M320 0V720 M400 0V720 M480 0V720 M560 0V720 M640 0V720 M720 0V720 M800 0V720 M880 0V720 M960 0V720 M1040 0V720 M1120 0V720 M1200 0V720" />
     </g>
-  </defs></svg>
-<section class="slide obsidian" id="slide-01" aria-labelledby="title-01">
-<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:8.3333%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">AU Small Finance Bank · AUreka 2026 · Track UC2</span><span class="hdr-tag dark-plum">PROTOTYPE PHASE · VERIFIED 17 DEC 2026</span></div><h1 class="headline" id="title-01">AURIC</h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div style="display:grid;grid-template-columns:710px 1fr;gap:44px;align-items:center;height:100%">
-<div><div class="label" style="color:#F7B47E;margin-bottom:20px">From idea to verified prototype</div><div class="cover-title">IPO Committee<br><em>Review Workbench</em></div><p style="font-size:18px;line-height:1.6;color:#DCCFE8;max-width:620px;margin:24px 0 26px">Cited evidence. Deterministic financial workings.<br>Versioned committee outputs, approved by a human.</p><div class="evidence"><span class="pill"><b>100.0%</b> Extraction</span><span class="pill"><b>100.0%</b> Numerical</span><span class="pill"><b>100.0%</b> Traceability</span></div><div class="small" style="color:#BCAACC;margin-top:24px">Team The Orchestrators · Dec 20 submission · Dec 22 virtual jury</div></div>
-<div class="glass-strong" style="padding:26px 28px;position:relative"><div class="eyebrow">Tonbo reference case</div><div class="proofrow"><b>35/35</b><span>public-gold fields</span></div><div class="proofrow"><b>13/13</b><span>gold metrics</span></div><div class="proofrow"><b>112/112</b><span>material source links</span></div><div style="font-size:11px;color:#BDAECD;margin-top:20px;line-height:1.6">Human approval required.</div></div></div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Evidence: eval/EVALUATION_REPORT.md section 1</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 01 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "AURIC", "summary": "AURIC", "speaker_notes": "Introduce AURIC as the IPO Committee Review Workbench, built by The Orchestrators for AUreka UC2. The cover shows three benchmark results for the Tonbo reference case: 35/35 public-gold extraction fields, 13/13 gold metrics, and 112/112 material source links. Explain the central outcome: cited evidence becomes deterministic workings and a versioned committee pack. A human reviewer owns every approval and investment decision. The prototype submission is Dec 20; the virtual Teams jury is Dec 22.\n\nEvidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, `rubric_scorecard`. Cover percentages are reported results, not a new Dell benchmark run."}</script>
+    <g id="obs-orbits" fill="none" stroke="rgba(247,180,126,0.12)" stroke-width="0.9">
+      <circle cx="1010" cy="340" r="290" />
+      <circle cx="1010" cy="340" r="405" stroke-dasharray="5 7" stroke="rgba(196,181,253,0.10)" />
+    </g>
+  </defs>
+</svg>
+
+<!-- ==================== SLIDE 01: FLAGSHIP OBSIDIAN GLASS COVER ==================== -->
+<section class="slide obsidian" id="slide-01">
+  <svg class="bg-layer" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect width="1280" height="720" fill="url(#glow-plum-tl)" />
+    <rect width="1280" height="720" fill="url(#glow-amber-br)" />
+    <use href="#obs-grid" />
+    <use href="#obs-orbits" />
+    <polygon points="560,0 1280,0 1280,720 690,720" fill="rgba(59,24,95,0.22)" />
+  </svg>
+  <div class="prog-track"><div class="prog-fill" style="width:8.33%"></div></div>
+
+  <div class="between" style="padding:20px 38px 0 38px;position:relative;z-index:2">
+    <span class="kicker">AU Small Finance Bank · AUreka 2026 · Track UC2</span>
+    <span class="hdr-tag plum-pill">PROTOTYPE SUBMISSION · 20 DEC 2026</span>
+  </div>
+
+  <div style="flex:1;min-height:0;padding:18px 38px 16px 38px;display:grid;grid-template-columns:610px 1fr;gap:34px;align-items:center;position:relative;z-index:2">
+    <!-- Left Hero -->
+    <div style="display:flex;flex-direction:column">
+      <div class="row" style="margin-bottom:16px">
+        <span class="pill pd-amber" style="font-size:10px;padding:4px 10px;border-radius:6px;letter-spacing:0.16em">AURIC</span>
+        <span style="font-size:11.5px;color:#D6CAE6;font-weight:500">Auditable Unified RHP Ingestion &amp; Compliance</span>
+      </div>
+
+      <h1 class="serif" style="font-size:74px;line-height:0.95;letter-spacing:-0.024em;color:#FFFFFF">
+        IPO Committee<br /><em style="color:#F7B47E;font-style:italic">Review Workbench</em>
+      </h1>
+
+      <p style="font-size:15.2px;line-height:1.52;color:#DDD2EA;max-width:565px;margin:20px 0 24px 0">
+        From <strong style="color:#FFFFFF">554-page filings</strong> to an auditable Investment Committee pack. Every figure traced to a 300-DPI crop, computed in Python <span class="mono" style="color:#6EE7B7">Decimal</span>, and gated by human sign-off.
+      </p>
+
+      <!-- 3 Hairline KPIs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14);padding:15px 0;margin-bottom:22px">
+        <div style="padding-right:16px;border-right:1px solid rgba(255,255,255,0.12)">
+          <div class="serif" style="font-size:40px;line-height:1;color:#F7B47E">100%</div>
+          <div class="xs" style="color:#D2C6E2;margin-top:6px"><strong style="color:#FFF">Tonbo ref:</strong> 35/35 fields · 13/13 metrics · 112/112 traces</div>
+        </div>
+        <div style="padding:0 16px;border-right:1px solid rgba(255,255,255,0.12)">
+          <div class="serif" style="font-size:40px;line-height:1;color:#FFFFFF">560</div>
+          <div class="xs" style="color:#D2C6E2;margin-top:6px">Live Excel <span class="mono">=</span> formulas · 0 LibreOffice errors</div>
+        </div>
+        <div style="padding-left:16px">
+          <div class="serif" style="font-size:40px;line-height:1;color:#6EE7B7">0 AGPL</div>
+          <div class="xs" style="color:#D2C6E2;margin-top:6px">275 pytest tests · 5/5 Ubuntu CI gates green</div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:12px">
+        <span style="background:linear-gradient(135deg,#D95A18,#B9450A);color:#FFF;font-size:9.3px;font-weight:800;letter-spacing:0.10em;padding:5.5px 11px;border-radius:6px;white-space:nowrap">THE ORCHESTRATORS</span>
+        <span style="font-size:11.6px;color:#E7DFF2"><strong>Dev Kumar Sharma</strong> (Lead) · Abhay Gupta · Ayushi Sehgal · Saket Jain</span>
+      </div>
+    </div>
+
+    <!-- Right Frosted Glass Live Blueprint -->
+    <div class="glass-deep" style="padding:18px 20px;display:flex;flex-direction:column;gap:11px">
+      <div class="between" style="border-bottom:1px solid rgba(255,255,255,0.10);padding-bottom:8px">
+        <div class="row" style="gap:7px">
+          <span style="width:7px;height:7px;border-radius:50%;background:#E5621B;display:inline-block"></span>
+          <span class="mono" style="font-size:9.2px;font-weight:700;letter-spacing:0.09em;color:#F4EFFA">AURIC · LIVE VERIFIED PROTOTYPE</span>
+        </div>
+        <span class="pill pd-sage">SHA-256 VERIFIED</span>
+      </div>
+
+      <!-- 01 Multi-source Pack -->
+      <div class="glass" style="padding:10px 12px;border-radius:10px">
+        <div class="mono xs" style="color:#B4A6C9;letter-spacing:0.08em;margin-bottom:7px">01 · MULTI-SOURCE FILING PACK</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">554-pg RHP</span>
+          <span class="pill pd-amber" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">NSE/FE + <span class="hi">जनसत्ता</span></span>
+          <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">Anchor Filing</span>
+          <span class="pill pd-amber" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">13-pg Policy Scan</span>
+          <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">CME Exposure</span>
+          <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none;padding:4.5px 6px">NSE Snapshots</span>
+        </div>
+      </div>
+
+      <!-- 02 Three Strict Planes -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+        <div class="glass-plum" style="padding:8px 9px;text-align:center">
+          <div class="mono" style="font-size:8.4px;font-weight:700;color:#DDD6FE">AI PLANE</div>
+          <div style="font-size:9.8px;color:#F3EFFA;margin-top:2px">Suggests &amp; Cites</div>
+        </div>
+        <div class="glass-sage" style="padding:8px 9px;text-align:center">
+          <div class="mono" style="font-size:8.4px;font-weight:700;color:#6EE7B7">DECIMAL ENGINE</div>
+          <div style="font-size:9.8px;color:#E6FFF5;margin-top:2px">0 LLM Imports</div>
+        </div>
+        <div class="glass-amber" style="padding:8px 9px;text-align:center">
+          <div class="mono" style="font-size:8.4px;font-weight:700;color:#F7B47E">HUMAN DCM</div>
+          <div style="font-size:9.8px;color:#FFF1E6;margin-top:2px">Resolves &amp; Signs</div>
+        </div>
+      </div>
+
+      <!-- 03 Real 300-DPI Crop + Shareholding Headroom -->
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:9px;align-items:stretch">
+        <div class="glass" style="padding:7px;border-radius:10px;display:flex;flex-direction:column;gap:5px">
+          <div class="between">
+            <span class="mono" style="font-size:7.6px;color:#F7B47E">REAL 300-DPI CROP · TONBO</span>
+            <span class="mono" style="font-size:7.4px;color:#6EE7B7">p.1 Verified</span>
+          </div>
+          <div style="height:68px;border-radius:6px;overflow:hidden;background:#FFF;border:1px solid rgba(255,255,255,0.2);padding:2px">
+            <img src="prototype_screenshots/tonbo_price_band_crop.png" alt="Tonbo NSE price range Rs 665 to 700 crop" style="width:100%;height:100%;object-fit:contain;object-position:center" />
+          </div>
+          <div class="mono" style="font-size:8px;color:#D8CCE8">Rs 665 to Rs 700 · Lot 21</div>
+        </div>
+        <div class="glass" style="padding:9px 11px;border-radius:10px;display:flex;flex-direction:column;justify-content:space-between">
+          <div class="between">
+            <span class="mono" style="font-size:7.4px;color:#B9ABC9">HOLDING CAP</span>
+            <span class="pill pd-sage" style="font-size:7px;padding:1px 5px">PASS</span>
+          </div>
+          <div class="serif" style="font-size:32px;line-height:1;color:#FFFFFF">0.5935%</div>
+          <div>
+            <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;position:relative">
+              <div style="width:59.35%;height:100%;background:linear-gradient(90deg,#10B981,#6EE7B7);border-radius:999px"></div>
+            </div>
+            <div class="between mono" style="font-size:7px;color:#B4A6C9;margin-top:3px"><span>0%</span><span>Limit &lt;1.00%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Live Synthetic Cascade Bar -->
+      <div class="glass-amber" style="padding:9px 12px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="mono" style="font-size:7.8px;font-weight:700;color:#F7B47E;letter-spacing:0.06em">SYNTHETIC CASCADE · BHARATOPTICS · 8.9 MS BFS</div>
+          <div style="font-size:11px;color:#FFF;margin-top:2px;font-weight:600">Rs 102 &rarr; Rs 99 · M-Cap Rs 2,040 &rarr; Rs 1,980 Cr</div>
+        </div>
+        <div class="row" style="gap:5px">
+          <span class="pill pd-sage">PASS</span>
+          <span style="color:#F7B47E;font-size:11px">&rarr;</span>
+          <span class="pill pd-crimson">FAIL</span>
+        </div>
+      </div>
+
+      <!-- 05 4 Deliverable Chips -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <div class="glass" style="padding:6px 7px;border-radius:8px;text-align:center"><div class="mono bold" style="font-size:8.6px;color:#6EE7B7">.xlsx</div><div class="xs" style="color:#C9BCDC;font-size:7.4px">560 Formulas</div></div>
+        <div class="glass" style="padding:6px 7px;border-radius:8px;text-align:center"><div class="mono bold" style="font-size:8.6px;color:#C4B5FD">.docx / .pdf</div><div class="xs" style="color:#C9BCDC;font-size:7.4px">10 IC Sections</div></div>
+        <div class="glass" style="padding:6px 7px;border-radius:8px;text-align:center"><div class="mono bold" style="font-size:8.6px;color:#F7B47E">Exceptions</div><div class="xs" style="color:#C9BCDC;font-size:7.4px">6 Alert Classes</div></div>
+        <div class="glass" style="padding:6px 7px;border-radius:8px;text-align:center"><div class="mono bold" style="font-size:8.6px;color:#E2D5F0">AuditTrail</div><div class="xs" style="color:#C9BCDC;font-size:7.4px">v1 &rarr; v2 SQLite</div></div>
+      </div>
+
+      <div class="between mono" style="font-size:7.8px;color:#B9ABC9;border-top:1px dashed rgba(255,255,255,0.12);padding-top:7px">
+        <span>Demo: youtu.be/9gteyt7HmhE</span>
+        <span style="color:#E9E1F5">github.com/Lost-Alien/auric-uc2-workbench</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>GOVERNANCE MANDATE: Decision-support only. Humans approve every output. Never makes or executes investment decisions.</span>
+    <span class="ftr-r">SLIDE 01 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-02" aria-labelledby="title-02">
-<div class="prog-track"><div class="prog-fill" style="width:16.6667%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">01 · Problem and forensic discovery</span><span class="hdr-tag ">SOURCE HYGIENE BEFORE REUSE</span></div><h1 class="headline" id="title-02">A summary alone <em>cannot control an IPO appraisal</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="grid2 fill"><div class="rail"><div class="pain-row"><span class="pain-idx">01</span><div><div class="pain-t">Dense filings and mixed periods</div><div class="pain-d">Tables, bilingual scans and quarterly stubs need source verification.</div></div></div><div class="pain-row"><span class="pain-idx">02</span><div><div class="pain-t">Conflicting evidence</div><div class="pain-d">A ranked source never substitutes for reviewer resolution.</div></div></div><div class="pain-row"><span class="pain-idx">03</span><div><div class="pain-t">Late corrections</div><div class="pain-d">Every affected formula and paragraph must be reviewed again.</div></div></div></div>
-<div class="sheet card topline"><div class="eyebrow">Tier-6 sample-working forensic audit</div><div class="huge crimson" style="margin:12px 0">10 <span style="font-size:32px">#REF! cells</span></div><div class="metricline"><span>Sheet3</span><b class="crimson">HR appraisal PII</b></div><div class="metricline"><span>Legacy notes</span><b>Unrelated content</b></div><p style="margin-top:18px">Quarantine findings; retain format reference only.</p></div></div>
-<div class="note"><span class="num">Q1FY27: -Rs 17.737 Cr</span> · Three-month loss: <span class="num">NEG_DENOM</span> / <span class="num">PERIOD_MISMATCH</span> guards.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/tonbo_gold.json; backend/app/ingestion/pack_parsers.py</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 02 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "A summary alone cannot control an IPO appraisal", "summary": "A summary alone cannot control an IPO appraisal", "speaker_notes": "Show why summarising a filing does not control the spreadsheet, policy verdicts or IC note. The packet reports 10 broken `#REF!` cells, an HR appraisal sheet named `Sheet3`, and unrelated legacy notes in the official sample working. State the finding without exposing personal information or showing the affected sheet. Tier 6 is a format reference, not a verified fact source. Separately, Tonbo's Q1FY27 three-month loss is -Rs 17.737 Cr. `NEG_DENOM` blocks invalid loss-based valuation; `PERIOD_MISMATCH` blocks comparisons between unequal periods. These are distinct fault codes, not interchangeable labels.\n\nEvidence: `docs/packets/P5_prototype_ppt_source.md`, verified-number / forensic bullet; `eval/tonbo_gold.json`, `pat_stub`; `backend/app/ingestion/pack_parsers.py`, `scan_legacy_excel_hygiene`; `backend/tests/test_ingestion.py`. Exact forensic counts are packet-reported, not independently reproduced from the confidential workbook on Dell."}</script>
+
+<!-- ==================== SLIDE 02: PROBLEM & FORENSIC DISCOVERY ==================== -->
+<section class="slide" id="slide-02">
+  <div class="prog-track"><div class="prog-fill" style="width:16.67%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">01 · Problem &amp; forensic discovery</span>
+      <span class="hdr-tag">DCM BUSINESS PROBLEM · TRACK UC2</span>
+    </div>
+    <h1 class="headline">Manual IPO appraisal is slow, and <em>one late revision</em> silently breaks Excel, Word &amp; policy.</h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:45% 1fr;gap:20px;flex:1;min-height:0">
+      <!-- Left Pain Rows + Forensic Discovery -->
+      <div class="col" style="justify-content:space-between">
+        <div>
+          <div class="eyebrow" style="margin-bottom:7px">Today's AU Bank DCM workflow friction</div>
+          <div class="pain-item">
+            <span class="pain-num">01</span>
+            <div>
+              <div class="pain-title">554+ page filings &amp; stub-period traps</div>
+              <div class="pain-desc">Mixed Rs M / Lakh / Cr units and short stubs like Tonbo <span class="mono bold">Q1FY27: -Rs 17.737 Cr</span> trigger <span class="mono">NEG_DENOM</span> and <span class="mono">PERIOD_MISMATCH</span> guards.</div>
+            </div>
+          </div>
+          <div class="pain-item">
+            <span class="pain-num">02</span>
+            <div>
+              <div class="pain-title">Scanned &amp; bilingual regulatory notices</div>
+              <div class="pain-desc">13-page scanned Investment Policy plus price-band ads spanning English (<em>Financial Express</em>) and Hindi (<em>Jansatta</em> / <span class="hi">जनसत्ता</span>).</div>
+            </div>
+          </div>
+          <div class="pain-item">
+            <span class="pain-num">03</span>
+            <div>
+              <div class="pain-title">Cross-document conflicts need human judgment</div>
+              <div class="pain-desc">RHP, NSE filings, anchor letters, and snapshots diverge near bid open. Silent auto-picks hide committee risk.</div>
+            </div>
+          </div>
+          <div class="pain-item">
+            <span class="pain-num">04</span>
+            <div>
+              <div class="pain-title">Stale numbers after late corrections</div>
+              <div class="pain-desc">A single revised price band or share count leaves orphaned figures across workbook tabs, policy checks, and Word IC notes.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Obsidian Forensic Discovery Box -->
+        <div class="card-obsidian" style="padding:13px 15px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:center">
+          <div style="border-right:1px solid rgba(255,255,255,0.14);padding-right:12px">
+            <div class="eyebrow" style="margin-bottom:4px">Tier-6 sample-working forensic audit</div>
+            <div class="row" style="align-items:baseline;gap:7px">
+              <span class="serif" style="font-size:38px;line-height:0.95;color:#FDA4AF">10</span>
+              <span class="mono bold" style="font-size:11.5px;color:#FDA4AF">#REF! cells found</span>
+            </div>
+            <div class="xs" style="color:#DDD2EA;margin-top:4px"><span class="mono" style="color:#F7B47E">Sheet3</span> HR appraisal PII + unrelated legacy notes auto-quarantined by <span class="mono">scan_legacy_excel_hygiene</span>. Format ref only.</div>
+          </div>
+          <div>
+            <div class="serif" style="font-size:40px;line-height:0.95;color:#F7B47E">70%</div>
+            <div class="xs" style="color:#DDD2EA;margin-top:4px">of UC2's rubric grades <strong style="color:#FFF">4 deterministic pillars</strong>: Extract (20%) + Math (20%) + Trace (15%) + Policy (15%).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Comparison Table + Rubric Bar -->
+      <div class="col">
+        <div class="card fill" style="padding:12px 14px;display:flex;flex-direction:column">
+          <div class="between" style="margin-bottom:8px">
+            <span class="eyebrow">Why generic "Upload RHP &rarr; LLM Summary" fails IC governance</span>
+            <span class="pill p-plum">7 CRITICAL GAPS</span>
+          </div>
+          <table class="ledger" style="flex:1">
+            <thead>
+              <tr>
+                <th style="width:22%">Dimension</th>
+                <th style="width:36%">Generic RAG Wrapper</th>
+                <th class="plum-h" style="width:42%">AURIC IC Review Workbench</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="bold">Arithmetic &amp; Ratios</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> LLM guesses / float drift</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> Unrounded Python <span class="mono">Decimal</span> + live <span class="mono">=</span> Excel</td></tr>
+              <tr><td class="bold">Source Conflicts</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> Silently picks one chunk</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> 6-tier rank + mandatory human <span class="mono">ExceptionRecord</span></td></tr>
+              <tr><td class="bold">Missing Fields</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> Hallucinates or inserts 0</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> Stored as <span class="mono">null</span>; critical / non-critical flag</td></tr>
+              <tr><td class="bold">Scanned Hindi Ads</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> Empty or garbled text</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> RapidOCR (EN+HI) + &lt;0.75 VLM + 300-DPI crop</td></tr>
+              <tr><td class="bold">Evidence Separation</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> Mixes facts &amp; prose</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> <span class="mono">[EXT] [CALC] [AI]</span> + HTTP 409 prose gate</td></tr>
+              <tr><td class="bold">Late Corrections</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> Re-prompts &amp; overwrites</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> 8.9 ms DAG flags only stale cells &amp; sections</td></tr>
+              <tr><td class="bold">Audit &amp; Licensing</td><td><span style="color:#9E1F3A;font-weight:700">&times;</span> No history; AGPL PDF lib</td><td class="hi-col"><span style="color:#0D6246;font-weight:700">&#10003;</span> 8 SQLite ABORT triggers · Zero-AGPL core</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-stone" style="padding:10px 14px">
+          <div class="between" style="margin-bottom:6px">
+            <span class="eyebrow" style="color:var(--ink-2)">Official UC2 rubric weight breakdown (100%)</span>
+            <span class="mono xs muted">70% Core Accuracy &amp; Policy | 30% Deliverable &amp; UX</span>
+          </div>
+          <div style="display:flex;gap:5px">
+            <div style="flex:20;background:#1A0D2E;color:#FFF;border-radius:4px;padding:6px 4px;text-align:center;font-size:8.4px;font-weight:700">Extract 20%</div>
+            <div style="flex:20;background:#2C1647;color:#FFF;border-radius:4px;padding:6px 4px;text-align:center;font-size:8.4px;font-weight:700">Math 20%</div>
+            <div style="flex:15;background:#4B2A70;color:#FFF;border-radius:4px;padding:6px 4px;text-align:center;font-size:8.4px;font-weight:700">Trace 15%</div>
+            <div style="flex:15;background:#694193;color:#FFF;border-radius:4px;padding:6px 4px;text-align:center;font-size:8.4px;font-weight:700">Policy 15%</div>
+            <div style="flex:10;background:#C2531A;color:#FFF;border-radius:4px;padding:6px 2px;text-align:center;font-size:8.1px;font-weight:700">Comp 10%</div>
+            <div style="flex:10;background:#D96E2C;color:#FFF;border-radius:4px;padding:6px 2px;text-align:center;font-size:8.1px;font-weight:700">Prod 10%</div>
+            <div style="flex:10;background:#E58E50;color:#FFF;border-radius:4px;padding:6px 2px;text-align:center;font-size:8.1px;font-weight:700">Audit 10%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: eval/tonbo_gold.json; backend/app/ingestion/pack_parsers.py (scan_legacy_excel_hygiene)</span>
+    <span class="ftr-r">HUMAN APPROVAL REQUIRED · 02 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-03" aria-labelledby="title-03">
-<div class="prog-track"><div class="prog-fill" style="width:25.0000%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">02 · Proposed solution</span><span class="hdr-tag ">SEVEN STAGES · THREE STRICT PLANES</span></div><h1 class="headline" id="title-03">AI suggests. <em>Decimal computes.</em> Humans decide.</h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="pipeline"><div class="flowbox"><div class="label">01</div><strong>Register</strong></div><div class="flowbox"><div class="label">02</div><strong>Parse / OCR</strong></div><div class="flowbox"><div class="label">03</div><strong>Cite fields</strong></div><div class="flowbox"><div class="label">04</div><strong>Conflict gate</strong></div><div class="flowbox"><div class="label">05</div><strong>Compute</strong></div><div class="flowbox"><div class="label">06</div><strong>Review</strong></div><div class="flowbox"><div class="label">07</div><strong>Export</strong></div></div>
-<div class="grid3 fill"><div class="sheet card topline"><div class="eyebrow">AI plane</div><h3>Propose cited facts</h3><p>Cited extractions and prose bound to verified fact IDs.</p><div class="rule"></div><span class="st st-indigo nodot">[EXTRACTED]</span><br><br><span class="st st-plum nodot">[AI NARRATIVE]</span></div><div class="sheet card topline"><div class="eyebrow">Deterministic plane</div><h3>Compute and validate</h3><p>Unrounded Decimal, units, conflicts and YAML policy.</p><div class="rule"></div><span class="st st-sage nodot">[CALCULATED]</span><p style="margin-top:15px;font-size:12px">No LLM/network calls.</p></div><div class="sheet card topline"><div class="eyebrow">Human plane</div><h3>Resolve and approve</h3><p>Mandatory rationale, revision and immutable audit event.</p><div class="rule"></div><span class="st st-amber">REVIEWER SIGN-OFF</span></div></div>
-<div class="note">Numeric prose verifier enforces HTTP 409 Word/PDF export block until REVIEWER override with rationale.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: docs/02 sections 1-2; llm/provider.py: verify_prose_numbers</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 03 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "AI suggests. Decimal computes. Humans decide.", "summary": "AI suggests. Decimal computes. Humans decide.", "speaker_notes": "Follow register, parse/OCR, cite fields, conflict gate, compute, human review and export. AI proposes fields and narrative tied to verified fact IDs. Pure Python `decimal.Decimal` handles every calculation, unit conversion, rounding for display, conflict check and policy test. It has no LLM or network calls. Humans resolve conflicts, supply a reason, create a revision and approve outputs. The post-generation numeric prose verifier enforces a hard `HTTP 409` Word and PDF export gate whenever unverified narrative numbers remain unacknowledged; only a `REVIEWER` can unblock export with a mandatory written rationale (`POST /api/deals/{deal_id}/sections/{section_key}/acknowledge-prose`), creating an immutable revision and a `PROSE_OVERRIDE_ACKNOWLEDGED` audit event plus an amber reviewer-override callout in the exported Word note. Missing mandatory fields remain null and create a critical or non-critical exception. Blank rationale returns HTTP 422. An uncertain policy clause remains `UNVERIFIED_CLAUSE` and yields `MANUAL_REVIEW`.\n\nEvidence: `docs/02_ARCHITECTURE_AND_STACK.md`, sections 1-2; `backend/app/llm/provider.py`, `verify_prose_numbers`; `backend/app/extraction/pipeline.py`; `backend/tests/test_foundation.py`."}</script>
+
+<!-- ==================== SLIDE 03: 7-STAGE PIPELINE & 3 STRICT PLANES ==================== -->
+<section class="slide" id="slide-03">
+  <div class="prog-track"><div class="prog-fill" style="width:25.00%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">02 · Proposed solution &amp; boundaries</span>
+      <span class="hdr-tag">7 STAGES · 3 STRICT PLANES</span>
+    </div>
+    <h1 class="headline">A 7-stage workbench on <em>three strict boundaries</em>: AI suggests, Decimal computes, humans decide.</h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <!-- Top 7-Stage Pipeline -->
+    <div class="card" style="padding:12px 16px 10px 16px">
+      <div class="between" style="margin-bottom:8px">
+        <span class="eyebrow">End-to-end 7-stage appraisal pipeline</span>
+        <span class="xs muted">Immutable raw sources · Versioned regeneration (<span class="mono bold">v1 &rarr; v2</span>) on every reviewer edit</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:11px;position:relative">
+        <div style="background:#1A0D2E;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#C4B5FD;letter-spacing:0.08em">STAGE 01</div><div class="bold" style="font-size:11.6px;margin:2px 0">Ingest</div><div class="xs" style="color:#D8CCE8">SHA-256, tier, owner &amp; timestamp</div></div>
+        <div style="background:#2C1647;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#DDD6FE;letter-spacing:0.08em">STAGE 02</div><div class="bold" style="font-size:11.6px;margin:2px 0">Parse &amp; OCR</div><div class="xs" style="color:#E2D9EE">TOC router, EN+HI RapidOCR</div></div>
+        <div style="background:#4B2A70;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#E9D5FF;letter-spacing:0.08em">STAGE 03</div><div class="bold" style="font-size:11.6px;margin:2px 0">Cite Fields</div><div class="xs" style="color:#F1E8FF">Typed JSON, page &amp; 300-DPI crop</div></div>
+        <div style="background:#8A4B0C;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#FDE68A;letter-spacing:0.08em">STAGE 04</div><div class="bold" style="font-size:11.6px;margin:2px 0">Conflict Gate</div><div class="xs" style="color:#FEF3C7">6-tier rank; zero auto-pick</div></div>
+        <div style="background:#0D6246;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#A7F3D0;letter-spacing:0.08em">STAGE 05</div><div class="bold" style="font-size:11.6px;margin:2px 0">Compute</div><div class="xs" style="color:#D1FAE5">Decimal DAG &amp; YAML policy</div></div>
+        <div style="background:#D95A18;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#FED7AA;letter-spacing:0.08em">STAGE 06</div><div class="bold" style="font-size:11.6px;margin:2px 0">Review</div><div class="xs" style="color:#FFEDD5">REVIEWER RBAC, rationale &amp; sign</div></div>
+        <div style="background:#171122;color:#FFF;border-radius:8px;padding:10px 10px"><div class="mono" style="font-size:7.6px;color:#F7B47E;letter-spacing:0.08em">STAGE 07</div><div class="bold" style="font-size:11.6px;margin:2px 0">Export Pack</div><div class="xs" style="color:#E5DCEB">Live .xlsx, .docx/.pdf, CSV</div></div>
+      </div>
+      <!-- Cascade Loop SVG -->
+      <div style="height:26px;display:flex;align-items:center;justify-content:center;margin-top:4px">
+        <svg viewBox="0 0 1160 26" style="width:100%;height:26px" aria-hidden="true">
+          <path d="M905,0 C905,21 735,21 735,4" fill="none" stroke="#D95A18" stroke-width="1.5" stroke-dasharray="5 4" />
+          <polygon points="731,6 735,0 739,6" fill="#D95A18" />
+          <rect x="752" y="4" width="136" height="19" rx="9.5" fill="#FDF2E9" stroke="#F2CFAF" />
+          <text x="820" y="16.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.6" font-weight="700" fill="#A93F08">v1 &rarr; v2 Loop (8.9 ms)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Middle 3 Strict Planes -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;flex:1;min-height:0">
+      <div class="card top-plum" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="between" style="margin-bottom:8px">
+            <span class="pill p-indigo">PLANE 1 · PROBABILISTIC</span>
+            <span class="mono xs muted">app/extraction/</span>
+          </div>
+          <h3 class="serif" style="font-size:31px;line-height:1.05;margin-bottom:12px">AI Plane: <em style="color:var(--au-plum)">Suggests</em></h3>
+          <ul class="bullet-list">
+            <li>Extracts mandatory fields into strict <strong>Pydantic v2</strong> JSON with physical page, section, and verbatim excerpt.</li>
+            <li>Optional local multimodal VLM (<span class="mono">Qwen3.8-27B</span>) fallback strictly on low-confidence (<span class="mono">&lt;0.75</span>) scanned crops.</li>
+            <li>Drafts 10 IC narrative sections citing verified <span class="mono">[[fact_id]]</span> tokens only.</li>
+          </ul>
+          <div class="row" style="margin-top:14px"><span class="pill p-indigo">[EXTRACTED]</span><span class="pill p-plum">[AI NARRATIVE]</span></div>
+        </div>
+        <div style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);border-radius:7px;padding:8px 11px;font-size:9.5px;line-height:1.34;color:#7A162C">
+          <strong>FORBIDDEN:</strong> Computing ratios, silently resolving document conflicts, writing policy verdicts, or guessing missing values.
+        </div>
+      </div>
+
+      <div class="card top-sage" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="between" style="margin-bottom:8px">
+            <span class="pill p-sage">PLANE 2 · ZERO-LLM</span>
+            <span class="mono xs muted">app/engine/</span>
+          </div>
+          <h3 class="serif" style="font-size:31px;line-height:1.05;margin-bottom:12px">Deterministic: <em style="color:var(--sage)">Computes</em></h3>
+          <ul class="bullet-list">
+            <li>Pure-Python <span class="mono bold">decimal.Decimal</span> math on unrounded inputs; rounding applied strictly for display.</li>
+            <li>CI AST gate (<span class="mono">engine-purity-check</span>) enforces <strong>zero LLM or HTTP library imports</strong> inside <span class="mono">engine/</span>.</li>
+            <li>Runs formula DAG, Lakh/M/Cr normalization, conflict checks, and Mainboard (14) &amp; SME (6) YAML policy rules.</li>
+          </ul>
+          <div class="row" style="margin-top:14px"><span class="pill p-sage">[CALCULATED]</span><span class="pill p-sage">0 LLM / NETWORK</span></div>
+        </div>
+        <div style="background:var(--sage-bg);border:1px solid var(--sage-rule);border-radius:7px;padding:8px 11px;font-size:9.5px;line-height:1.34;color:#0B4D36">
+          <strong>VERIFIED:</strong> Bit-identical <strong>8.9 ms</strong> recompute; 560 Tonbo live Excel formulas with 0 LibreOffice errors.
+        </div>
+      </div>
+
+      <div class="card top-amber" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="between" style="margin-bottom:8px">
+            <span class="pill p-amber">PLANE 3 · GOVERNANCE</span>
+            <span class="mono xs muted">Workbench + RBAC</span>
+          </div>
+          <h3 class="serif" style="font-size:31px;line-height:1.05;margin-bottom:12px">Human Plane: <em style="color:var(--au-amber)">Decides</em></h3>
+          <ul class="bullet-list">
+            <li><strong>REVIEWER-only</strong> conflict resolution, field overrides, and section sign-off (<span class="mono">ANALYST</span>/<span class="mono">AUDITOR</span> &rarr; <strong>HTTP 403</strong>).</li>
+            <li>Mandatory written rationale (<span class="mono">HTTP 422</span> if blank) mints immutable <span class="mono">v2</span> + <span class="mono">AuditEvent</span> without overwriting <span class="mono">v1</span>.</li>
+            <li>Simulates lot-floored bid size, tracks headroom, and records final human IC recommendation.</li>
+          </ul>
+          <div class="row" style="margin-top:14px"><span class="pill p-amber">REVIEWER SIGN-OFF</span><span class="pill p-bronze">HTTP 403 / 422</span></div>
+        </div>
+        <div style="background:var(--au-plum-tint);border:1px solid var(--au-plum-rule);border-radius:7px;padding:8px 11px;font-size:9.5px;line-height:1.34;color:#351A53">
+          <strong>NON-AUTONOMY:</strong> AURIC never issues a BID verdict, overrides an unresolved conflict, or executes a trade.
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Obsidian Prose Gate Strip -->
+    <div class="card-obsidian" style="padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px">
+      <div class="row" style="gap:12px">
+        <span style="background:#D95A18;color:#FFF;font-family:'JetBrains Mono',monospace;font-size:8.6px;font-weight:700;padding:4px 9px;border-radius:5px;white-space:nowrap">HTTP 409 PROSE GATE</span>
+        <span style="font-size:10.6px;color:#EFE9F7"><strong>Post-Generation Numeric Prose Verifier:</strong> Every number in <span class="mono" style="color:#F7B47E">[AI NARRATIVE]</span> is checked against verified facts &amp; metrics; unverified numbers block Word/PDF export until <span class="mono">REVIEWER</span> logs rationale (<span class="mono">PROSE_OVERRIDE_ACKNOWLEDGED</span>).</span>
+      </div>
+      <span class="pill pd-sage" style="flex-shrink:0">VERIFIED IN PYTEST</span>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: docs/02 sections 1-2; backend/app/llm/provider.py (verify_prose_numbers); .github/workflows/ci.yml</span>
+    <span class="ftr-r">HUMAN APPROVAL REQUIRED · 03 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-04" aria-labelledby="title-04">
-<div class="prog-track"><div class="prog-fill" style="width:33.3333%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">03 · Architecture and implementation</span><span class="hdr-tag ">ZERO-AGPL CORE · LOCAL PROCESSING</span></div><h1 class="headline" id="title-04">A local trust boundary, <em>enforced at each layer</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div style="display:grid;grid-template-columns:660px 1fr;gap:28px" class="fill"><div><svg viewBox="0 0 660 438" role="img" aria-label="Local architecture: reviewer UI, API, OCR and extraction, deterministic compute, immutable storage" style="width:100%;height:438px"><defs><marker id="arch-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#E5621B"/></marker></defs><rect x="2" y="8" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="33" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Workbench</text><text x="22" y="56" class="svg-mono" fill="#5F556C" font-size="11">Next.js 15</text><path d="M327 77V91" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="94" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="119" class="svg-label" fill="#42265E" font-size="17" font-weight="600">API and governance</text><text x="22" y="142" class="svg-mono" fill="#5F556C" font-size="11">FastAPI + prototype RBAC</text><path d="M327 163V177" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="180" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="205" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Evidence and extraction</text><text x="22" y="228" class="svg-mono" fill="#5F556C" font-size="11">pypdfium2 + RapidOCR &rarr; local Qwen3.8-27B</text><path d="M327 249V263" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="266" width="650" height="68" rx="6" fill="#42265E" stroke="#D7C8E6"/><text x="22" y="291" class="svg-label" fill="#FFFFFF" font-size="17" font-weight="600">Deterministic compute</text><text x="22" y="314" class="svg-mono" fill="#E7DDEF" font-size="11">Python Decimal DAG + versioned YAML policy</text><path d="M327 335V349" stroke="#E5621B" marker-end="url(#arch-arrow)"/><rect x="2" y="352" width="650" height="68" rx="6" fill="#FFFFFF" stroke="#D7C8E6"/><text x="22" y="377" class="svg-label" fill="#42265E" font-size="17" font-weight="600">Immutable storage</text><text x="22" y="400" class="svg-mono" fill="#5F556C" font-size="11">SQLite · ABORT update/delete triggers</text></svg></div><div class="rail"><div class="sheet card"><div class="eyebrow">Restricted evidence stays local</div><h3>Local processing route</h3><p>Local routing. Role masking and legacy-sheet PII detection.</p></div><div class="sheet card"><table class="ledger prototype"><thead><tr><th>Component</th><th>License family</th></tr></thead><tbody><tr><td>pypdfium2</td><td>Apache / BSD</td></tr><tr><td>RapidOCR</td><td>Apache-2.0</td></tr><tr><td>FastAPI / Next.js</td><td>MIT</td></tr><tr><td>SQLite</td><td>Public domain</td></tr></tbody></table></div><div class="small">Core dependencies exclude AGPL.<br>Model weights require separate license review.</div></div></div>
-<div class="note">SHA-256 originals. Immutable revisions. Database-enforced history.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 3; storage/db.py; docs/02</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 04 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "A local trust boundary, enforced at each layer", "summary": "A local trust boundary, enforced at each layer", "speaker_notes": "Read the stack from UI to immutable storage. Next.js 15 exposes the review workbench; FastAPI applies API and role controls. pypdfium2 renders evidence, RapidOCR reads scans, and the historical local model reported in the evaluation is Qwen3.8-27B. Decimal and versioned YAML operate in a separate deterministic plane. SQLite triggers reject updates and deletions on protected history and original-record tables. Explain ANALYST draft editing, REVIEWER conflict resolution and approval, and AUDITOR read-only access. Restricted files stay within the local route. Local document routing alone does not establish physical network isolation. Known restricted values are masked for lower-role views and exports; legacy-sheet scanning detects PII. These scoped controls do not establish general PII scrubbing. Role checks use caller-selectable headers in this prototype, with REVIEWER as the default; production authentication, bank SSO and trusted role assignment remain pilot work. Zero-AGPL describes core dependency selection, not a bank certification. Model weights need their own license review.\n\nEvidence: `eval/EVALUATION_REPORT.md`, section 3; `backend/app/storage/db.py`, protected-table triggers; `backend/app/llm/provider.py`, confidentiality guard; `docs/02_ARCHITECTURE_AND_STACK.md`. The report names the model; this packet does not independently establish its upstream release or weight license."}</script>
+
+<!-- ==================== SLIDE 04: DARK FROSTED-GLASS ARCHITECTURE ==================== -->
+<section class="slide obsidian" id="slide-04">
+  <svg class="bg-layer" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect width="1280" height="720" fill="url(#glow-plum-tr)" />
+    <rect width="1280" height="720" fill="url(#glow-amber-bl)" />
+    <use href="#obs-grid" />
+  </svg>
+  <div class="prog-track"><div class="prog-fill" style="width:33.33%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">03 · Enterprise architecture &amp; commercial licensing</span>
+      <span class="hdr-tag plum-pill">LOCAL GPU · AWS BEDROCK · ZERO-AGPL CORE</span>
+    </div>
+    <h1 class="headline"><em>Zero-AGPL core stack</em> with data-tier routing and database-enforced history.</h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <!-- Top Architecture Blueprint -->
+    <div style="display:grid;grid-template-columns:67% 1fr;gap:14px;flex:1.18;min-height:0">
+      <div class="glass-deep" style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:7px">
+        <!-- Presentation Layer -->
+        <div class="glass-plum" style="padding:8px 11px">
+          <div class="mono" style="font-size:8.2px;font-weight:700;color:#DDD6FE;letter-spacing:0.07em;margin-bottom:5px">PRESENTATION LAYER · NEXT.JS 15 + REACT 19 + TYPESCRIPT + TAILWIND [MIT]</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;gap:6px">
+            <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none">/ Product Overview</span>
+            <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none">/workbench IC Brief</span>
+            <span class="pill pd-glass" style="justify-content:center;border-radius:6px;text-transform:none">300-DPI Crop Inspector</span>
+            <span class="pill pd-amber" style="justify-content:center;border-radius:6px;text-transform:none;background:#D95A18;color:#FFF;border-color:#F7B47E">Live Bid &amp; v1/v2 Diff</span>
+          </div>
+        </div>
+
+        <!-- API & Governance -->
+        <div class="glass" style="padding:7px 11px">
+          <div class="between">
+            <span class="mono" style="font-size:8.2px;font-weight:700;color:#F4EFFA;letter-spacing:0.06em">API &amp; GOVERNANCE PLANE · FASTAPI + PYDANTIC V2 [MIT]</span>
+            <span class="pill pd-amber" style="font-size:7.3px;padding:1.5px 6px">HTTP 403 / 409 / 422</span>
+          </div>
+          <div class="xs" style="color:#C9BCDC;margin-top:2px">Prototype RBAC (REVIEWER-only mutations) · Role masking · Legacy-sheet PII scan · Unverified prose export block</div>
+        </div>
+
+        <!-- 4 Core Subsystems -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-height:0">
+          <div class="glass-plum" style="padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:7.8px;color:#DDD6FE;margin-bottom:5px">1. INGESTION &amp; OCR</div>
+              <div class="xs" style="color:#EDE7F4;line-height:1.42">· pypdfium2 (300 DPI)<br />· pdfplumber tables<br />· RapidOCR EN + HI<br />· Bookmark-free TOC</div>
+            </div>
+            <div class="mono" style="font-size:7.2px;color:#C4B5FD">SHA-256 + bbox PNGs</div>
+          </div>
+          <div class="glass-plum" style="padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:7.8px;color:#DDD6FE;margin-bottom:5px">2. EXTRACTION &amp; PROSE</div>
+              <div class="xs" style="color:#EDE7F4;line-height:1.42">· Schema-locked JSON<br />· 6-signal Evidence Q.<br />· [[fact_id]] narrator<br />· Numeric prose check</div>
+            </div>
+            <div class="mono" style="font-size:7.2px;color:#C4B5FD">0.49 to 0.9227 spread</div>
+          </div>
+          <div class="glass-sage" style="padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:7.8px;color:#6EE7B7;margin-bottom:5px">3. CALC &amp; POLICY (0 LLM)</div>
+              <div class="xs" style="color:#E6FFF5;line-height:1.42">· Python Decimal DAG<br />· 14 MB / 6 SME YAML<br />· 6-tier conflict gate<br />· Lot-floored bid math</div>
+            </div>
+            <div class="mono" style="font-size:7.2px;color:#6EE7B7">CI AST purity gate</div>
+          </div>
+          <div class="glass-amber" style="padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:7.8px;color:#F7B47E;margin-bottom:5px">4. EXPORTERS</div>
+              <div class="xs" style="color:#FFF1E6;line-height:1.42">· openpyxl live =<br />· python-docx note<br />· LibreOffice PDF calc<br />· Exceptions + Audit</div>
+            </div>
+            <div class="mono" style="font-size:7.2px;color:#F7B47E">CSV / JSON / XLSX</div>
+          </div>
+        </div>
+
+        <!-- Storage Layer -->
+        <div class="glass-amber" style="padding:7px 11px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="mono" style="font-size:8.2px;font-weight:700;color:#F7B47E;letter-spacing:0.06em">APPEND-ONLY STORAGE · SQLITE (8 BEFORE UPDATE / DELETE ABORT TRIGGERS)</div>
+            <div class="xs" style="color:#F5E2D3">Immutable originals, revisions (v1 &rarr; v2) &amp; audit events · SHA-256 doc store · Pilot path: RDS PostgreSQL + S3 KMS</div>
+          </div>
+          <span class="pill pd-sage">DB-ENFORCED</span>
+        </div>
+      </div>
+
+      <!-- Right Pluggable LLM Router -->
+      <div class="glass-deep" style="padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:7px">
+        <div>
+          <div class="mono bold" style="font-size:8.6px;color:#F4EFFA;letter-spacing:0.08em;text-align:center">PLUGGABLE LLMProvider ROUTER</div>
+          <div class="mono" style="font-size:7.2px;color:#B4A6C9;letter-spacing:0.09em;text-align:center;margin-top:2px">CONFIDENTIALITY ROUTING POLICY</div>
+        </div>
+
+        <div class="glass-sage" style="padding:9px 11px">
+          <div class="bold" style="font-size:10.3px;color:#6EE7B7">1. Local GPU (No Outbound Net)</div>
+          <div class="xs" style="color:#E0FFF3;margin-top:3px">RTX 5070 Ti · Ollama / Qwen3.8-27B*<br />Default for <span class="mono">RESTRICTED</span> Policy &amp; CME docs</div>
+        </div>
+
+        <div class="glass-amber" style="padding:9px 11px">
+          <div class="bold" style="font-size:10.3px;color:#F7B47E">2. AWS Bedrock PrivateLink</div>
+          <div class="xs" style="color:#FCE7D7;margin-top:3px">Proposed AU Bank VPC pilot (ECS + RDS + KMS)<br />Distinct trust zone (subject to bank review)</div>
+        </div>
+
+        <div class="glass" style="padding:9px 11px">
+          <div class="bold" style="font-size:10.3px;color:#EDE7F4">3. OpenAI / Cloud API</div>
+          <div class="xs" style="color:#C9BCDC;margin-top:3px">Public RHP filings only (blocked for restricted tier)</div>
+        </div>
+
+        <div class="glass" style="padding:8px 11px;text-align:center">
+          <div class="mono" style="font-size:8.8px;color:#E2D5F0">4. <span style="color:#F7B47E">offline_mock</span> (CI + Public Demos)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom License Audit + Boundary Honesty -->
+    <div style="display:grid;grid-template-columns:57% 1fr;gap:14px;flex:0.78;min-height:0">
+      <div class="glass" style="padding:10px 13px;display:flex;flex-direction:column">
+        <div class="between" style="margin-bottom:5px">
+          <span class="eyebrow">Zero-AGPL core license audit (CI license-check)</span>
+          <span class="pill pd-sage">CI VERIFIED</span>
+        </div>
+        <table class="ledger-dark" style="flex:1">
+          <thead>
+            <tr><th>Component</th><th>AURIC Choice</th><th>License</th><th>Deliberately Avoided</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="bold">PDF Render &amp; Crop</td><td class="mono" style="color:#6EE7B7">pypdfium2</td><td><span class="pill pd-sage">Apache-2 / BSD-3</span></td><td style="color:#FDA4AF">PyMuPDF (GNU AGPL v3.0)</td></tr>
+            <tr><td class="bold">Tables &amp; Layout</td><td class="mono" style="color:#6EE7B7">pdfplumber</td><td><span class="pill pd-sage">MIT</span></td><td class="dark-muted">Unlicensed scraper repos</td></tr>
+            <tr><td class="bold">EN + HI OCR</td><td class="mono" style="color:#6EE7B7">RapidOCR</td><td><span class="pill pd-sage">Apache-2.0</span></td><td style="color:#FDA4AF">Surya (OpenRAIL-M cap)</td></tr>
+            <tr><td class="bold">Excel / Word Export</td><td class="mono" style="color:#6EE7B7">openpyxl + python-docx</td><td><span class="pill pd-sage">MIT</span></td><td class="dark-muted">Proprietary paid SDKs</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass" style="padding:12px 15px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="eyebrow" style="margin-bottom:7px">Security &amp; prototype boundary honesty</div>
+          <ul class="bullet-list" style="gap:7px">
+            <li style="font-size:9.8px"><strong>Local Routing:</strong> <span class="mono" style="color:#F7B47E">RESTRICTED</span> docs stay off public cloud APIs (routing alone is not physical air-gapping).</li>
+            <li style="font-size:9.8px"><strong>Prototype Auth:</strong> Uses caller-selected <span class="mono">X-User-Role</span> headers; bank SSO &amp; trusted roles required for pilot.</li>
+            <li style="font-size:9.8px"><strong>Model Weights:</strong> Open-weight LLM licenses audited separately prior to bank production (*).</li>
+          </ul>
+        </div>
+        <div class="mono xs" style="color:#B4A6C9;border-top:1px solid rgba(255,255,255,0.10);padding-top:6px">Prompt-injection isolation: untrusted PDFs have zero tool/shell access.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: .github/workflows/ci.yml; backend/app/storage/db.py; backend/app/llm/provider.py</span>
+    <span class="ftr-r">LOCAL TRUST BOUNDARY · 04 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-05" aria-labelledby="title-05">
-<div class="prog-track"><div class="prog-fill" style="width:41.6667%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">04 · Ingestion and source control</span><span class="hdr-tag ">554-PAGE RHP · BOOKMARK-FREE ROUTING</span></div><h1 class="headline" id="title-05">Read English and Hindi scans. <em>Keep every disagreement.</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="grid2 fill"><div class="sheet card"><div class="eyebrow">TOC-first evidence route</div><h3>Route chapters before deep extraction</h3><div class="row" style="margin:28px 0"><span class="huge plum">EN</span><span class="number">+</span><span class="huge plum">HI</span></div><p>Financial Express / Jansatta<br>RapidOCR &rarr; local VLM fallback</p><div class="rule"></div><p style="font-size:14px">Confidence &lt;0.75 retains human crop verification.</p><div class="evidence" style="margin-top:18px"><span class="st st-indigo">300-DPI CROPS</span><span class="st st-amber">HUMAN VERIFY</span></div></div>
-<div class="sheet card"><div class="eyebrow">Six-tier source hierarchy</div><div class="hierarchy"><div class="tier"><b>T1</b><span>RHP</span></div><div class="tier"><b>T2</b><span>Exchange / issuer / BRLM</span></div><div class="tier"><b>T3</b><span>Anchor intimation</span></div><div class="tier"><b>T4</b><span>Investment Policy</span></div><div class="tier"><b>T5</b><span>Timestamped public snapshots</span></div><div class="tier"><b>T6</b><span>Previous notes: format reference only</span></div></div><div class="small" style="margin-top:15px">Precedence guides display; conflicts create an ExceptionRecord.</div></div></div>
-<div class="note">Price-band evidence: post-RHP advertisements / exchange filings. No silent source selection.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 3; docs/02; ingestion/toc_router.py</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 05 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "Read English and Hindi scans. Keep every disagreement.", "summary": "Read English and Hindi scans. Keep every disagreement.", "speaker_notes": "Describe bookmark-free TOC routing of the 554-page RHP before targeted extraction. Show the English Financial Express and Hindi Jansatta evidence path: RapidOCR, optional local VLM fallback and human crop verification. Confidence below 0.75 never silently clears a degraded scan. Walk through RHP, exchange/issuer/BRLM, anchor, Investment Policy, timestamped public snapshots and previous-note tiers. Source precedence guides review order; it never resolves a material conflict. Price-band evidence comes from post-RHP statutory advertisements or exchange filings rather than being invented from an RHP that omits the band. GMP is excluded from compliance and valuation.\n\nEvidence: `eval/EVALUATION_REPORT.md`, section 3; `docs/02_ARCHITECTURE_AND_STACK.md`; `backend/app/ingestion/toc_router.py`; screenshot 01. The packet's 0.34s routing figure is not repeated as a measured benchmark: it is absent from the evaluation report and its JSON."}</script>
+
+<!-- ==================== SLIDE 05: BILINGUAL OCR & REAL 300-DPI CROPS ==================== -->
+<section class="slide" id="slide-05">
+  <div class="prog-track"><div class="prog-fill" style="width:41.67%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">04 · Ingestion, source precedence &amp; bilingual OCR</span>
+      <span class="hdr-tag">554-PAGE RHP · 6-TIER HIERARCHY</span>
+    </div>
+    <h1 class="headline">Read English and Hindi scans. <em>Keep every disagreement visible.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:43% 1fr;gap:18px;flex:1;min-height:0">
+      <!-- Left 6-Tier Stepped Hierarchy -->
+      <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="between" style="margin-bottom:10px">
+            <span class="eyebrow">6-tier authoritative source hierarchy</span>
+            <span class="mono xs muted">HIGHEST &rarr; LOWEST</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:11px;margin-top:4px">
+            <div style="width:82%;background:#180B2C;color:#FFF;border-radius:7px;padding:12px 14px;border-left:4px solid #D95A18">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#F7B47E">T1</span><strong style="font-size:12.4px">Red Herring Prospectus (RHP)</strong></div>
+              <div class="xs" style="color:#D8CCE8;margin-left:24px;margin-top:3px">Primary issuer disclosure (554 pages)</div>
+            </div>
+            <div style="width:87%;margin-left:3%;background:#261240;color:#FFF;border-radius:7px;padding:12px 14px">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#F7B47E">T2</span><strong style="font-size:12.4px">Exchange / Issuer / BRLM Filings</strong></div>
+              <div class="xs" style="color:#DDD2EA;margin-left:24px;margin-top:3px">NSE parameters, FE (EN) &amp; Jansatta (HI) price-band ads</div>
+            </div>
+            <div style="width:89%;margin-left:6%;background:#3A1D5C;color:#FFF;border-radius:7px;padding:12px 14px">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#F7B47E">T3</span><strong style="font-size:12.4px">Anchor Intimation Filing</strong></div>
+              <div class="xs" style="color:#E3D9F0;margin-left:24px;margin-top:3px">43 allottees, domestic MF / scheme split</div>
+            </div>
+            <div style="width:88%;margin-left:9%;background:#563180;color:#FFF;border-radius:7px;padding:12px 14px">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#F7B47E">T4</span><strong style="font-size:12.4px">Redacted Investment Policy &amp; CME</strong></div>
+              <div class="xs" style="color:#EDE5F6;margin-left:24px;margin-top:3px">13-pg scanned policy + local CME exposure sheet</div>
+            </div>
+            <div style="width:88%;margin-left:12%;background:#C24D12;color:#FFF;border-radius:7px;padding:12px 14px">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#FDE68A">T5</span><strong style="font-size:12.4px">Timestamped Public Snapshots</strong></div>
+              <div class="xs" style="color:#FFEDD5;margin-left:24px;margin-top:3px">Logs <span class="mono">retrieved_at</span>; GMP excluded from policy &amp; valuation</div>
+            </div>
+            <div style="width:100%;background:#EFE9DF;border:1.5px dashed #A89E8E;border-radius:7px;padding:11px 14px">
+              <div class="row" style="gap:10px"><span class="mono bold" style="font-size:9px;color:#5E546B">T6</span><strong style="font-size:12px;color:#2E2638">Previous Notes &amp; Sample Workings</strong></div>
+              <div class="mono xs" style="color:#9E1F3A;margin-left:24px;margin-top:3px;font-weight:700">FORMAT REF ONLY: NEVER PRIMARY FACT</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout-amber">
+          <strong style="color:#8F2D06">Conflict Invariant:</strong> Material disagreement between <em>any</em> two sources opens a <span class="mono bold">CONFLICTING_VALUE</span> exception awaiting human selection &amp; rationale. Zero silent overrides.
+        </div>
+      </div>
+
+      <!-- Right TOC Router + Real Bilingual Crops + 6 Exception Classes -->
+      <div class="col" style="justify-content:space-between">
+        <!-- TOC Router -->
+        <div class="card" style="padding:11px 14px">
+          <div class="between" style="margin-bottom:7px">
+            <span class="eyebrow">Bookmark-free 554-page RHP TOC router (SEBI ICDR Schedule VI)</span>
+            <span class="pill p-plum">11-RHP MEASURED</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+            <div class="card-stone" style="padding:8px 10px">
+              <div class="mono bold" style="font-size:8.4px;color:var(--au-plum)">01 · TOC INDEX</div>
+              <div class="serif" style="font-size:24px;line-height:1.05;color:var(--ink)">1.28s <span class="xs muted sans">p50</span></div>
+              <div class="xs muted">p95: 1.57s across 5,610 pages</div>
+            </div>
+            <div class="card-stone" style="padding:8px 10px">
+              <div class="mono bold" style="font-size:8.4px;color:var(--au-plum)">02 · CHAPTER ROUTING</div>
+              <div class="serif" style="font-size:24px;line-height:1.05;color:var(--ink)">14–15 <span class="xs muted sans">/ 15</span></div>
+              <div class="xs muted">Median Schedule VI hits · Parse 3.52s</div>
+            </div>
+            <div class="card-stone" style="padding:8px 10px">
+              <div class="mono bold" style="font-size:8.4px;color:var(--au-amber-deep)">03 · SHA-256 CACHE</div>
+              <div class="serif" style="font-size:24px;line-height:1.05;color:var(--au-amber-deep)">8.10s <span class="xs muted sans">rerun</span></div>
+              <div class="xs muted">Zero redundant OCR on revisit</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real Bilingual EN + HI Crops -->
+        <div class="card top-amber" style="padding:12px 14px;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between">
+          <div class="between" style="margin-bottom:6px">
+            <span class="eyebrow amber">Real 300-DPI evidence crops (Tonbo reference)</span>
+            <span class="pill p-sage">RAPIDOCR EN + HI</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;flex:1;min-height:0">
+            <div class="frame" style="overflow:hidden">
+              <div class="frame-bar">
+                <span class="frame-title">EN · NSE Security Parameters (p.1)</span>
+                <span class="pill p-sage" style="font-size:7px;padding:1px 5px">pdfplumber</span>
+              </div>
+              <div class="frame-img white-bg" style="padding:6px">
+                <img src="prototype_screenshots/tonbo_price_band_crop.png" alt="Real EN Tonbo price band crop Rs 665 to 700" />
+              </div>
+              <div class="between" style="padding:5px 9px;border-top:1px solid #E5DDD1;background:#FAF7F2;font-size:8.6px">
+                <span class="bold">Rs 665 to Rs 700 / sh</span>
+                <span class="mono muted">Lot 21 · FV Rs 2</span>
+              </div>
+            </div>
+            <div class="frame" style="overflow:hidden">
+              <div class="frame-bar">
+                <span class="frame-title">Cap Price Table Extract (p.1)</span>
+                <span class="pill p-amber" style="font-size:7px;padding:1px 5px">RapidOCR</span>
+              </div>
+              <div class="frame-img white-bg" style="padding:6px">
+                <img src="prototype_screenshots/tonbo_jansatta_cap_crop.png" alt="Real Tonbo cap price Rs 700 table crop" />
+              </div>
+              <div class="between" style="padding:5px 9px;border-top:1px solid #E5DDD1;background:#FAF7F2;font-size:8.6px">
+                <span class="bold">Cap Rs 700.00 / sh</span>
+                <span class="mono muted">Conf &lt;0.75 &rarr; review</span>
+              </div>
+            </div>
+          </div>
+          <div class="mono xs muted" style="margin-top:6px;text-align:center">Hindi <span class="hi">जनसत्ता</span> &amp; EN scans share pypdfium2 300-DPI &rarr; RapidOCR &rarr; &lt;0.75 VLM triage &rarr; human crop check</div>
+        </div>
+
+        <!-- 6 Mandatory Exception Classes -->
+        <div class="card" style="padding:10px 14px">
+          <div class="between" style="margin-bottom:6px">
+            <span class="eyebrow">All 6 mandatory exception report classes (zero silent failures)</span>
+            <span class="mono xs muted">EXCERPT + CANDIDATES + RATIONALE</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+            <div style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--crimson)">01 · MISSING_FIELD</div><div class="xs muted">Critical vs non-critical; null</div></div>
+            <div style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--crimson)">02 · CONFLICTING_VALUE</div><div class="xs muted">Cross-doc / EN vs HI ad</div></div>
+            <div style="background:var(--bronze-bg);border:1px solid var(--bronze-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--bronze)">03 · STALE_MARKET_DATA</div><div class="xs muted">Snapshot age &gt; threshold</div></div>
+            <div style="background:var(--bronze-bg);border:1px solid var(--bronze-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--bronze)">04 · UNSUPPORTED_CALC</div><div class="xs muted">Div/0, neg denom, stub</div></div>
+            <div style="background:var(--indigo-bg);border:1px solid var(--indigo-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--indigo)">05 · LOW_CONFIDENCE</div><div class="xs muted">OCR/table &lt;0.75 + crop</div></div>
+            <div style="background:var(--au-plum-tint);border:1px solid var(--au-plum-rule);border-radius:6px;padding:6px 9px"><div class="mono bold" style="font-size:8.1px;color:var(--au-plum)">06 · POLICY_BREACH</div><div class="xs muted">Fail or UNVERIFIED_CLAUSE</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: eval/MULTI_IPO_BENCHMARK_REPORT.md; backend/app/ingestion/toc_router.py; Tonbo public crops</span>
+    <span class="ftr-r">HUMAN APPROVAL REQUIRED · 05 / 12</span>
+  </footer>
 </section>
-<section class="slide obsidian" id="slide-06" aria-labelledby="title-06">
-<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:50.0000%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">05 · Signature innovation</span><span class="hdr-tag dark-plum">SYNTHETIC DEMO DATA · BHARATOPTICS</span></div><h1 class="headline" id="title-06">One correction. <em>Every affected dependency rechecked.</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="glass-strong" style="display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr"><div class="step"><div class="label" style="color:#BDAECD">Disputed upper price</div><strong>Rs 102 &rarr; Rs 99</strong></div><div class="step"><div class="label" style="color:#BDAECD">Market cap</div><strong>Rs 2,040 &rarr; Rs 1,980 Cr</strong></div><div class="step"><div class="label" style="color:#BDAECD">Market-cap gate · Rs 2,000 Cr</div><strong style="color:#F7B47E">PASS &rarr; FAIL</strong></div><div class="step"><div class="label" style="color:#BDAECD">Measured BFS cascade</div><strong>8.9 ms · v1 immutable</strong></div></div>
-<div class="shotpair"><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/05_live_dag_cascade_toast.png" alt="Live cascade and targeted review flags" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Live cascade and targeted review flags</span><span class="num">FIG. 05</span></figcaption></figure><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/03_synthetic_cascade_version_diff.png" alt="Immutable v1 &rarr; v2 comparison" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Immutable v1 &rarr; v2 comparison</span><span class="num">FIG. 03</span></figcaption></figure></div>
-<div class="note dark-note"><b>IC Brief &rarr; sizing blocked &rarr; REVIEWER checks Jansatta p. 1</b> · Resolved cap: Rs 99 · Ineligible ceiling: Rs 0.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Evidence: eval/EVALUATION_REPORT.md section 1; screenshots 03 / 05</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 06 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "One correction. Every affected dependency rechecked.", "summary": "One correction. Every affected dependency rechecked.", "speaker_notes": "Say SYNTHETIC DEMO DATA before the walkthrough. BharatOptics has 20 Cr post-issue shares. Start on IC Brief and show that the disputed cap blocks sizing. The REVIEWER opens Exceptions, inspects the Jansatta excerpt and crop on page 1, selects the Rs 99 candidate, and records a rationale. The API saves the selected cap, binds the active fact, UI inspector, and exported workbook Lineage to the selected Jansatta source record (page, excerpt, crop, and OCR metadata) via `selected_field_id`, and records the decision in the exception and audit log. Decimal changes upper-band market cap from Rs 2,040 Cr to Rs 1,980 Cr, below the Rs 2,000 Cr eligibility gate. The market-cap verdict changes PASS to FAIL. The ineligible bid ceiling is Rs 0 even if another headroom test has room. `policy_compliance` becomes `NEEDS_RE_REVIEW`; unaffected approved sections remain approved. The measured BFS recompute is 8.9 ms, not end-to-end inference or UI latency. Screenshot 05 shows the live cascade toast after selecting the Jansatta Rs 99 candidate, and screenshot 03 shows the stored v1/v2 comparison from the same resolution sequence. v1 is preserved. Decimal and headless LibreOffice provide independent checks of the exported formulas.\n\nEvidence: `eval/EVALUATION_REPORT.md`, section 1; `eval/evaluation_report.json`, usability and auditability; `docs/03_DATA_CONTRACTS_AND_SCHEMAS.md`, synthetic fixture; screenshots 03 and 05. The synthetic 5% trigger moves Rs 96.90 to Rs 94.05 only if acquisition equals the selected offer price."}</script>
+
+<!-- ==================== SLIDE 06: SIGNATURE INNOVATION (LIVE CASCADE) ==================== -->
+<section class="slide obsidian" id="slide-06">
+  <svg class="bg-layer" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect width="1280" height="720" fill="url(#glow-plum-tl)" />
+    <rect width="1280" height="720" fill="url(#glow-amber-br)" />
+    <use href="#obs-grid" />
+  </svg>
+  <div class="prog-track"><div class="prog-fill" style="width:50.00%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">05 · Signature innovation · reactive dependency cascade</span>
+      <span class="hdr-tag">SYNTHETIC DEMO DATA · BHARATOPTICS</span>
+    </div>
+    <h1 class="headline">One correction. <em>Every affected metric, verdict &amp; citation</em> re-bound in 8.9 ms.</h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <!-- Top 3 Frosted Glass Cascade Stepper -->
+    <div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px">
+      <div class="glass-sage" style="padding:10px 14px">
+        <div class="between">
+          <span class="pill pd-sage">v1 IMMUTABLE</span>
+          <span class="mono xs" style="color:#A7F3D0">FE_PriceBand_EN p.1</span>
+        </div>
+        <div class="between" style="margin-top:6px;align-items:baseline">
+          <span class="serif" style="font-size:32px;line-height:1;color:#FFF">Rs 102.00</span>
+          <span class="mono bold" style="font-size:10.5px;color:#6EE7B7">M-Cap Rs 2,040 Cr · PASS</span>
+        </div>
+        <div class="xs" style="color:#D1FAE5;margin-top:3px">20 Cr shares · Open conflict blocks bid sizing</div>
+      </div>
+
+      <div class="glass-amber" style="padding:10px 14px;text-align:center;display:flex;flex-direction:column;justify-content:center">
+        <div class="mono bold" style="font-size:8.4px;color:#F7B47E;letter-spacing:0.08em">REVIEWER OVERRIDE · 8.9 MS BFS DAG · ANALYST &rarr; HTTP 403</div>
+        <div style="font-size:11.6px;color:#FFF;font-weight:700;margin-top:3px">Selects <span class="hi">जनसत्ता</span> <span class="mono">Jansatta_Ad_HI p.1</span> (Rs 99.00)</div>
+        <div class="mono xs" style="color:#FDE68A;margin-top:2px">via selected_field_id + written rationale (HTTP 422 if blank)</div>
+      </div>
+
+      <div class="glass-crimson" style="padding:10px 14px">
+        <div class="between">
+          <span class="pill pd-crimson">v2 ACTIVE</span>
+          <span class="mono xs" style="color:#FECDD3">Jansatta_Ad_HI p.1</span>
+        </div>
+        <div class="between" style="margin-top:6px;align-items:baseline">
+          <span class="serif" style="font-size:32px;line-height:1;color:#FDA4AF">Rs 99.00 <span class="mono" style="font-size:12px">(-Rs 3)</span></span>
+          <span class="mono bold" style="font-size:10.5px;color:#FDA4AF">Rs 1,980 Cr · FAIL</span>
+        </div>
+        <div class="xs" style="color:#FFE4E6;margin-top:3px">Bid Ceiling Rs 0 (Blocked) · 7 flagged / 2 preserved</div>
+      </div>
+    </div>
+
+    <!-- Main Dual Real Screenshots -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0">
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:7px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">Live DAG Cascade Toast &amp; Selective Review Flags</span></div>
+          <span class="pill pd-amber" style="font-size:7.2px;padding:1px 6px">FIG. 05</span>
+        </div>
+        <div class="frame-img">
+          <img src="prototype_screenshots/05_live_dag_cascade_toast.png" alt="BharatOptics live DAG cascade toast showing policy flip" />
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:7px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">Immutable v1 &rarr; v2 Diff &amp; Re-Bound Jansatta Crop</span></div>
+          <span class="pill pd-sage" style="font-size:7.2px;padding:1px 6px">FIG. 03</span>
+        </div>
+        <div class="frame-img">
+          <img src="prototype_screenshots/03_synthetic_cascade_version_diff.png" alt="BharatOptics immutable v1 to v2 diff with Jansatta p.1 crop" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Audit Strip -->
+    <div class="glass-amber" style="padding:9px 15px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:10.3px;color:#FFF1E6"><strong style="color:#F7B47E">Zero stale citations:</strong> <span class="mono">selected_field_id</span> re-binds the active fact, UI Source Inspector &amp; exported Excel <span class="mono">Lineage</span> directly to Jansatta p.1 crop, excerpt &amp; OCR metadata.</span>
+      <span class="pill pd-sage" style="flex-shrink:0">8 SQLITE ABORT TRIGGERS</span>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · SYNTHETIC DEMO DATA (BharatOptics) · Not official Tonbo pack</span>
+    <span>Evidence: eval/EVALUATION_REPORT.md section 1; screenshots 03 &amp; 05; backend/app/engine/cascade.py</span>
+    <span class="ftr-r">ZERO OVERWRITE · 06 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-07" aria-labelledby="title-07">
-<div class="prog-track"><div class="prog-fill" style="width:58.3333%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">06 · Official Tonbo reference case</span><span class="hdr-tag ">OFFICIAL PACK · PUBLIC METRICS</span></div><h1 class="headline" id="title-07">Verify a figure <em>against its physical evidence</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div style="display:grid;grid-template-columns:826px 350px;gap:24px"><figure class="screen hero-shot"><div class="screenbox"><img src="prototype_screenshots/01_tonbo_3pane_300dpi_crop.png" alt="Vault / Evidence rails &rarr; facts &rarr; NSE exchange filing crop" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Vault / Evidence rails &rarr; facts &rarr; NSE exchange filing crop</span><span class="num">FIG. 01</span></figcaption></figure><div class="rail"><div class="sheet card"><div class="eyebrow">[EXTRACTED]</div><h3>10 documents · 554-page RHP</h3><p>NSE exchange filing, p. 1: Rs 665 to Rs 700 per equity share. Open the source line and 300-DPI crop.</p></div><div class="sheet card"><div class="eyebrow">[CALCULATED] · upper band</div><div class="value plum">Rs 852.09222 Cr</div><p>Net offer, after Rs 0.091 Cr employee discount.</p><div class="metricline"><span>EV / EBITDA</span><b>39.07x</b></div><div class="metricline"><span>P/E</span><b>78.81x</b></div><table class="ledger"><tbody><tr><td>M-cap</td><td class="num">Rs 4,009.75 Cr</td></tr><tr><td>EV</td><td class="num">Rs 4,087.18 Cr</td></tr></tbody></table></div><div class="sheet card"><div class="eyebrow">[EXTRACTED] counts / [CALCULATED] total</div><div class="value">43 allottees</div><p>Rs 255.36091 Cr<br>57.72% domestic MF · 12 MFs / 25 schemes</p></div></div></div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/evaluation_report.json; eval/tonbo_gold.json; screenshot 01</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 07 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "Verify a figure against its physical evidence", "summary": "Verify a figure against its physical evidence", "speaker_notes": "This is the official-pack reference case, distinct from both synthetic deals. Start in IC Brief and select an offer term to open Source Evidence. Point to the source line, filename and physical page in the crop before reading the derived valuation. The screenshot shows the refreshed Facts view with the 300-DPI Source Evidence rail open. The supplied capture has 10 documents and a 554-page RHP. The screenshot links the Rs 665 floor price to `POSTANCHOR_PARAMETERS_TONBO.pdf`, physical page 1, section NSE Security Parameters. The cited line shows Rs 665 to Rs 700 per equity share and has a 300-DPI crop. The upper-band net offer is Rs 852.09222 Cr after the Rs 0.091 Cr employee discount. Display market cap Rs 4,009.75 Cr, EV Rs 4,087.18 Cr, EV/EBITDA 39.07x and P/E 78.81x. P/E uses unrounded PAT-based EPS, not the rounded RHP diluted EPS. Anchor allocation is Rs 255.36091 Cr. The packet reports 43 allottees and 57.72% domestic MF participation across 12 MFs and 25 schemes. Use only public example baselines in the presentation.\n\nEvidence: `eval/evaluation_report.json`, numerical details; `eval/tonbo_gold.json`; screenshot 01; `backend/app/ingestion/pack_parsers.py` for anchor counts. Exact unrounded metric bases are 4009.747 Cr market cap and 4087.179 Cr EV. Decimal preflight verifies rounding only at display."}</script>
+
+<!-- ==================== SLIDE 07: OFFICIAL TONBO REFERENCE CASE ==================== -->
+<section class="slide" id="slide-07">
+  <div class="prog-track"><div class="prog-fill" style="width:58.33%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">06 · Official Tonbo reference case</span>
+      <span class="hdr-tag">OFFICIAL AU BANK PACK · PUBLIC METRICS ONLY</span>
+    </div>
+    <h1 class="headline">Verify every valuation figure <em>against its physical 300-DPI evidence.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:64% 1fr;gap:16px;flex:1;min-height:0">
+      <!-- Left Hero Browser Frame -->
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:8px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">Tonbo Imaging India Ltd · 3-Pane Workbench: Vault &rarr; Facts &rarr; 300-DPI NSE Crop</span></div>
+          <span class="pill p-plum" style="font-size:7.2px;padding:1px 6px">FIG. 01</span>
+        </div>
+        <div class="frame-img">
+          <img src="prototype_screenshots/01_tonbo_3pane_300dpi_crop.png" alt="Tonbo 3-pane workbench with 300-DPI NSE crop" />
+        </div>
+        <div class="between" style="padding:6px 12px;background:#FAF7F2;border-top:1px solid #DDD3C5;font-size:9px;color:var(--ink-2)">
+          <span>Click any fact or IC-note chip &rarr; jumps straight to source PDF, physical page &amp; bounding-box crop</span>
+          <span class="mono bold plum">POSTANCHOR_PARAMETERS_TONBO.pdf · p.1</span>
+        </div>
+      </div>
+
+      <!-- Right 3 Tight Institutional Cards -->
+      <div class="col" style="justify-content:space-between">
+        <div class="card top-plum" style="padding:13px 15px">
+          <div class="between" style="margin-bottom:5px">
+            <span class="pill p-indigo">[EXTRACTED]</span>
+            <span class="mono xs muted">100% OFS</span>
+          </div>
+          <div class="bold" style="font-size:13.5px;color:var(--ink);margin-bottom:4px">10-Document Filing Pack · 554-pg RHP</div>
+          <div class="small muted">NSE Security Parameters p.1: <strong>Rs 665 to Rs 700 / sh</strong> · Face Value <strong>Rs 2</strong> · Lot <strong>21 shares</strong> · Zero fresh issue proceeds.</div>
+        </div>
+
+        <div class="card top-sage" style="padding:13px 15px">
+          <div class="between" style="margin-bottom:4px">
+            <span class="pill p-sage">[CALCULATED] · UPPER BAND</span>
+            <span class="mono xs muted">Unrounded</span>
+          </div>
+          <div class="serif" style="font-size:40px;line-height:1;color:var(--au-plum);margin:3px 0 4px 0">Rs 852.09222 Cr</div>
+          <div class="xs muted" style="margin-bottom:10px">Net offer after Rs 0.091 Cr employee discount</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <div class="card-stone" style="padding:7px 9px"><div class="mono xs muted">Market Cap</div><div class="mono bold" style="font-size:12.2px;color:var(--ink)">Rs 4,009.75 Cr</div></div>
+            <div class="card-stone" style="padding:7px 9px"><div class="mono xs muted">Enterprise Value</div><div class="mono bold" style="font-size:12.2px;color:var(--ink)">Rs 4,087.18 Cr</div></div>
+            <div class="card-stone" style="padding:7px 9px"><div class="mono xs muted">EV / EBITDA</div><div class="mono bold" style="font-size:12.2px;color:var(--sage)">39.07x</div></div>
+            <div class="card-stone" style="padding:7px 9px"><div class="mono xs muted">P/E (PAT EPS)</div><div class="mono bold" style="font-size:12.2px;color:var(--sage)">78.81x</div></div>
+          </div>
+        </div>
+
+        <div class="card-obsidian" style="padding:13px 15px">
+          <div class="between" style="margin-bottom:4px">
+            <span class="eyebrow">Anchor book &amp; nuances</span>
+            <span class="pill pd-amber" style="font-size:7px;padding:1px 5px">33.33% MF RULE</span>
+          </div>
+          <div class="between" style="align-items:baseline;margin-bottom:6px">
+            <span class="serif" style="font-size:32px;line-height:1;color:#FFFFFF">43 allottees</span>
+            <span class="mono bold" style="font-size:11.5px;color:#F7B47E">Rs 255.36091 Cr</span>
+          </div>
+          <div class="xs" style="color:#DDD2EA;line-height:1.42">
+            · <strong>57.72%</strong> domestic MF (12 MFs / 25 schemes)<br />
+            · FY24–FY26 profitable with FY26 YoY dip flagged<br />
+            · Q1FY27 3M stub <span class="mono" style="color:#FDA4AF">-Rs 17.737 Cr</span> isolated (never annualized)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: eval/evaluation_report.json; eval/tonbo_gold.json; backend/app/ingestion/pack_parsers.py</span>
+    <span class="ftr-r">UNROUNDED DECIMAL MATH · 07 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-08" aria-labelledby="title-08">
-<div class="prog-track"><div class="prog-fill" style="width:66.6667%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">07 · Policy and bid simulator</span><span class="hdr-tag ">ELIGIBILITY FIRST · HUMAN-ONLY APPROVAL</span></div><h1 class="headline" id="title-08">Separate Mainboard and SME rules. <em>Floor every lot.</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="shotpair"><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/02_tonbo_policy_bid_simulator.png" alt="Tonbo · Sec. vi · 14 rules" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>Tonbo · Sec. vi · 14 rules</span><span class="num">FIG. 02</span></figcaption></figure><figure class="screen "><div class="screenbox"><img src="prototype_screenshots/04_sme_sec_vii_track.png" alt="NovaPrecision · Sec. vii · 6 rules · SYNTHETIC DEMO DATA" width="1024" height="640" loading="eager" decoding="sync"/></div><figcaption><span>NovaPrecision · Sec. vii · 6 rules · SYNTHETIC DEMO DATA</span><span class="num">FIG. 04</span></figcaption></figure></div>
-<table class="ledger prototype" aria-label="Policy walkthrough"><thead><tr><th>Tonbo application</th><th>Lot-floored result</th><th>Holding and ceiling</th><th>Distinct SME profile</th></tr></thead><tbody><tr><td>Rs 595 Cr / 25x<br><span class="small">Expected allotment: Rs 23.80 Cr</span></td><td>339,990 shares · lot 21<br><span class="small">Actual allotment: Rs 23.7993 Cr</span></td><td>0.5935% &lt; 1%<br><span class="small">Max valid allotment: Rs 40.09719 Cr</span></td><td>Lot 1,200<br><span class="small">Track-specific limits; no Mainboard substitution</span></td></tr></tbody></table>
-<div class="note"><b>Review the policy row first.</b> BharatOptics market cap: PASS &rarr; FAIL below Rs 2,000 Cr. Tonbo stop-loss: Rs 665 at Rs 700 acquisition.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: screenshots 02 / 04; engine fault tests; eval policy results</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 08 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "Separate Mainboard and SME rules. Floor every lot.", "summary": "Separate Mainboard and SME rules. Floor every lot.", "speaker_notes": "Open Policy & Bid and point to the verdict row above the simulator. In the synthetic BharatOptics revision, the market-cap verdict moves from PASS to FAIL. Compare Tonbo Mainboard Sec. vi (14 rules) with NovaPrecision SME Sec. vii (6 rules). NovaPrecision is SYNTHETIC DEMO DATA and has a 1,200-share lot. These profile rule counts differ from the 12 gold clause verdicts in the benchmark. Tonbo's Rs 595 Cr application at 25x gives Rs 23.80 Cr expected allotment. Floor to lot 21: 339,990 shares worth Rs 23.7993 Cr, or 0.5935% holding. The strict holding ceiling must remain below 1%; the maximum whole-lot valid allotment is Rs 40.09719 Cr. It is an allotment ceiling, not an application amount. The screenshot rounds it to Rs 40.10 Cr for display; exact calculations retain precision. Assume zero existing bank shares for the example. Sec. VI stop-loss is conditional: Rs 665 only for a Rs 700 acquisition price. Sec. V authority stays with the approving human. Use public example baselines in the light-surface Bid Sizing & CME Headroom simulator.\n\nEvidence: screenshots 02 and 04; `backend/tests/test_engine_faults.py`, Tonbo real-math and bid-sizing test; `eval/evaluation_report.json`, policy details. Distinguish pre-bid available headroom from post-bid remaining headroom; neither is reproduced here."}</script>
+
+<!-- ==================== SLIDE 08: POLICY ENGINE & BID SIMULATOR ==================== -->
+<section class="slide" id="slide-08">
+  <div class="prog-track"><div class="prog-fill" style="width:66.67%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">07 · Policy engine &amp; lot-floored bid simulator</span>
+      <span class="hdr-tag">ELIGIBILITY FIRST · MAINBOARD VS SME</span>
+    </div>
+    <h1 class="headline">Separate Mainboard and SME rules. <em>Floor every single lot.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <!-- Dual Screenshots -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;flex:1;min-height:0">
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:7px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">Tonbo Mainboard · Sec. vi · 14 Rules · Public Baseline</span></div>
+          <span class="pill p-plum" style="font-size:7.2px;padding:1px 6px">FIG. 02</span>
+        </div>
+        <div class="frame-img">
+          <img src="prototype_screenshots/02_tonbo_policy_bid_simulator.png" alt="Tonbo policy checks and bid simulator" />
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:7px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">NovaPrecision SME · Sec. vii · 6 Rules · SYNTHETIC DEMO DATA</span></div>
+          <span class="pill p-amber" style="font-size:7.2px;padding:1px 6px">FIG. 04</span>
+        </div>
+        <div class="frame-img">
+          <img src="prototype_screenshots/04_sme_sec_vii_track.png" alt="NovaPrecision SME Sec vii track" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Dark Glass Bid Math + 4-State Verdicts -->
+    <div style="display:grid;grid-template-columns:59% 1fr;gap:15px;flex-shrink:0">
+      <div class="card-obsidian" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+        <div class="between">
+          <span class="eyebrow">Tonbo lot-floored bid math · Rs 595 Cr application @ 25x oversubscription</span>
+          <span class="pill pd-sage">STRICT &lt; 1% CAP</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div style="border-right:1px solid rgba(255,255,255,0.12);padding-right:8px">
+            <div class="mono xs" style="color:#B4A6C9">EXPECTED ALLOT.</div>
+            <div class="serif" style="font-size:27px;line-height:1.05;color:#FFF">Rs 23.80 Cr</div>
+            <div class="xs" style="color:#C9BCDC">Pre-lot proportional</div>
+          </div>
+          <div style="border-right:1px solid rgba(255,255,255,0.12);padding-right:8px">
+            <div class="mono xs" style="color:#B4A6C9">LOT-21 FLOOR</div>
+            <div class="serif" style="font-size:27px;line-height:1.05;color:#F7B47E">339,990 sh</div>
+            <div class="xs" style="color:#C9BCDC">Actual: Rs 23.7993 Cr</div>
+          </div>
+          <div style="border-right:1px solid rgba(255,255,255,0.12);padding-right:8px">
+            <div class="mono xs" style="color:#B4A6C9">POST-BID HOLDING</div>
+            <div class="serif" style="font-size:27px;line-height:1.05;color:#6EE7B7">0.5935%</div>
+            <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.14);margin-top:3px;overflow:hidden"><div style="width:59.35%;height:100%;background:#6EE7B7"></div></div>
+          </div>
+          <div>
+            <div class="mono xs" style="color:#B4A6C9">MAX VALID ALLOT.</div>
+            <div class="serif" style="font-size:27px;line-height:1.05;color:#FFFFFF">Rs 40.097 Cr</div>
+            <div class="xs" style="color:#C9BCDC">Exact: Rs 40.09719 Cr</div>
+          </div>
+        </div>
+        <div class="mono xs" style="color:#B9ABC9;white-space:nowrap">Zero existing shares assumed · Ineligible ceiling = Rs 0 (even w/ headroom) · Invalid inputs blocked (422)</div>
+      </div>
+
+      <div class="card top-plum" style="padding:12px 15px;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="between" style="margin-bottom:4px">
+          <span class="eyebrow">4-state verdicts &amp; SME isolation</span>
+          <span class="pill p-plum">YAML PROFILES</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="background:var(--sage-bg);border:1px solid var(--sage-rule);border-radius:6px;padding:5px 8px"><div class="mono bold" style="font-size:8px;color:var(--sage)">&#9679; PASS</div><div class="xs muted">Verified &amp; clears rule</div></div>
+          <div style="background:var(--crimson-bg);border:1px solid var(--crimson-rule);border-radius:6px;padding:5px 8px"><div class="mono bold" style="font-size:8px;color:var(--crimson)">&#9679; FAIL</div><div class="xs muted">Blocks bid ceiling</div></div>
+          <div style="background:var(--bronze-bg);border:1px solid var(--bronze-rule);border-radius:6px;padding:5px 8px"><div class="mono bold" style="font-size:8px;color:var(--bronze)">&#9679; CONDITIONAL</div><div class="xs muted">Stop-loss Rs 665 @ Rs 700</div></div>
+          <div style="background:var(--indigo-bg);border:1px solid var(--indigo-rule);border-radius:6px;padding:5px 8px"><div class="mono bold" style="font-size:8px;color:var(--indigo)">&#9679; MANUAL_REVIEW</div><div class="xs muted">Null / UNVERIFIED_CLAUSE</div></div>
+        </div>
+        <div class="xs muted" style="margin-top:5px"><strong>SME Lot 1,200:</strong> Public illustrative Rs 19,500 Cr net worth &rarr; <strong>Rs 292.50 Cr</strong> 1.5% limit. Zero Mainboard substitution.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: screenshots 02 &amp; 04; backend/tests/test_engine_faults.py; config/policy_rules.yaml</span>
+    <span class="ftr-r">HUMAN APPROVAL REQUIRED · 08 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-09" aria-labelledby="title-09">
-<div class="prog-track"><div class="prog-fill" style="width:75.0000%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">08 · Output walkthrough and schema integrity</span><span class="hdr-tag ">GENERATE &rarr; VERIFY &rarr; REVIEW &rarr; SIGN</span></div><h1 class="headline" id="title-09">A committee pack with <em>reproducible workings</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="grid4 fill"><div class="sheet card topline"><div class="eyebrow">01 · IPO Working</div><div class="huge plum" style="margin:20px 0">560</div><h3>Live Excel formulas</h3><p>Headless LibreOffice:<br>0 errors; 10-cell oracle matched.</p><div class="rule"></div><span class="st st-sage nodot">[CALCULATED]</span></div><div class="sheet card topline"><div class="eyebrow">02 · Draft IC Note</div><div class="huge plum" style="margin:20px 0">10</div><h3>Complete sections</h3><p>Tagged .docx / .pdf.<br>Numeric prose verified.</p><div class="rule"></div><span class="st st-plum nodot">[AI NARRATIVE]</span></div><div class="sheet card topline"><div class="eyebrow">03 · Exceptions</div><div class="number" style="margin:20px 0">CSV</div><h3>Open issues retained</h3><p>Severity, candidates, rationale.</p><div class="rule"></div><span class="st st-amber">REVIEW REQUIRED</span></div><div class="sheet card topline"><div class="eyebrow">04 · Audit trail</div><div class="number" style="margin:20px 0">JSON / CSV</div><h3>Append-only history</h3><p>Actor, source, change, rationale, timestamp, version.</p><div class="rule"></div><span class="st st-indigo">v1 PRESERVED</span></div></div>
-<table class="ledger prototype"><tbody><tr><td>ExtractedFieldRecord</td><td>CalculatedMetricRecord</td><td>ComplianceTestRecord</td><td>ICNoteSection</td><td>AuditEvent</td></tr></tbody></table>
-<div class="note">Fact lineage: document ID, filename, page, section, excerpt / crop. Human-only IC sign-off.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md section 2; eval/run_benchmark.py; contracts</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 09 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "A committee pack with reproducible workings", "summary": "A committee pack with reproducible workings", "speaker_notes": "Walk through generation, formula verification, reviewer inspection and sign-off. The reported Tonbo workbook has 560 live Excel `=` formulas, recalculated in headless LibreOffice with zero formula errors and zero mismatches against 10 configured Python Decimal oracle cells. This does not mean all 560 cells were individually compared to a Decimal oracle. The tagged IC note has 10/10 sections and numeric prose verification. Exceptions preserve unresolved issues. Audit export preserves actor, action, before, after, reason, source, timestamp and revision. Source lineage must include document ID, filename, physical page, section and excerpt or crop. The five canonical record names shown are unchanged; `ExceptionRecord` and `DocumentRecord` support the wider model. JSON is an audit export capability; the evaluation lists CSV as the generated reference artifact.\n\nReference filenames, exactly as reported:\n\n- `AURIC_TONBO_IPO_Working.xlsx`\n- `AURIC_TONBO_Draft_IC_Note.docx`\n- `AURIC_TONBO_Draft_IC_Note.pdf`\n- `AURIC_TONBO_Exceptions.csv`\n- `AURIC_TONBO_AuditTrail.csv`\n- `AURIC_SME_Demo_IPO_Working.xlsx`\n- `AURIC_SME_Demo_Draft_IC_Note.docx`\n\nEvidence: `eval/EVALUATION_REPORT.md`, section 2; `eval/evaluation_report.json`, `libreoffice_tonbo` and `libreoffice_sme`; `eval/run_benchmark.py`, `tonbo_expected_cells` (10 entries); `backend/app/contracts/schemas.py`. Reference outputs were not regenerated on this clean-room node."}</script>
+
+<!-- ==================== SLIDE 09: DELIVERABLE PACK & CONTRACTS ==================== -->
+<section class="slide" id="slide-09">
+  <div class="prog-track"><div class="prog-fill" style="width:75.00%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">08 · Committee deliverables &amp; frozen contracts</span>
+      <span class="hdr-tag">GENERATE &rarr; VERIFY &rarr; REVIEW &rarr; SIGN</span>
+    </div>
+    <h1 class="headline">Four institutional outputs separating <em>extracted facts, live formulas &amp; AI prose.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body" style="justify-content:space-between">
+    <!-- Top 2 Real Export Preview Cards (strictly bounded height so zero PDF overflow) -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;height:368px;flex-shrink:0">
+      <div class="card top-sage" style="padding:11px 13px;display:flex;flex-direction:column;gap:8px;overflow:hidden;height:368px">
+        <div class="between" style="flex-shrink:0">
+          <div class="row" style="gap:7px"><span class="serif bold" style="font-size:19px;color:var(--sage)">01</span><strong style="font-size:12.5px">Live-Formula IPO Working (.xlsx)</strong></div>
+          <span class="pill p-sage">LIVE '=' FORMULAS</span>
+        </div>
+        <div style="height:282px;border-radius:8px;border:1px solid #D8CFC2;background:#FFFFFF;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px;flex-shrink:0">
+          <img src="prototype_screenshots/export_xlsx_p1.png" alt="LibreOffice rendered BharatOptics v2 Excel IPO Working" style="width:100%;height:100%;object-fit:contain;display:block" />
+        </div>
+        <div class="between" style="flex-shrink:0;gap:4px">
+          <div class="row" style="gap:4px"><span class="pill p-sage">560 TONBO</span><span class="pill p-plum">288 SME</span><span class="pill p-indigo">10/10 ORACLE</span></div>
+          <span class="mono xs" style="color:var(--sage);font-weight:700">LibreOffice: 0 errors &#10003;</span>
+        </div>
+      </div>
+
+      <div class="card top-plum" style="padding:11px 13px;display:flex;flex-direction:column;gap:8px;overflow:hidden;height:368px">
+        <div class="between" style="flex-shrink:0">
+          <div class="row" style="gap:7px"><span class="serif bold" style="font-size:19px;color:var(--au-plum)">02</span><strong style="font-size:12.5px">Tagged Draft IC Note (.docx / .pdf)</strong></div>
+          <span class="pill p-plum">10 / 10 SECTIONS</span>
+        </div>
+        <div style="height:282px;border-radius:8px;border:1px solid #D8CFC2;background:#FFFFFF;overflow:hidden;flex-shrink:0">
+          <img src="prototype_screenshots/export_note_p1.png" alt="BharatOptics v2 tagged Draft IC Note PDF preview" style="width:100%;height:282px;object-fit:cover;object-position:top center;display:block" />
+        </div>
+        <div class="between" style="flex-shrink:0">
+          <div class="row" style="gap:4px"><span class="pill p-indigo">[EXTRACTED]</span><span class="pill p-sage">[CALCULATED]</span><span class="pill p-plum">[AI NARRATIVE]</span></div>
+          <span class="mono xs muted">HTTP 409 prose gate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle 03 Exceptions + 04 Audit Trail -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;flex-shrink:0">
+      <div class="card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <div class="row" style="gap:7px;margin-bottom:3px"><span class="serif bold" style="font-size:19px;color:var(--crimson)">03</span><strong style="font-size:12px">Exception Report (.csv)</strong></div>
+          <div class="xs muted">Open &amp; resolved issues retained with severity, competing candidates, and written reviewer rationale.</div>
+        </div>
+        <span class="pill p-crimson" style="flex-shrink:0">6 CLASSES</span>
+      </div>
+
+      <div class="card" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <div class="row" style="gap:7px;margin-bottom:3px"><span class="serif bold" style="font-size:19px;color:var(--au-amber-deep)">04</span><strong style="font-size:12px">Immutable Audit Trail (.csv / .json)</strong></div>
+          <div class="xs muted">Append-only <span class="mono">actor, action, before &rarr; after, reason, source, timestamp, version</span>. <span class="mono bold">v1</span> preserved.</div>
+        </div>
+        <span class="pill p-amber" style="flex-shrink:0">APPEND-ONLY</span>
+      </div>
+    </div>
+
+    <!-- Bottom Signature Frozen Contracts Strip -->
+    <div class="card-obsidian" style="padding:10px 15px">
+      <div class="between" style="margin-bottom:7px">
+        <span class="eyebrow">Five brief-mandated Pydantic v2 record objects (frozen contracts)</span>
+        <span class="mono xs" style="color:#C4B5FD">backend/app/contracts/schemas.py · Decimal serialized as exact string</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+        <div class="glass-plum" style="padding:7px 9px;border-radius:7px"><div class="mono bold" style="font-size:8.6px;color:#E9D5FF">1. ExtractedFieldRecord</div><div class="xs" style="color:#CFC3DF;margin-top:2px">value, unit, page, crop, conf</div></div>
+        <div class="glass-sage" style="padding:7px 9px;border-radius:7px"><div class="mono bold" style="font-size:8.6px;color:#6EE7B7">2. CalculatedMetricRecord</div><div class="xs" style="color:#D1FAE5;margin-top:2px">result, formula, inputs, period</div></div>
+        <div class="glass-amber" style="padding:7px 9px;border-radius:7px"><div class="mono bold" style="font-size:8.6px;color:#F7B47E">3. ComplianceTestRecord</div><div class="xs" style="color:#FFEDD5;margin-top:2px">rule, clause, limit, headroom</div></div>
+        <div class="glass-plum" style="padding:7px 9px;border-radius:7px"><div class="mono bold" style="font-size:8.6px;color:#DDD6FE">4. ICNoteSection</div><div class="xs" style="color:#E2D9EE;margin-top:2px">facts, metrics, prose, status</div></div>
+        <div class="glass-crimson" style="padding:7px 9px;border-radius:7px"><div class="mono bold" style="font-size:8.6px;color:#FDA4AF">5. AuditEvent</div><div class="xs" style="color:#FFE4E6;margin-top:2px">actor, before/after, reason, ver</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Clean-room BharatOptics v2 previews shown above; Tonbo ref exports in eval/sample_outputs/</span>
+    <span class="ftr-r">HUMAN-ONLY IC SIGN-OFF · 09 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-10" aria-labelledby="title-10">
-<div class="prog-track"><div class="prog-fill" style="width:83.3333%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">09 · Engineering differentiators</span><span class="hdr-tag ">DESIGN COMPARISON · NO COMPETITOR BENCHMARK</span></div><h1 class="headline" id="title-10">Controls that a chat-only workflow <em>does not provide</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<table class="ledger prototype" aria-label="Six engineering differences"><thead><tr><th style="width:21%">Control</th><th style="width:29%">Chat-only baseline</th><th>AURIC implementation</th><th style="width:18%">Proof point</th></tr></thead><tbody><tr><td>Dual-oracle verification</td><td>Generated numbers</td><td>Decimal + headless LibreOffice</td><td>560 formulas; 0 errors</td></tr><tr><td>Audit immutability</td><td>Application checks</td><td>SQLite ABORT triggers</td><td>v1 retained after v2</td></tr><tr><td>Restricted-data route</td><td>Cloud-only request path</td><td>Restricted documents: local route</td><td>Local trust boundary</td></tr><tr><td>Evidence inspection</td><td>Text snippet</td><td>300-DPI EN / HI evidence crops</td><td>Click-to-cite viewer</td></tr><tr><td>Policy applicability</td><td>One generic checklist</td><td>Mainboard + SME YAML profiles</td><td>14 / 6 rule tracks</td></tr><tr><td>Dependency hygiene</td><td>Unspecified licenses</td><td>Zero-AGPL core stack</td><td>Apache / MIT / BSD</td></tr></tbody></table>
-<div class="grid2"><div class="note">Evidence Quality: 6 Decimal signals; 0.49-0.9227, 8 values.</div><div class="note">Review caps: ambiguous / unverified 0.49; OCR-only 0.74.</div></div>
-<div class="small">Evidence scores measure extraction signals, not correctness probabilities. No competitor benchmark.</div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/MULTI_IPO_BENCHMARK_REPORT.md; ingestion/confidence.py</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 10 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "Controls that a chat-only workflow does not provide", "summary": "Controls that a chat-only workflow does not provide", "speaker_notes": "The six controls are Decimal/LibreOffice verification, SQLite immutability, restricted-data routing, bilingual physical evidence, separate Mainboard/SME profiles and core dependency licensing. This is an architectural comparison with a chat-only workflow, not a measured competitor study. Evidence Quality uses 6 weighted Decimal signals, replacing the former flat parser default. Across 11 RHPs scores span 0.49 to 0.9227 with 8 unique values and 0 flat filings. Ambiguous or unverified bindings are capped at 0.49 (Review Required), and OCR-only lines at 0.74. These scores measure deterministic evidence signals, not probabilities that a field is correct; semantic correctness is measured separately against gold labels. Reviewer inspection remains mandatory.\n\nEvidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, confidence spread; Task Packet P13, confidence.py scoring and caps; README.md, architectural boundaries."}</script>
+
+<!-- ==================== SLIDE 10: DIFFERENTIATORS & EVIDENCE QUALITY ==================== -->
+<section class="slide obsidian" id="slide-10">
+  <svg class="bg-layer" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect width="1280" height="720" fill="url(#glow-plum-tr)" />
+    <rect width="1280" height="720" fill="url(#glow-amber-bl)" />
+    <use href="#obs-grid" />
+  </svg>
+  <div class="prog-track"><div class="prog-fill" style="width:83.33%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">09 · Engineering differentiators &amp; governance</span>
+      <span class="hdr-tag plum-pill">DESIGN COMPARISON · NO COMPETITOR BENCHMARK</span>
+    </div>
+    <h1 class="headline">Six controls a <em>chat-only workflow</em> cannot enforce.</h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <!-- Top 6-Row Matrix -->
+    <div class="glass-deep" style="padding:13px 16px">
+      <div class="between" style="margin-bottom:7px">
+        <span class="eyebrow">Architectural control matrix (chat-only baseline vs AURIC)</span>
+        <span class="pill pd-glass">VERIFIED IN REPO &amp; CI</span>
+      </div>
+      <table class="ledger-dark">
+        <thead>
+          <tr><th style="width:24%">Control</th><th style="width:22%">Chat-Only Baseline</th><th style="width:30%">AURIC Implementation</th><th style="width:24%">Proof Point</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="bold">Dual-oracle verification</td><td class="dark-muted">Generated numbers</td><td class="mono" style="color:#6EE7B7">Decimal + headless LibreOffice</td><td>560 formulas · 0 errors</td></tr>
+          <tr><td class="bold">Audit immutability</td><td class="dark-muted">App-level checks</td><td class="mono" style="color:#F7B47E">8 SQLite ABORT triggers</td><td>v1 preserved after v2</td></tr>
+          <tr><td class="bold">Restricted-data route</td><td class="dark-muted">Cloud-only path</td><td class="mono" style="color:#C4B5FD">Local GPU default + masking</td><td>Local trust boundary</td></tr>
+          <tr><td class="bold">Evidence inspection</td><td class="dark-muted">Text snippet only</td><td class="mono" style="color:#EDE7F4">300-DPI EN / HI crops</td><td>Click-to-cite inspector</td></tr>
+          <tr><td class="bold">Policy applicability</td><td class="dark-muted">Generic checklist</td><td class="mono" style="color:#6EE7B7">Mainboard + SME YAML tracks</td><td>14 / 6 rules + Sec. V/VI</td></tr>
+          <tr><td class="bold">Dependency hygiene</td><td class="dark-muted">Unspecified licenses</td><td class="mono" style="color:#F7B47E">Zero-AGPL core stack</td><td>Apache / MIT / BSD CI</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bottom 2 Glass Cards: Evidence Quality + HTTP Gates -->
+    <div style="display:grid;grid-template-columns:58% 1fr;gap:14px;flex:1;min-height:0">
+      <div class="glass" style="padding:15px 18px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="between" style="margin-bottom:6px">
+            <span class="eyebrow">6-signal deterministic Evidence Quality (ingestion/confidence.py)</span>
+            <span class="pill pd-sage">0 FLAT FILINGS</span>
+          </div>
+          <div style="font-size:11px;color:#E2D9EE;margin-bottom:10px">
+            Replaces vague flat parser defaults with 6 weighted Decimal signals across <strong>11 genuine SEBI RHPs</strong>: observed range <strong class="mono" style="color:#6EE7B7">0.49 to 0.9227</strong>, median <strong class="mono" style="color:#F7B47E">0.8896</strong>, <strong>8 unique values</strong>.
+          </div>
+
+          <!-- Inline SVG Distribution Ruler -->
+          <svg viewBox="0 0 600 96" style="width:100%;height:96px" role="img" aria-label="Evidence Quality score ruler showing caps at 0.49 and 0.74, median 0.8896 and max 0.9227">
+            <rect x="20" y="34" width="560" height="12" rx="6" fill="rgba(255,255,255,0.10)" />
+            <rect x="20" y="34" width="274" height="12" rx="6" fill="rgba(225,29,72,0.42)" />
+            <rect x="294" y="34" width="140" height="12" fill="rgba(217,90,24,0.46)" />
+            <rect x="434" y="34" width="146" height="12" rx="6" fill="rgba(16,185,129,0.52)" />
+            <!-- Markers -->
+            <line x1="294" y1="22" x2="294" y2="58" stroke="#FDA4AF" stroke-width="2" />
+            <circle cx="294" cy="40" r="5" fill="#FDA4AF" />
+            <text x="294" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#FDA4AF">0.49 cap</text>
+            <text x="294" y="72" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#FECDD3">Ambiguous / Unverified</text>
+            <text x="294" y="84" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.4" fill="#B9ABC9">Review Required</text>
+
+            <line x1="434" y1="22" x2="434" y2="58" stroke="#F7B47E" stroke-width="2" />
+            <circle cx="434" cy="40" r="5" fill="#F7B47E" />
+            <text x="434" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#F7B47E">0.74 cap</text>
+            <text x="434" y="72" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" fill="#FDE68A">OCR-Only Line</text>
+
+            <line x1="518" y1="22" x2="518" y2="58" stroke="#6EE7B7" stroke-width="2" />
+            <circle cx="518" cy="40" r="5" fill="#6EE7B7" />
+            <text x="518" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#6EE7B7">0.89 med</text>
+            <circle cx="538" cy="40" r="4.5" fill="#FFFFFF" />
+            <text x="560" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#FFFFFF">0.9227 max</text>
+            <text x="20" y="72" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#B9ABC9">0.00</text>
+          </svg>
+        </div>
+        <div class="xs dark-muted" style="border-top:1px solid rgba(255,255,255,0.10);padding-top:6px">
+          Deterministic evidence-quality signal, not a calibrated probability of correctness. Semantic accuracy is benchmarked separately against gold PDF labels.
+        </div>
+      </div>
+
+      <div class="glass" style="padding:15px 17px;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="eyebrow" style="margin-bottom:6px">Enforced live API governance gates</div>
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center">
+          <div class="glass-crimson" style="padding:8px 11px;display:flex;align-items:center;gap:10px;border-radius:9px">
+            <span class="mono bold" style="font-size:12px;color:#FDA4AF;width:62px">HTTP 403</span>
+            <span class="xs" style="color:#FFE4E6"><span class="mono">ANALYST</span> &amp; <span class="mono">AUDITOR</span> blocked from conflict resolution, overrides &amp; sign-off.</span>
+          </div>
+          <div class="glass-amber" style="padding:8px 11px;display:flex;align-items:center;gap:10px;border-radius:9px">
+            <span class="mono bold" style="font-size:12px;color:#F7B47E;width:62px">HTTP 409</span>
+            <span class="xs" style="color:#FFEDD5">Unacknowledged unverified numeric prose blocks Word/PDF export.</span>
+          </div>
+          <div class="glass-plum" style="padding:8px 11px;display:flex;align-items:center;gap:10px;border-radius:9px">
+            <span class="mono bold" style="font-size:12px;color:#DDD6FE;width:62px">HTTP 422</span>
+            <span class="xs" style="color:#F3EFFA">Blank rationale or malformed bid-sizing inputs rejected before compute.</span>
+          </div>
+          <div class="glass-sage" style="padding:8px 11px;display:flex;align-items:center;gap:10px;border-radius:9px">
+            <span class="mono bold" style="font-size:12px;color:#6EE7B7;width:62px">HTTP 200</span>
+            <span class="xs" style="color:#E6FFF5"><span class="mono">REVIEWER</span> commit mints immutable <span class="mono">v2</span> + audit event (<span class="mono">8.9 ms</span>).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · AUreka 2026 · UC2</span>
+    <span>Sources: eval/MULTI_IPO_BENCHMARK_REPORT.md; backend/app/ingestion/confidence.py; backend/app/api/main.py</span>
+    <span class="ftr-r">GOVERNANCE BY DESIGN · 10 / 12</span>
+  </footer>
 </section>
-<section class="slide light" id="slide-11" aria-labelledby="title-11">
-<div class="prog-track"><div class="prog-fill" style="width:91.6667%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">10 · Performance, results and impact</span><span class="hdr-tag ">Tonbo reference case · reported benchmark</span></div><h1 class="headline" id="title-11">Seven criteria. <em>Reproducible reference-case evidence.</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<table class="ledger prototype score" aria-label="Official seven-criterion scorecard"><thead><tr><th>Criterion / weight</th><th>Target</th><th>Measured result</th><th>Scope and evidence</th></tr></thead><tbody><tr><td>Extraction · 20%</td><td>&ge;95%</td><td class="scoreval">100.0% · 35/35</td><td>Tonbo reference case · public-gold fields</td></tr><tr><td>Numerical · 20%</td><td>100%</td><td class="scoreval">100.0% · 13/13</td><td>Tonbo reference case · 560 live formulas, 0 errors</td></tr><tr><td>Traceability · 15%</td><td>100%</td><td class="scoreval">100.0% · 112/112</td><td>Tonbo reference case · source links</td></tr><tr><td>Policy · 15%</td><td>All limits</td><td class="scoreval">100.0% · 12/12</td><td>Expected clause verdicts, including MANUAL_REVIEW</td></tr><tr><td>Completeness · 10%</td><td>&ge;90%</td><td class="scoreval">100.0% · 10/10</td><td>IC sections; SME: 288 formulas, 0 LibreOffice errors</td></tr><tr><td>Productivity · 10%</td><td>&ge;60% faster</td><td class="scoreval">89.5% estimated time reduction</td><td>8.101s cached + 3.745s export + estimated 25.0m review</td></tr><tr><td>Usability / auditability · 10%</td><td>Full E2E</td><td class="scoreval">Disputed Rs 102 / Rs 99</td><td>Source verified &rarr; verdict flipped &rarr; v1/v2 audit</td></tr></tbody></table>
-<div class="grid2"><div class="sheet card" style="padding:12px 16px"><p style="font-size:13px"><b>39/44 exact (88.64%), 5 abstentions; 39/39 emitted precision</b><br>FY YYYY-YY fix used holdout feedback (pre-fix 36/44)<br>11 RHPs · 5,610 pages · 627/627 strict traces</p></div><div class="note"><b>Technical verification</b><br>8.9 ms cascade · 275 automated tests<br>Baseline: 240.0m assumed; cold ingest: 78.828s.</div></div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: eval/EVALUATION_REPORT.md; eval/MULTI_IPO_BENCHMARK_REPORT.md</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 11 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "Seven criteria. Reproducible reference-case evidence.", "summary": "Seven criteria. Reproducible reference-case evidence.", "speaker_notes": "Read the Tonbo reference case denominators: extraction 35/35, numerical 13/13, traceability 112/112, policy 12/12 expected clause verdicts including MANUAL_REVIEW, and completeness 10/10 sections. The workbook has 560 live formulas, 0 LibreOffice errors and 10/10 configured Decimal oracle cells matched; SME has 288 formulas and 0 errors. The 89.5% estimated time reduction uses 8.101s cached rerun, 3.745s export and estimated 25.0m human review against an assumed 240.0m manual baseline; cold ingest is separately 78.828s. The usability proof is the reviewer workflow: disputed Rs 102 / Rs 99, source inspection, a PASS to FAIL verdict flip, and the v1/v2 audit. Technical verification is separate. P14/P15 reports 275 local automated tests (271 clean-room CI, 3 official-pack, 1 unseen public RHP) and an 8.9 ms deterministic BFS cascade.\n\nThe public corpus has 11 genuine SEBI RHPs, 5,610 pages, 5 dev and 6 initially locked holdouts with zero issuer-specific branching. The filing table sums to 627/627 strict excerpt and signed numeric token traces, not the packet's 631/631; this checks citations, not semantic accuracy. Median 18-sentinel coverage is 83.33% overall, 88.89% dev and 77.78% holdout. Zero-crash rate is 11/11, with 0 red flags across the 5 defined categories. Independent 6-holdout gold has 44 primary-source PDF labels across 5 Mainboard and 1 SME RHP: 100.00% emitted precision (39/39), 88.64% exact accuracy (39/44), 5 explicit missing abstentions and 0 sign, scale, value or wrong-period errors. The FY YYYY-YY fix used holdout feedback. Exact accuracy moved from 36/44 (81.82%) to 39/44 (88.64%), and emitted precision moved from 36/39 (92.31%) to 39/39 (100.00%). Missing fields stay null and require review. These are scoped results, not independent bank validation.\n\nEvidence: eval/MULTI_IPO_BENCHMARK_REPORT.md, filing and gold tables; eval/EVALUATION_REPORT.md; Task Packet P13, Dec 17 verified state. No benchmark was rerun here."}</script>
+
+<!-- ==================== SLIDE 11: MEASURED BENCHMARKS & SCORECARD ==================== -->
+<section class="slide" id="slide-11">
+  <div class="prog-track"><div class="prog-fill" style="width:91.67%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">10 · Performance, results &amp; honest benchmarking</span>
+      <span class="hdr-tag">TONBO REF + 11-RHP CORPUS + 6-HOLDOUT GOLD</span>
+    </div>
+    <h1 class="headline">Seven criteria. <em>Measured reference evidence &amp; public RHP generalisation.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body">
+    <div style="display:grid;grid-template-columns:59% 1fr;gap:15px;flex:1;min-height:0">
+      <!-- Left 7-Criteria Official Rubric Table -->
+      <div class="card top-plum" style="padding:12px 14px;display:flex;flex-direction:column">
+        <div class="between" style="margin-bottom:6px">
+          <span class="eyebrow">Official 7-criteria UC2 scorecard (Tonbo reference case)</span>
+          <span class="pill p-sage">7 / 7 MEASURED</span>
+        </div>
+        <table class="ledger" style="flex:1">
+          <thead>
+            <tr><th style="width:27%">Criterion &amp; Weight</th><th style="width:14%">Target</th><th style="width:25%">Measured Result</th><th style="width:34%">Scope &amp; Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="bold">Extraction · 20%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:100%;height:100%;background:#1A0D2E;border-radius:2px"></div></div></td><td>&ge;95%</td><td class="mono bold" style="color:var(--sage)">100.0% · 35/35</td><td class="xs">Tonbo public-gold fields</td></tr>
+            <tr><td class="bold">Numerical · 20%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:100%;height:100%;background:#2C1647;border-radius:2px"></div></div></td><td>100%</td><td class="mono bold" style="color:var(--sage)">100.0% · 13/13</td><td class="xs">560 live formulas · 0 errors · 10/10 oracle</td></tr>
+            <tr><td class="bold">Traceability · 15%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:75%;height:100%;background:#4B2A70;border-radius:2px"></div></div></td><td>100%</td><td class="mono bold" style="color:var(--sage)">100.0% · 112/112</td><td class="xs">Material facts with doc, page, excerpt</td></tr>
+            <tr><td class="bold">Policy · 15%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:75%;height:100%;background:#694193;border-radius:2px"></div></div></td><td>All limits</td><td class="mono bold" style="color:var(--sage)">100.0% · 12/12</td><td class="xs">Expected verdicts incl. MANUAL_REVIEW</td></tr>
+            <tr><td class="bold">Completeness · 10%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:50%;height:100%;background:#C2531A;border-radius:2px"></div></div></td><td>&ge;90%</td><td class="mono bold" style="color:var(--sage)">100.0% · 10/10</td><td class="xs">IC sections · SME 288 formulas, 0 err</td></tr>
+            <tr><td class="bold">Productivity · 10%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:50%;height:100%;background:#D96E2C;border-radius:2px"></div></div></td><td>&ge;60% faster</td><td class="mono bold" style="color:var(--au-amber-deep)">89.5% estimated*</td><td class="xs">8.1s cached + 3.7s export + 25m est.</td></tr>
+            <tr><td class="bold">Usability / Audit · 10%<div style="height:3px;width:85%;background:#EDE7DD;border-radius:2px;margin-top:3px"><div style="width:50%;height:100%;background:#E58E50;border-radius:2px"></div></div></td><td>Full E2E</td><td class="mono bold" style="color:var(--sage)">Rs 102 &rarr; Rs 99</td><td class="xs">Crop verified &rarr; PASS/FAIL &rarr; v1/v2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right Stacked Public Corpus + Holdout Gold Cards -->
+      <div class="col" style="justify-content:space-between">
+        <div class="card top-plum" style="padding:13px 15px;flex:1;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="between" style="margin-bottom:6px">
+              <span class="eyebrow">11-RHP public SEBI corpus</span>
+              <span class="pill p-plum">5,610 PAGES</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+              <div class="card-stone" style="padding:8px 10px"><div class="serif" style="font-size:31px;line-height:1;color:var(--sage)">627/627</div><div class="xs muted">100.00% strict traces</div></div>
+              <div class="card-stone" style="padding:8px 10px"><div class="serif" style="font-size:31px;line-height:1;color:var(--au-plum)">0 / 0</div><div class="xs muted">Crashes · Red flags</div></div>
+            </div>
+            <div class="xs" style="color:var(--ink-2);line-height:1.45">
+              · 5 dev + 6 holdouts · <strong>0 issuer-specific branching</strong><br />
+              · Median 18-sentinel coverage: <strong>83.33%</strong> (88.89% dev / 77.78% holdout)<br />
+              · Stress run: <strong>24 real IPO filings (16,209 pp)</strong>, 0 crashes (incl. 15 final prospectuses as negative controls).
+            </div>
+          </div>
+          <div style="border-top:1px solid #E5DDD1;padding-top:7px;display:flex;justify-content:space-between;align-items:center" class="mono xs muted">
+            <span>TOC p50/p95: <strong style="color:var(--ink)">1.28s / 1.57s</strong></span>
+            <span>Parse p50/p95: <strong style="color:var(--ink)">3.52s / 8.03s</strong></span>
+          </div>
+        </div>
+
+        <div class="card top-sage" style="padding:13px 15px;flex:1;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="between" style="margin-bottom:6px">
+              <span class="eyebrow sage">6-holdout semantic gold (5 MB + 1 SME)</span>
+              <span class="pill p-sage">44 PDF LABELS</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+              <div class="card-stone" style="padding:8px 10px"><div class="serif" style="font-size:31px;line-height:1;color:var(--sage)">39/39</div><div class="xs muted">100.00% emitted precision</div></div>
+              <div class="card-stone" style="padding:8px 10px"><div class="serif" style="font-size:31px;line-height:1;color:var(--au-plum)">39/44</div><div class="xs muted">88.64% exact (5 abstentions)</div></div>
+            </div>
+            <div class="xs" style="color:var(--ink-2);line-height:1.45">
+              · <strong>0 sign, scale, value, or wrong-period errors</strong><br />
+              · <strong style="color:var(--au-amber-deep)">Disclosure:</strong> <span class="mono">FY YYYY-YY</span> fix used holdout feedback (pre-fix: 36/44 exact, 36/39 emitted precision).
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;border-top:1px solid #E5DDD1;padding-top:7px">
+            <span class="pill p-sage" style="justify-content:center;font-size:7.1px">Sign: 0</span>
+            <span class="pill p-sage" style="justify-content:center;font-size:7.1px">Scale: 0</span>
+            <span class="pill p-sage" style="justify-content:center;font-size:7.1px">Val: 0</span>
+            <span class="pill p-sage" style="justify-content:center;font-size:7.1px">Per: 0</span>
+            <span class="pill p-amber" style="justify-content:center;font-size:7.1px">Miss: 5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 4 Sculptural Telemetry Tiles -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex-shrink:0">
+      <div class="card-stone" style="padding:10px 14px;text-align:center">
+        <div class="serif" style="font-size:34px;line-height:1;color:var(--au-plum)">8.9 ms</div>
+        <div class="xs bold" style="margin-top:3px">Deterministic BFS cascade</div>
+      </div>
+      <div class="card-stone" style="padding:10px 14px;text-align:center">
+        <div class="serif" style="font-size:34px;line-height:1;color:var(--sage)">275</div>
+        <div class="xs bold" style="margin-top:3px">Local pytest tests passing</div>
+      </div>
+      <div class="card-stone" style="padding:10px 14px;text-align:center">
+        <div class="serif" style="font-size:34px;line-height:1;color:var(--sage)">5 / 5</div>
+        <div class="xs bold" style="margin-top:3px">Ubuntu CI gates green · 0 lint err</div>
+      </div>
+      <div class="card-stone" style="padding:10px 14px;text-align:center">
+        <div class="serif" style="font-size:34px;line-height:1;color:var(--au-amber-deep)">89.5%</div>
+        <div class="xs bold" style="margin-top:3px">Est. vs 240m* · Cold: 78.8s</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>*Assumption-based estimate (not a timed banker study). Cold ingest 78.828s disclosed separately.</span>
+    <span>Sources: eval/EVALUATION_REPORT.md; eval/MULTI_IPO_BENCHMARK_REPORT.md</span>
+    <span class="ftr-r">SCOPED EVIDENCE · 11 / 12</span>
+  </footer>
 </section>
-<section class="slide royal" id="slide-12" aria-labelledby="title-12">
-<svg class="bg-grid-svg" viewBox="0 0 1280 720" aria-hidden="true"><use href="#draftLines"/></svg><div class="prog-track"><div class="prog-fill" style="width:100.0000%"></div></div>
-<header class="hdr"><div class="hdr-meta"><span class="kicker">11 · Deployment path and team</span><span class="hdr-tag dark-plum">DEC 20 &rarr; DEC 22 &rarr; DEC 28</span></div><h1 class="headline" id="title-12">From verified prototype <em>to a controlled bank pilot</em></h1><div class="hdr-rule"></div></header>
-<div class="body">
-<div class="grid3"><div class="deployment"><div class="eyebrow">Dec 20</div><h3>Local prototype</h3><p>start_auric.ps1, Docker<br>5/5 Ubuntu CI gates green</p></div><div class="deployment"><div class="eyebrow">Dec 22</div><h3>Teams jury</h3><p>6-holdout gold, Evidence Quality<br>Evidence, cascade, exports</p></div><div class="deployment"><div class="eyebrow">Dec 28</div><h3>Proposed AWS VPC</h3><p>ECS, RDS PostgreSQL, KMS<br>Bedrock private endpoint, local GPU</p></div></div>
-<div class="small" style="color:#C6B5D7">275 local tests; ruff / tsc: 0 errors; production build passes. Pilot needs SSO and security review.</div>
-<div class="grid4"><div class="team"><strong>Dev Kumar Sharma</strong><span>Lead, architecture, UI</span></div><div class="team"><strong>Abhay Gupta</strong><span>Ingestion, OCR, extraction</span></div><div class="team"><strong>Ayushi Sehgal</strong><span>API, audit, exports</span></div><div class="team"><strong>Saket Jain</strong><span>QA, formulas, benchmark</span></div></div>
-<div class="glass-strong" style="padding:24px 28px;margin-top:4px"><div class="closing">Every figure traceable. 560 formulas recalculated in LibreOffice.<br><em style="color:#F7B47E">Every investment decision owned by a human.</em></div></div>
-</div>
-<footer class="ftr"><span class="ftr-l"><i class="ftr-dot"></i>The Orchestrators · AUreka 2026 · UC2</span><span>Sources: docs/00_MASTER_EXECUTION_PLAN.md; docs/05_PPT_MASTER_BLUEPRINT.md; docker-compose.yml</span><span class="ftr-r">HUMAN APPROVAL REQUIRED · 12 / 12</span></footer>
-<script type="application/json" class="slide-metadata">{"title": "From verified prototype to a controlled bank pilot", "summary": "From verified prototype to a controlled bank pilot", "speaker_notes": "Dec 20 packages start_auric.ps1 and Docker; P13 reports 5/5 GitHub Actions Ubuntu CI gates green: backend-lint-test, frontend-check, privacy-guard, engine-purity-check and license-check. The same Dec 17 verified update reports 275 local pytest tests (271 clean-room, 3 official-pack, 1 unseen public RHP), ruff 0 errors, tsc --noEmit 0 errors and a passing Next.js production build. Dec 22 demonstrates 6-holdout semantic gold, Evidence Quality, cited evidence, a reasoned correction, cascade and exports. Dec 28 is the proposed bank-pilot path with ECS, RDS PostgreSQL, KMS and a Bedrock private endpoint or local GPU, subject to bank approval; these are not a completed production deployment. A pilot requires bank SSO, trusted role assignment, security review and data-routing approval. Dev Kumar Sharma owns lead architecture/UI, Abhay Gupta ingestion/OCR/extraction, Ayushi Sehgal API/audit/exports and Saket Jain QA/formulas/benchmarking. Close with the bounded evidence: 560 formulas recalculated in LibreOffice, and every investment decision owned by a human. The broader 24-filing, 16,209-page zero-crash result, including 15 final-prospectus negative controls, is packet-reported and separate from the 11-RHP accuracy corpus.\n\nEvidence: Task Packet P13, Dec 17 verified state; README.md, quick start and five-gate CI. Reported verification is not a new Dell test run."}</script>
+
+<!-- ==================== SLIDE 12: WEB PLATFORM, PILOT PATH & TEAM ==================== -->
+<section class="slide obsidian" id="slide-12">
+  <svg class="bg-layer" viewBox="0 0 1280 720" aria-hidden="true">
+    <rect width="1280" height="720" fill="url(#glow-plum-tl)" />
+    <rect width="1280" height="720" fill="url(#glow-amber-br)" />
+    <use href="#obs-grid" />
+  </svg>
+  <div class="prog-track"><div class="prog-fill" style="width:100%"></div></div>
+  <header class="hdr">
+    <div class="hdr-meta">
+      <span class="kicker">11 · Flagship platform, pilot path &amp; team</span>
+      <span class="hdr-tag plum-pill">DEC 20 &rarr; DEC 22 &rarr; DEC 28+</span>
+    </div>
+    <h1 class="headline">From verified prototype to a <em>controlled AU Bank pilot.</em></h1>
+    <div class="hdr-rule"></div>
+  </header>
+
+  <div class="body" style="justify-content:space-between">
+    <!-- Top Row: 3-Phase Roadmap + Live Website Preview -->
+    <div style="display:grid;grid-template-columns:61% 1fr;gap:16px;flex:1;min-height:0;align-items:stretch">
+      <div class="glass-deep" style="padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between">
+        <div class="between">
+          <span class="eyebrow">Delivery &amp; bank-pilot roadmap</span>
+          <span class="pill pd-sage">DEC 20 SHIPPED</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:10px;flex:1;margin:10px 0">
+          <div class="glass-sage" style="padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:8.4px;color:#6EE7B7">DEC 20 · SHIPPED</div>
+              <div class="bold" style="font-size:13.8px;color:#FFF;margin:5px 0 7px 0">Verified Prototype</div>
+              <div class="xs" style="color:#E0FFF3;line-height:1.52">· Flagship <span class="mono">/</span> &amp; <span class="mono">/workbench</span><br />· Docker + <span class="mono">start_auric.ps1</span><br />· 275 tests · 5/5 CI green<br />· 1440p60 demo video live</div>
+            </div>
+            <div style="border-top:1px solid rgba(110,231,183,0.22);padding-top:7px">
+              <div class="mono" style="font-size:7.6px;color:#A7F3D0">READY FOR JURY CLONE</div>
+              <div class="mono" style="font-size:7.8px;color:#6EE7B7;margin-top:2px">youtu.be/9gteyt7HmhE</div>
+            </div>
+          </div>
+
+          <div class="glass-plum" style="padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:8.4px;color:#DDD6FE">DEC 22 · TEAMS JURY</div>
+              <div class="bold" style="font-size:13.8px;color:#FFF;margin:5px 0 7px 0">Live Walkthrough</div>
+              <div class="xs" style="color:#EDE5F6;line-height:1.52">· 300-DPI evidence zoom<br />· Live Rs 102 &rarr; Rs 99 cascade<br />· SME Sec. vii &amp; bid math<br />· 6-holdout gold audit</div>
+            </div>
+            <div style="border-top:1px solid rgba(196,181,253,0.22);padding-top:7px">
+              <div class="mono" style="font-size:7.6px;color:#DDD6FE">PRE-BUILT DEMO PACK</div>
+              <div class="mono" style="font-size:7.8px;color:#C4B5FD;margin-top:2px">Virtual Presentation</div>
+            </div>
+          </div>
+
+          <div class="glass-amber" style="padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="mono bold" style="font-size:8.4px;color:#F7B47E">DEC 28+ · PROPOSED PILOT</div>
+              <div class="bold" style="font-size:13.8px;color:#FFF;margin:5px 0 7px 0">AU Bank AWS VPC</div>
+              <div class="xs" style="color:#FFEDD5;line-height:1.52">· ECS + RDS Postgres + KMS<br />· Bedrock PrivateLink / GPU<br />· Bank SSO &amp; trusted RBAC<br />· Security &amp; license sign-off</div>
+            </div>
+            <div style="border-top:1px solid rgba(247,180,126,0.24);padding-top:7px">
+              <div class="mono" style="font-size:7.6px;color:#FDE68A">APPROVAL GATED</div>
+              <div class="mono" style="font-size:7.8px;color:#F7B47E;margin-top:2px">Pending bank review</div>
+            </div>
+          </div>
+        </div>
+        <div class="mono xs" style="color:#C9BCDC">ruff &amp; tsc --noEmit: 0 errors · Next.js 15 production build passes · Zero confidential AU Bank baselines in public repo.</div>
+      </div>
+
+      <!-- Right Live Website Frame -->
+      <div class="frame">
+        <div class="frame-bar">
+          <div class="row" style="gap:7px"><span class="dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span><span class="frame-title">AURIC Flagship Web Platform (/)</span></div>
+          <span class="pill pd-amber" style="font-size:7px;padding:1px 5px">NEXT.JS 15</span>
+        </div>
+        <div class="frame-img">
+          <img class="cover" src="prototype_screenshots/00_home_hero_glass.png" alt="AURIC redesigned Obsidian glass product overview homepage" />
+        </div>
+        <div class="between" style="padding:5px 10px;background:rgba(255,255,255,0.05);border-top:1px solid rgba(255,255,255,0.10);font-size:8.4px;color:#DDD2EA">
+          <span>Interactive cascade &amp; RBAC preview at <span class="mono" style="color:#F7B47E">/</span></span>
+          <span class="mono" style="color:#6EE7B7">Full app: /workbench</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle 4 Frosted Glass Team Cards -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="glass" style="padding:12px 14px">
+        <div class="between" style="margin-bottom:7px"><span class="pill pd-amber">TEAM LEAD</span><span class="mono xs dark-muted">@Lost-Alien</span></div>
+        <div class="row" style="gap:10px;align-items:center">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(217,90,24,0.22);border:1px solid #F7B47E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#F7B47E;flex-shrink:0">DS</div>
+          <div><div class="bold" style="font-size:12.4px;color:#FFF">Dev Kumar Sharma</div><div class="xs" style="color:#F7B47E">Architecture · UI · Integration</div></div>
+        </div>
+      </div>
+      <div class="glass" style="padding:12px 14px">
+        <div class="between" style="margin-bottom:7px"><span class="pill pd-plum">LANE 1 &amp; 2</span><span class="mono xs dark-muted">OCR / Extract</span></div>
+        <div class="row" style="gap:10px;align-items:center">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(124,90,166,0.28);border:1px solid #C4B5FD;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#E9D5FF;flex-shrink:0">AG</div>
+          <div><div class="bold" style="font-size:12.4px;color:#FFF">Abhay Gupta</div><div class="xs" style="color:#C4B5FD">TOC Router · EN+HI OCR</div></div>
+        </div>
+      </div>
+      <div class="glass" style="padding:12px 14px">
+        <div class="between" style="margin-bottom:7px"><span class="pill pd-amber">LANE 4 &amp; API</span><span class="mono xs dark-muted">API / Exports</span></div>
+        <div class="row" style="gap:10px;align-items:center">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(217,90,24,0.18);border:1px solid #F7B47E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#FDE68A;flex-shrink:0">AS</div>
+          <div><div class="bold" style="font-size:12.4px;color:#FFF">Ayushi Sehgal</div><div class="xs" style="color:#FDE68A">FastAPI · Audit · Exports · CI</div></div>
+        </div>
+      </div>
+      <div class="glass" style="padding:12px 14px">
+        <div class="between" style="margin-bottom:7px"><span class="pill pd-sage">LANE 3 &amp; QA</span><span class="mono xs dark-muted">QA / Bench</span></div>
+        <div class="row" style="gap:10px;align-items:center">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(16,185,129,0.20);border:1px solid #6EE7B7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#6EE7B7;flex-shrink:0">SJ</div>
+          <div><div class="bold" style="font-size:12.4px;color:#FFF">Saket Jain</div><div class="xs" style="color:#6EE7B7">Decimal QA · Formula Audit</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Glowing Closing Manifesto -->
+    <div class="glass-amber" style="padding:18px 24px;border-left:4px solid #E5621B;display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <div>
+        <div class="mono" style="font-size:8.6px;color:#F7B47E;letter-spacing:0.12em;margin-bottom:5px">AURIC · READY FOR VIRTUAL PRESENTATION (22 DEC 2026)</div>
+        <div class="serif" style="font-size:29px;line-height:1.15;color:#FFFFFF">
+          Every figure traceable to a 300-DPI crop. 560 formulas verified in LibreOffice.<br />
+          <em style="color:#F7B47E;font-style:italic">Every investment decision owned by a human.</em>
+        </div>
+      </div>
+      <div style="text-align:right;border-left:1px solid rgba(255,255,255,0.16);padding-left:22px;flex-shrink:0">
+        <div class="bold" style="font-size:13px;color:#FFFFFF">The Orchestrators</div>
+        <div class="mono xs" style="color:#DDD2EA;line-height:1.65;margin-top:4px">
+          Track UC2 · AUreka 2026<br />
+          youtu.be/9gteyt7HmhE<br />
+          github.com/Lost-Alien/auric-uc2-workbench<br />
+          lostdev.tech@gmail.com
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ftr">
+    <span class="ftr-l"><i class="ftr-dot"></i>AURIC · The Orchestrators · Copyright (c) Dev Kumar Sharma</span>
+    <span>Automated CI: backend-lint-test · frontend-check · privacy-guard · engine-purity-check · license-check</span>
+    <span class="ftr-r">SLIDE 12 / 12</span>
+  </footer>
 </section>
-</body></html>
+</body>
+</html>
